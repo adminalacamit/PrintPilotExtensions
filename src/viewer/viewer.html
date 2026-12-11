@@ -178,6 +178,16 @@
         color: var(--text-subtle);
       }
 
+      .capture-notice {
+        padding: 10px 14px;
+        margin: 0 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+      }
+
       .btn-edit-active {
         background: var(--primary-soft);
         border-color: #93c5fd;
@@ -412,6 +422,7 @@
         <button class="tool-btn active" data-tool="none" id="toolSelectBtn"></button>
         <button class="tool-btn" data-tool="crop" id="toolCropBtn"></button>
         <button class="tool-btn" data-tool="blur" id="toolBlurBtn"></button>
+        <button class="tool-btn" data-tool="redact" id="toolRedactBtn"></button>
         <button class="tool-btn" data-tool="highlight" id="toolHighlightBtn"></button>
         <button class="tool-btn" data-tool="arrow" id="toolArrowBtn"></button>
         <button class="tool-btn" data-tool="rect" id="toolRectBtn"></button>
@@ -453,6 +464,7 @@
     </div>
 
     <main class="stage">
+      <p id="captureNotice" class="capture-notice hidden" role="status"></p>
       <div id="emptyState" class="empty-state"></div>
       <div id="canvasContainer" class="canvas-container hidden">
         <div id="canvasStack" class="canvas-stack fit-width"></div>

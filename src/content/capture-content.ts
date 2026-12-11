@@ -18,6 +18,7 @@
   let savedScrollX = 0;
   let savedScrollY = 0;
   let savedScrollBehavior = '';
+  let prepared = false;
   let scrollbarStyleEl: HTMLStyleElement | null = null;
   let hiddenFixedElements: SavedStyle[] = [];
   let fixedHidden = false;
@@ -122,8 +123,13 @@
 
   function waitTwoFrames(): Promise<void> {
     return new Promise((resolve) => {
+      // A background tab can suspend animation frames while the worker is waiting.
+      const timeout = window.setTimeout(resolve, 250);
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => resolve());
+        requestAnimationFrame(() => {
+          window.clearTimeout(timeout);
+          resolve();
+        });
       });
     });
   }
@@ -215,9 +221,12 @@
     }
 
     if (message.type === 'PP_PREPARE') {
-      savedScrollX = window.scrollX;
-      savedScrollY = window.scrollY;
-      savedScrollBehavior = document.documentElement.style.scrollBehavior;
+      if (!prepared) {
+        savedScrollX = window.scrollX;
+        savedScrollY = window.scrollY;
+        savedScrollBehavior = document.documentElement.style.scrollBehavior;
+        prepared = true;
+      }
       document.documentElement.style.scrollBehavior = 'auto';
 
       hideScrollbars();
@@ -265,10 +274,13 @@
     }
 
     if (message.type === 'PP_CLEANUP') {
-      restoreFixedAndStickyElements();
-      restoreScrollbars();
-      document.documentElement.style.scrollBehavior = savedScrollBehavior;
-      instantScrollTo(savedScrollX, savedScrollY);
+      if (prepared) {
+        prepared = false;
+        restoreFixedAndStickyElements();
+        restoreScrollbars();
+        document.documentElement.style.scrollBehavior = savedScrollBehavior;
+        instantScrollTo(savedScrollX, savedScrollY);
+      }
       sendResponse({ ok: true });
       return false;
     }

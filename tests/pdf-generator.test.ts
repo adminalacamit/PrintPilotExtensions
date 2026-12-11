@@ -88,6 +88,36 @@ describe('pdf-generator', () => {
     expect(loaded.getPage(0).getHeight()).toBeGreaterThan(2000);
   });
 
+  it('encodes a tall continuous PDF in bands while keeping one page', async () => {
+    const width = 4000;
+    const height = 13_000;
+    const encodedSlices: Array<{ startY: number; height: number }> = [];
+    const result = await buildPdfDocument(
+      { width, height, getRow: () => new Uint8ClampedArray(width * 4) },
+      async (slice) => {
+        encodedSlices.push(slice);
+        return { bytes: ONE_BY_ONE_PNG, format: 'png', width, height: slice.height };
+      },
+      { title: 'Long page', url: '', capturedAtIso: '2026-12-11T10:15:00.000Z' },
+      {
+        paperSize: 'full-image',
+        margins: 'none',
+        smartPageSplitting: false,
+        includeUrlAndDate: false,
+        includePageNumbers: false,
+      },
+    );
+
+    expect(result.slices).toEqual([{ startY: 0, height }]);
+    expect(encodedSlices).toEqual([
+      { startY: 0, height: 4000 },
+      { startY: 4000, height: 4000 },
+      { startY: 8000, height: 4000 },
+      { startY: 12_000, height: 1000 },
+    ]);
+    expect((await PDFDocument.load(result.bytes)).getPageCount()).toBe(1);
+  });
+
   it('transliterates Turkish and Unicode characters safely for WinAnsi PDF fonts', () => {
     expect(toWinAnsiSafeText('Çağrı Şimşek — Fatura Özeti İĞÜ')).toBe(
       'Cagri Simsek Fatura Ozeti IGU',

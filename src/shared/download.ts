@@ -3,8 +3,6 @@ import { buildDownloadPath } from './filename';
 export interface DownloadOptions {
   directory?: string;
   saveAs?: boolean;
-  /** Automatically disables saveAs to prevent browser save-dialog conflicts during auto-downloads */
-  isAutoDownload?: boolean;
 }
 
 function triggerAnchorDownload(url: string, filename: string): void {
@@ -14,6 +12,20 @@ function triggerAnchorDownload(url: string, filename: string): void {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+/** Wait for a terminal download state, including downloads that finish before registration. */
+export async function waitForDownload(downloadId: number): Promise<void> {
+  const deadline = Date.now() + 120_000;
+  while (true) {
+    const [item] = await chrome.downloads.search({ id: downloadId });
+    if (item?.state === 'complete') return;
+    if (!item || item.state === 'interrupted' || Date.now() >= deadline) {
+      throw new Error('Download did not complete.');
+    }
+    // Regular extension API calls also keep the MV3 worker active while waiting.
+    await new Promise<void>((resolve) => setTimeout(resolve, 500));
+  }
 }
 
 /**
@@ -65,7 +77,7 @@ export async function downloadBlob(
 ): Promise<{ ok: boolean; cancelled?: boolean }> {
   const url = URL.createObjectURL(blob);
   const targetPath = buildDownloadPath(filename, options.directory);
-  const saveAs = Boolean(options.saveAs) && !options.isAutoDownload;
+  const saveAs = Boolean(options.saveAs);
 
   if (typeof chrome !== 'undefined' && chrome.downloads?.download) {
     try {

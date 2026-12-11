@@ -14,15 +14,15 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
   - **Continuous:** Full image (single continuous PDF page)
 - **Smart page splitting (Free):** Analyzes horizontal pixel rows near page breaks to find clean whitespace gaps instead of slicing lines of text in half.
 - **Optional URL, timestamp & page numbers (Free):** Stamp source URL, capture date/time, and page numbers (`1 / 4`) onto exported PDFs.
-- **Built-in Image & Redaction Editor (Free):** Crop, irreversible mosaic **Blur** (ideal for redacting sensitive invoice/account data), **Highlight**, **Arrows**, **Boxes**, **Text notes**, and full **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`) — all applied cleanly to PNG, JPG, PDF, and PrintPilot exports.
+- **Built-in Image & Redaction Editor (Free):** Crop, cover sensitive areas with an opaque **Redact** rectangle, or use **Blur** for a mosaic effect. Add highlights, arrows, boxes and text notes with **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`). Edits are applied to PNG, JPG, PDF and PrintPilot exports. The browser keeps the original capture until you delete it in the viewer or capture history expires.
 - **Flexible exports:** Download as **PDF**, **PNG**, **JPG**, or copy straight to clipboard.
 - **Optional PrintPilot Desktop integration:**
   - Click **Send with PrintPilot** in the preview toolbar — or enable **Auto-send to PrintPilot after capture** in Settings — to open PrintPilot's Send window with the PDF pre-attached for one-click Email or WhatsApp delivery.
   - Works completely standalone even without PrintPilot installed.
 - **Privacy-first by design:**
   - 100% local processing inside your browser. Zero tracking, zero ads, zero cloud uploads.
-  - Minimal Manifest V3 permissions (`activeTab`, `scripting`, `storage`, `downloads` — no `<all_urls>` host permissions).
-- **Bilingual UI:** English & Türkçe (automatic browser detection + manual switcher in Settings).
+  - Core Manifest V3 permissions are `activeTab`, `scripting`, `storage`, `downloads` and `offscreen`. Capturing inside cross-origin iframes requires optional all-site access that you can enable in Settings.
+- **Localized UI:** 19 languages, including English and Türkçe, with automatic browser detection and a manual switcher in Settings.
 
 ---
 

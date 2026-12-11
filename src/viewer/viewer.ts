@@ -58,6 +58,7 @@ const zoomBtn = $<HTMLButtonElement>('zoomBtn');
 const settingsBtn = $<HTMLButtonElement>('settingsBtn');
 const deleteBtn = $<HTMLButtonElement>('deleteBtn');
 const emptyState = $<HTMLDivElement>('emptyState');
+const captureNotice = $<HTMLParagraphElement>('captureNotice');
 const canvasContainer = $<HTMLDivElement>('canvasContainer');
 const canvasStack = $<HTMLDivElement>('canvasStack');
 const floatingTextInput = $<HTMLTextAreaElement>('floatingTextInput');
@@ -127,11 +128,10 @@ function showToast(message: string, variant: 'default' | 'success' = 'default'):
   }, 3200);
 }
 
-async function triggerFileDownload(blob: Blob, filename: string, isAutoDownload = false): Promise<void> {
+async function triggerFileDownload(blob: Blob, filename: string): Promise<void> {
   await downloadBlob(blob, filename, {
     directory: settings.downloadDirectory,
     saveAs: settings.saveAsDialog,
-    isAutoDownload,
   });
 }
 
@@ -234,6 +234,7 @@ function updateEditorControlsState(): void {
   const hintKeyMap: Partial<Record<EditorTool, Parameters<typeof t>[1]>> = {
     crop: 'editorHintCrop',
     blur: 'editorHintBlur',
+    redact: 'editorHintRedact',
     highlight: 'editorHintHighlight',
     arrow: 'editorHintArrow',
     rect: 'editorHintRect',
@@ -439,7 +440,9 @@ function buildDraftFromDrag(startView: { x: number; y: number }, endView: { x: n
   }
 
   const box = normalizeRect(p1.x, p1.y, p2.x, p2.y, rawStitched.width, rawStitched.height);
-  if (activeTool === 'blur') {
+  if (activeTool === 'redact') {
+    draftAnnotation = { id: 'draft', type: 'redact', ...box };
+  } else if (activeTool === 'blur') {
     draftAnnotation = {
       id: 'draft',
       type: 'blur',
@@ -570,6 +573,7 @@ function applyTranslations(): void {
   $('toolSelectBtn').textContent = t(lang, 'editorToolSelect');
   $('toolCropBtn').textContent = t(lang, 'editorToolCrop');
   $('toolBlurBtn').textContent = t(lang, 'editorToolBlur');
+  $('toolRedactBtn').textContent = t(lang, 'editorToolRedact');
   $('toolHighlightBtn').textContent = t(lang, 'editorToolHighlight');
   $('toolArrowBtn').textContent = t(lang, 'editorToolArrow');
   $('toolRectBtn').textContent = t(lang, 'editorToolRect');
@@ -611,7 +615,7 @@ function bindEvents(): void {
     if (!editorOpen) {
       setActiveTool('none');
     } else if (activeTool === 'none') {
-      setActiveTool('blur');
+      setActiveTool('redact');
     }
     updateEditorControlsState();
   });
@@ -937,44 +941,19 @@ async function init(): Promise<void> {
 
   rebuildCommittedDisplay();
 
-  if (params.get('autoDownload') === '1') {
-    try {
-      if (settings.autoDownloadFormat === 'pdf') {
-        const result = await generateCurrentPdf();
-        const filename = buildCaptureFilename(
-          captureRecord.url,
-          captureRecord.title,
-          captureRecord.capturedAtIso,
-          'pdf',
-        );
-        const pdfCopy = new Uint8Array(result.bytes.byteLength);
-        pdfCopy.set(result.bytes);
-        await triggerFileDownload(
-          new Blob([pdfCopy.buffer], { type: 'application/pdf' }),
-          filename,
-          true,
-        );
-      } else {
-        const active = getActiveCapture();
-        if (active) {
-          const fmt = settings.imageFormat;
-          const ext = fmt === 'jpeg' ? 'jpg' : 'png';
-          const blob = await active.exportFullImageBlob(fmt, settings.jpegQuality);
-          const filename = buildCaptureFilename(
-            captureRecord.url,
-            captureRecord.title,
-            captureRecord.capturedAtIso,
-            ext,
-          );
-          await triggerFileDownload(blob, filename, true);
-        }
-      }
-      await deleteCaptureRecord(captureRecord.id).catch(() => {});
-      window.close();
-      return;
-    } catch {
-      // Fall through to normal viewer if fallback auto-download fails
-    }
+  if (captureRecord.partialPageHeightCss !== undefined) {
+    captureNotice.textContent = t(lang, 'viewerPartialCapture', {
+      captured: Math.round(captureRecord.totalHeightCss),
+      total: Math.round(captureRecord.partialPageHeightCss),
+    });
+    captureNotice.classList.remove('hidden');
+    return;
+  }
+
+  if (params.get('downloadFailed') === '1') {
+    captureNotice.textContent = t(lang, 'viewerAutoDownloadFailed');
+    captureNotice.classList.remove('hidden');
+    return;
   }
 
   if (settings.autoSendToPrintPilot && isWindowsPlatform()) {

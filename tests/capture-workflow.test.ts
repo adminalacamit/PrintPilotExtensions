@@ -1,0 +1,155 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BackgroundMessage, CaptureProgress, CaptureRecord } from '../src/shared/capture-types';
+
+const database = vi.hoisted(() => ({
+  saveCaptureRecord: vi.fn(async (_record: CaptureRecord) => {}),
+  deleteCaptureRecord: vi.fn(async (_id: string) => {}),
+}));
+vi.mock('../src/shared/capture-db', () => database);
+vi.mock('../src/shared/settings', () => ({
+  loadSettings: async () => ({ captureDelayMs: 550, autoDownload: true, downloadDirectory: '' }),
+}));
+vi.mock('../src/shared/printpilot-bridge', () => ({}));
+
+function event<T extends unknown[]>() {
+  const listeners = new Set<(...args: T) => void>();
+  return {
+    addListener(listener: (...args: T) => void) { listeners.add(listener); },
+    removeListener(listener: (...args: T) => void) { listeners.delete(listener); },
+    emit(...args: T) {
+      for (const listener of listeners) listener(...args);
+    },
+  };
+}
+
+async function setup(pageHeight = 600) {
+  const tab = { id: 3, windowId: 4, index: 0, url: 'https://example.test/page', title: 'Test page' };
+  const progress: CaptureProgress[] = [];
+  const runtimeMessage = event<[BackgroundMessage, undefined, (response: unknown) => void]>();
+  const onActivated = event<[chrome.tabs.TabActiveInfo]>();
+  const onUpdated = event<[number, chrome.tabs.TabChangeInfo]>();
+  const createTab = vi.fn(async (_options: chrome.tabs.CreateProperties) => tab);
+  const download = vi.fn().mockResolvedValue(8);
+  const search = vi.fn().mockResolvedValue([{ state: 'complete' }]);
+  const captureVisibleTab = vi.fn().mockResolvedValue('data:image/png;base64,AAAA');
+  const metrics = {
+    totalWidthCss: 800,
+    totalHeightCss: pageHeight,
+    viewportWidthCss: 800,
+    viewportHeightCss: 600,
+    devicePixelRatio: 1,
+    title: tab.title,
+    url: tab.url,
+  };
+  const sendToTab = vi.fn(async (_tabId: number, message: { type: string }) => {
+    if (message.type === 'PP_PREPARE') return { ok: true, metrics };
+    // Stays at scrollY=0 even if the page is taller than one viewport.
+    return { ok: true, actualScrollX: 0, actualScrollY: 0, totalHeightCss: pageHeight };
+  });
+
+  vi.stubGlobal('chrome', {
+    runtime: {
+      onMessage: runtimeMessage,
+      getURL: (path: string) => 'chrome-extension://test/' + path,
+      sendMessage: vi.fn(async (message: { type: string; progress?: CaptureProgress }) => {
+        if (message.progress) progress.push(message.progress);
+        if (message.type === 'OFFSCREEN_EXPORT_CAPTURE') {
+          return { ok: true, blobUrl: 'blob:example', filename: 'example.png' };
+        }
+        return undefined;
+      }),
+    },
+    scripting: { executeScript: vi.fn().mockResolvedValue([]) },
+    tabs: {
+      get: vi.fn().mockResolvedValue(tab),
+      query: vi.fn().mockResolvedValue([tab]),
+      sendMessage: sendToTab,
+      create: createTab,
+      captureVisibleTab,
+      onActivated,
+      onUpdated,
+    },
+    downloads: { download, search },
+    offscreen: {
+      Reason: { BLOBS: 'BLOBS' },
+      createDocument: vi.fn().mockResolvedValue(undefined),
+      closeDocument: vi.fn().mockResolvedValue(undefined),
+    },
+  });
+  await import('../src/background/service-worker');
+  return {
+    progress, createTab, download, search, captureVisibleTab, onActivated, sendToTab, tab,
+    start() {
+      runtimeMessage.emit({ type: 'START_CAPTURE', tabId: tab.id }, undefined, vi.fn());
+    },
+  };
+}
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.clearAllMocks();
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('capture workflow', () => {
+  it('keeps the record and opens manual export when a download is interrupted', async () => {
+    const browser = await setup();
+    browser.search
+      .mockResolvedValueOnce([{ state: 'in_progress' }])
+      .mockResolvedValueOnce([{ state: 'interrupted' }]);
+    browser.start();
+    await vi.runAllTimersAsync();
+
+    expect(database.saveCaptureRecord).toHaveBeenCalledOnce();
+    expect(database.deleteCaptureRecord).not.toHaveBeenCalled();
+    expect(browser.createTab.mock.calls[0]?.[0].url).toContain('downloadFailed=1');
+    expect(browser.progress.at(-1)?.autoDownloaded).toBeUndefined();
+  });
+
+  it('deletes the record only after the download reaches complete', async () => {
+    const browser = await setup();
+    browser.search.mockResolvedValueOnce([{ state: 'in_progress' }]);
+    browser.start();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(browser.search).toHaveBeenCalledOnce();
+    expect(database.deleteCaptureRecord).not.toHaveBeenCalled();
+    await vi.runAllTimersAsync();
+    expect(database.deleteCaptureRecord).toHaveBeenCalledOnce();
+    expect(browser.progress.at(-1)?.autoDownloaded).toBe(true);
+  });
+
+  it('preserves and labels a partial capture without triggering automatic download', async () => {
+    const browser = await setup(2000);
+    browser.start();
+    await vi.runAllTimersAsync();
+
+    expect(database.saveCaptureRecord).toHaveBeenCalledWith(expect.objectContaining({
+      totalHeightCss: 600,
+      partialPageHeightCss: 2000,
+    }));
+    expect(browser.download).not.toHaveBeenCalled();
+    expect(browser.createTab).toHaveBeenCalledOnce();
+  });
+
+  it('discards screenshots if the window switches away and back during capture', async () => {
+    const browser = await setup();
+    browser.captureVisibleTab.mockImplementationOnce(async () => {
+      browser.onActivated.emit({ windowId: browser.tab.windowId, tabId: 99 });
+      browser.onActivated.emit({ windowId: browser.tab.windowId, tabId: browser.tab.id });
+      return 'data:image/png;base64,AAAA';
+    });
+    browser.start();
+    await vi.runAllTimersAsync();
+
+    expect(database.saveCaptureRecord).not.toHaveBeenCalled();
+    expect(browser.createTab).not.toHaveBeenCalled();
+    expect(browser.progress.at(-1)).toMatchObject({ phase: 'error', error: 'CAPTURE_TAB_CHANGED' });
+    expect(browser.sendToTab).toHaveBeenCalledWith(browser.tab.id, { type: 'PP_CLEANUP' }, { frameId: 0 });
+  });
+});

@@ -31,8 +31,7 @@ function canvasToBlob(
 }
 
 /**
- * Applies irreversible mosaic pixelation directly onto a canvas region so sensitive
- * information (emails, IBANs, phone numbers, card digits) is cleanly redacted.
+ * Applies a mosaic effect by averaging the colors in each pixel block.
  */
 function applyMosaicBlur(
   ctx: CanvasRenderingContext2D,
@@ -200,7 +199,16 @@ export function renderAnnotationsOnCanvas(
   const ch = ctx.canvas.height;
 
   for (const ann of annotations) {
-    if (ann.type === 'blur') {
+    if (ann.type === 'redact') {
+      const left = Math.floor(ann.x - offsetX);
+      const top = Math.floor(ann.y - offsetY);
+      const right = Math.ceil(ann.x + ann.width - offsetX);
+      const bottom = Math.ceil(ann.y + ann.height - offsetY);
+      ctx.save();
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(left, top, right - left, bottom - top);
+      ctx.restore();
+    } else if (ann.type === 'blur') {
       const lx = ann.x - offsetX;
       const ly = ann.y - offsetY;
       if (lx + ann.width < 0 || ly + ann.height < 0 || lx > cw || ly > ch) continue;

@@ -2,6 +2,9 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { getMarginPt, getPaperSizeSpec, type PaperSizeId, type PdfMarginPreset } from './paper-sizes';
 import { computePageSlices, type PageSlice, type PixelRowProvider } from './smart-split';
 
+const MAX_PDF_IMAGE_HEIGHT_PX = 8192;
+const MAX_PDF_IMAGE_PIXELS = 16_000_000;
+
 export interface EncodedSlice {
   bytes: Uint8Array;
   format: 'png' | 'jpeg';
@@ -182,36 +185,38 @@ export async function buildPdfDocument(
   const totalPages = slices.length;
   const safeUrl = toWinAnsiSafeText(metadata.url);
   const dateLabel = formatCaptureTimestamp(metadata.capturedAtIso);
+  const maxBandHeight = Math.max(1, Math.min(
+    MAX_PDF_IMAGE_HEIGHT_PX,
+    Math.floor(MAX_PDF_IMAGE_PIXELS / rowProvider.width),
+  ));
 
   for (let i = 0; i < slices.length; i++) {
     const slice = slices[i];
-    const encoded = await encodeSlice(slice);
-    const embeddedImage =
-      encoded.format === 'png'
-        ? await pdfDoc.embedPng(encoded.bytes)
-        : await pdfDoc.embedJpg(encoded.bytes);
-
     const page = pdfDoc.addPage([geom.pageWidthPt, geom.pageHeightPt]);
 
-    // Calculate fitted image dimensions preserving aspect ratio inside content box
-    const widthScale = geom.contentWidthPt / Math.max(1, encoded.width);
-    const heightScale = geom.contentHeightPt / Math.max(1, encoded.height);
+    // Scale every band on this page together to preserve the original proportions.
+    const widthScale = geom.contentWidthPt / rowProvider.width;
+    const heightScale = geom.contentHeightPt / slice.height;
     const drawScale = Math.min(widthScale, heightScale);
 
-    const drawWidth = encoded.width * drawScale;
-    const drawHeight = encoded.height * drawScale;
+    const drawWidth = rowProvider.width * drawScale;
 
     // Align image to top of content box (centered horizontally if narrower)
     const drawX = geom.marginPt + (geom.contentWidthPt - drawWidth) / 2;
     const contentTopY = geom.pageHeightPt - geom.marginPt - geom.headerHeightPt;
-    const drawY = contentTopY - drawHeight;
-
-    page.drawImage(embeddedImage, {
-      x: drawX,
-      y: drawY,
-      width: drawWidth,
-      height: drawHeight,
-    });
+    for (let offset = 0; offset < slice.height; offset += maxBandHeight) {
+      const height = Math.min(maxBandHeight, slice.height - offset);
+      const encoded = await encodeSlice({ startY: slice.startY + offset, height });
+      const embeddedImage = encoded.format === 'png'
+        ? await pdfDoc.embedPng(encoded.bytes)
+        : await pdfDoc.embedJpg(encoded.bytes);
+      page.drawImage(embeddedImage, {
+        x: drawX,
+        y: contentTopY - (offset + height) * drawScale,
+        width: drawWidth,
+        height: height * drawScale,
+      });
+    }
 
     // Optional URL + Date/Time header (Free!)
     if (options.includeUrlAndDate) {

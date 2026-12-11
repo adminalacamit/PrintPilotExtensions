@@ -68,6 +68,10 @@ function renderProgress(progress: CaptureProgress): void {
   if (progress.phase === 'error') {
     if (progress.error === 'RESTRICTED_URL') {
       showError(t(lang, 'popupRestrictedTitle'), t(lang, 'popupRestrictedBody'), false);
+    } else if (progress.error === 'CAPTURE_TAB_CHANGED') {
+      showError(t(lang, 'popupErrorTitle'), t(lang, 'popupCaptureTabChanged'), false);
+    } else if (progress.error === 'CAPTURE_SCROLL_START') {
+      showError(t(lang, 'popupErrorTitle'), t(lang, 'popupCaptureScrollStart'), true);
     } else if (progress.error === 'PDF_VIEWER_TAB') {
       showError(t(lang, 'popupPdfTabTitle'), t(lang, 'popupPdfTabBody'), false, {
         variant: 'info',
@@ -106,13 +110,18 @@ function renderProgress(progress: CaptureProgress): void {
     statusPct.textContent = '96%';
     progressFill.style.width = '96%';
   } else if (progress.phase === 'done') {
-    statusText.textContent = progress.autoSentPdf
+    statusText.textContent = progress.partialHeightCss
+      ? t(lang, 'viewerPartialCapture', progress.partialHeightCss)
+      : progress.autoSentPdf
       ? t(lang, 'viewerSentSuccess')
       : progress.autoDownloaded
         ? t(lang, 'popupDoneAutoDownload')
         : t(lang, 'popupDone');
-    statusPct.textContent = '100%';
-    progressFill.style.width = '100%';
+    const percent = progress.partialHeightCss
+      ? Math.min(99, Math.round(100 * progress.partialHeightCss.captured / progress.partialHeightCss.total))
+      : 100;
+    statusPct.textContent = `${percent}%`;
+    progressFill.style.width = `${percent}%`;
     setTimeout(
       () => window.close(),
       progress.autoSentPdf ? 900 : progress.autoDownloaded ? 700 : 350,

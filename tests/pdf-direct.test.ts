@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   base64ToBytes,
   extractPdfFilename,
+  fetchOriginalPdf,
   isValidPdfBytes,
   MAX_DIRECT_PDF_BYTES,
+  readPdfPageCount,
 } from '../src/shared/pdf-direct';
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('pdf-direct helpers', () => {
   it('validates %PDF- magic header and rejects non-PDF or oversized buffers', () => {
@@ -38,5 +43,36 @@ describe('pdf-direct helpers', () => {
     const decoded = base64ToBytes(b64);
     expect(isValidPdfBytes(decoded)).toBe(true);
     expect(new TextDecoder().decode(decoded)).toBe(original);
+  });
+
+  it('cancels a response without a content length once it passes the byte limit', async () => {
+    const cancel = vi.fn();
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(4));
+        controller.enqueue(new Uint8Array(4));
+      },
+      cancel,
+    });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(stream)));
+
+    await expect(fetchOriginalPdf('https://example.test/document.pdf', 6, false))
+      .resolves.toEqual({ error: 'TOO_LARGE' });
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it('serializes chunked bytes without changing the original PDF or its page count', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    doc.addPage();
+    const bytes = await doc.save();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(new Uint8Array(bytes))));
+    const result = await fetchOriginalPdf('https://example.test/document.pdf', 50_000, true);
+    expect(result).toHaveProperty('base64');
+    if (!('base64' in result)) throw new Error('Expected a base64 PDF.');
+
+    const decoded = base64ToBytes(result.base64);
+    expect(decoded).toEqual(bytes);
+    await expect(readPdfPageCount(decoded)).resolves.toBe(2);
   });
 });

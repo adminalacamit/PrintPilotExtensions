@@ -1,4 +1,4 @@
-import { deleteCaptureRecord, getCaptureRecord } from '../shared/capture-db';
+import { getCaptureRecord } from '../shared/capture-db';
 import type { OffscreenMessage } from '../shared/capture-types';
 import { buildEditedCapture } from '../shared/editor-renderer';
 import { buildCaptureFilename } from '../shared/filename';
@@ -62,8 +62,6 @@ async function handleExportCapture(captureId: string): Promise<OffscreenExportRe
   }
 
   const blobUrl = URL.createObjectURL(blob);
-  await deleteCaptureRecord(captureId).catch(() => {});
-
   return { ok: true, blobUrl, filename };
 }
 
@@ -80,14 +78,6 @@ chrome.runtime.onMessage.addListener((message: OffscreenMessage, _sender, sendRe
         });
       });
     return true;
-  }
-
-  if (message.type === 'OFFSCREEN_REVOKE_URL') {
-    if (message.blobUrl) {
-      URL.revokeObjectURL(message.blobUrl);
-    }
-    sendResponse({ ok: true });
-    return false;
   }
 
   return false;

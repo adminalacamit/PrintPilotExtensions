@@ -23,6 +23,8 @@ export interface CaptureRecord {
   capturedAtIso: string;
   totalWidthCss: number;
   totalHeightCss: number;
+  /** Measured page height when a capture stops before reaching the end. */
+  partialPageHeightCss?: number;
   viewportWidthCss: number;
   viewportHeightCss: number;
   devicePixelRatio: number;
@@ -39,6 +41,7 @@ export interface CaptureProgress {
   total: number;
   error?: string;
   captureId?: string;
+  partialHeightCss?: { captured: number; total: number };
   autoDownloaded?: boolean;
   downloadedFilename?: string;
   autoSentPdf?: boolean;
@@ -52,15 +55,10 @@ export type BackgroundMessage =
   | { type: 'GET_CAPTURE_PROGRESS' }
   | { type: 'SEND_ORIGINAL_PDF_TO_PRINTPILOT'; tabId: number; pdfUrl: string };
 
-export type OffscreenMessage =
-  | {
-      type: 'OFFSCREEN_EXPORT_CAPTURE';
-      captureId: string;
-    }
-  | {
-      type: 'OFFSCREEN_REVOKE_URL';
-      blobUrl: string;
-    };
+export type OffscreenMessage = {
+  type: 'OFFSCREEN_EXPORT_CAPTURE';
+  captureId: string;
+};
 
 export type ProgressBroadcast = {
   type: 'CAPTURE_PROGRESS';

@@ -1,4 +1,76 @@
+import { PDFDocument } from 'pdf-lib';
+
 export const MAX_DIRECT_PDF_BYTES = 50 * 1024 * 1024; // 50 MB (PrintPilot bridge spec limit)
+
+type PdfFetchResult =
+  | { bytes: Uint8Array }
+  | { base64: string }
+  | { error: 'FETCH_FAILED' | 'TOO_LARGE' };
+
+/** This function is also serialized by executeScript, so it uses only browser globals. */
+export async function fetchOriginalPdf(
+  url: string,
+  maxBytes: number,
+  encodeBase64: boolean,
+): Promise<PdfFetchResult> {
+  try {
+    const response = await fetch(url, {
+      credentials: encodeBase64 ? 'include' : 'same-origin',
+      signal: AbortSignal.timeout(25_000),
+    });
+    if ((!response.ok && !url.startsWith('file://')) || !response.body) {
+      return { error: 'FETCH_FAILED' };
+    }
+    if (Number(response.headers.get('Content-Length')) > maxBytes) {
+      await response.body.cancel();
+      return { error: 'TOO_LARGE' };
+    }
+
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let length = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > maxBytes) {
+          await reader.cancel();
+          return { error: 'TOO_LARGE' };
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+
+    const bytes = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    if (!encodeBase64) return { bytes };
+
+    // Injection results must be JSON-serializable. Encode in small blocks to bound stack usage.
+    const parts: string[] = [];
+    const blockSize = 24_576; // Multiple of three, so padding is only added to the last block.
+    for (let i = 0; i < bytes.length; i += blockSize) {
+      parts.push(btoa(String.fromCharCode(...bytes.subarray(i, i + blockSize))));
+    }
+    return { base64: parts.join('') };
+  } catch {
+    return { error: 'FETCH_FAILED' };
+  }
+}
+
+export async function readPdfPageCount(bytes: Uint8Array): Promise<number> {
+  // Counting the unencrypted page tree does not require modifying the original bytes.
+  const document = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  const count = document.getPageCount();
+  if (count < 1) throw new Error('The PDF has no pages.');
+  return count;
+}
 
 /**
  * Verifies that the buffer starts with the "%PDF-" magic signature and is within size limits.

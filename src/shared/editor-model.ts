@@ -1,10 +1,15 @@
-export type EditorTool = 'none' | 'crop' | 'blur' | 'highlight' | 'arrow' | 'rect' | 'text';
+export type EditorTool = 'none' | 'crop' | 'redact' | 'blur' | 'highlight' | 'arrow' | 'rect' | 'text';
 
 export interface CropRect {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+export interface RedactAnnotation extends CropRect {
+  id: string;
+  type: 'redact';
 }
 
 export interface BlurAnnotation {
@@ -63,6 +68,7 @@ export interface TextAnnotation {
 }
 
 export type Annotation =
+  | RedactAnnotation
   | BlurAnnotation
   | HighlightAnnotation
   | RectAnnotation
