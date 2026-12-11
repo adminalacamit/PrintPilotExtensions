@@ -1,6 +1,6 @@
 import '../styles/theme.css';
 import type { CaptureProgress, ProgressBroadcast } from '../shared/capture-types';
-import { resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
+import { applyDocumentLanguage, resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
 import { loadSettings } from '../shared/settings';
 
 const brandTitle = document.getElementById('brandTitle') as HTMLDivElement;
@@ -111,6 +111,7 @@ retryBtn.addEventListener('click', () => {
 async function init(): Promise<void> {
   const settings = await loadSettings();
   lang = resolveLanguage(settings.language);
+  applyDocumentLanguage(lang);
 
   brandTitle.textContent = t(lang, 'appName');
   brandSub.textContent = t(lang, 'appSubtitle');

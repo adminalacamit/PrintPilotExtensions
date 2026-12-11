@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Captura de pantalla completa y PDF gratis"
+  },
+  "extDescription": {
+    "message": "Captura de página completa, editor gratuito y PDF inteligente. Código abierto y 100 % local en tu navegador."
+  },
+  "actionTitle": {
+    "message": "Capturar página completa (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Capturar pantalla completa"
+  }
+}

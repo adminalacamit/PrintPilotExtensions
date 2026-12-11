@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — 無料フルページスクリーンショット＆PDF"
+  },
+  "extDescription": {
+    "message": "無料・オープンソース・100%ローカル処理のフルページスクリーンショット、内蔵エディター、スマートPDF出力拡張機能。"
+  },
+  "actionTitle": {
+    "message": "ページ全体をキャプチャ (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "ページ全体のスクリーンショットを撮る"
+  }
+}

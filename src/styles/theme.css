@@ -142,6 +142,7 @@ input {
   width: 42px;
   height: 24px;
   flex-shrink: 0;
+  direction: ltr;
 }
 
 .switch input {

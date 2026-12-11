@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Kostenloser Ganzseiten-Screenshot & PDF"
+  },
+  "extDescription": {
+    "message": "Kostenlose Open-Source-Erweiterung für Ganzseiten-Screenshots, Editor & intelligentes PDF — 100 % lokal."
+  },
+  "actionTitle": {
+    "message": "Ganze Seite aufnehmen (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Ganzseiten-Screenshot aufnehmen"
+  }
+}

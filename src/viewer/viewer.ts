@@ -19,7 +19,13 @@ import {
 } from '../shared/editor-renderer';
 import { downloadBlob } from '../shared/download';
 import { buildCaptureFilename } from '../shared/filename';
-import { resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
+import {
+  applyDocumentLanguage,
+  formatPaperSizeName,
+  resolveLanguage,
+  t,
+  type ResolvedLanguage,
+} from '../shared/i18n';
 import { computeScaledDimensions, GOOGLE_DOCS_MAX_PIXELS } from '../shared/image-limits';
 import { PAPER_SIZES, type PaperSizeId } from '../shared/paper-sizes';
 import { buildPdfDocument, calculatePdfGeometry } from '../shared/pdf-generator';
@@ -144,7 +150,7 @@ function populatePaperSizes(): void {
     for (const spec of PAPER_SIZES.filter((p) => p.group === grp.key)) {
       const opt = document.createElement('option');
       opt.value = spec.id;
-      opt.textContent = lang === 'tr' ? spec.labelTr : spec.labelEn;
+      opt.textContent = formatPaperSizeName(spec, lang);
       if (spec.id === settings.paperSize) opt.selected = true;
       optgroup.appendChild(opt);
     }
@@ -517,7 +523,7 @@ async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> 
 }
 
 function applyTranslations(): void {
-  document.documentElement.lang = lang;
+  applyDocumentLanguage(lang);
   editToggleBtn.textContent = t(lang, 'editorToggle');
   downloadPdfBtn.textContent = t(lang, 'viewerDownloadPdf');
   downloadPngBtn.textContent = t(lang, 'viewerDownloadPng');

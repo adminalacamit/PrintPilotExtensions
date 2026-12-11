@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Capture d'écran complète & PDF gratuit"
+  },
+  "extDescription": {
+    "message": "Capture d'écran pleine page, éditeur gratuit et export PDF intelligent — open source et 100 % local."
+  },
+  "actionTitle": {
+    "message": "Capturer toute la page (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Capturer la page entière"
+  }
+}

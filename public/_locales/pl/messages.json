@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Darmowy zrzut całej strony i PDF"
+  },
+  "extDescription": {
+    "message": "Zrzuty całej strony, darmowy edytor i inteligentny eksport PDF. Open source i w 100% lokalnie w przeglądarce."
+  },
+  "actionTitle": {
+    "message": "Przechwyć całą stronę (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Zrób zrzut całej strony"
+  }
+}

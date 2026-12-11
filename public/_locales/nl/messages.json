@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Gratis volledige schermafbeelding & PDF"
+  },
+  "extDescription": {
+    "message": "Volledige schermafbeeldingen, gratis editor en slimme PDF-export. Open source en 100% lokaal in je browser."
+  },
+  "actionTitle": {
+    "message": "Volledige pagina vastleggen (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Volledige schermafbeelding maken"
+  }
+}

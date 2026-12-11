@@ -148,7 +148,7 @@
         font-size: 13px;
         font-weight: 600;
         min-width: 44px;
-        text-align: right;
+        text-align: end;
         color: var(--text-muted);
       }
 
@@ -172,7 +172,7 @@
       }
 
       .segmented button + button {
-        border-left: 1px solid var(--border-strong);
+        border-inline-start: 1px solid var(--border-strong);
       }
 
       .segmented button.active {
@@ -493,8 +493,6 @@
             <div class="row-control">
               <select id="langSelect" class="select">
                 <option value="auto" id="langOptAuto"></option>
-                <option value="en">English</option>
-                <option value="tr">Türkçe</option>
               </select>
             </div>
           </div>

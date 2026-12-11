@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Безкоштовний знімок усієї сторінки і PDF"
+  },
+  "extDescription": {
+    "message": "Знімок усієї сторінки, безкоштовний редактор і розумний експорт PDF. Відкритий код, 100% локально."
+  },
+  "actionTitle": {
+    "message": "Захопити всю сторінку (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Знімок усієї сторінки"
+  }
+}

@@ -1,9 +1,10 @@
 import { sanitizeDownloadDirectory } from './filename';
+import { isSupportedLanguage, type UiLanguage } from './i18n';
 import type { PaperSizeId, PdfMarginPreset } from './paper-sizes';
 
 export type ImageExportFormat = 'png' | 'jpeg';
 export type AutoDownloadFormat = 'image' | 'pdf';
-export type UiLanguage = 'auto' | 'en' | 'tr';
+export type { UiLanguage };
 
 export interface ExtensionSettings {
   paperSize: PaperSizeId;
@@ -75,6 +76,11 @@ function normalizeAutoDownloadFormat(val: unknown): AutoDownloadFormat {
   return val === 'pdf' ? 'pdf' : 'image';
 }
 
+function normalizeLanguage(val: unknown): UiLanguage {
+  if (val === 'auto') return 'auto';
+  return isSupportedLanguage(val) ? val : 'auto';
+}
+
 export async function loadSettings(): Promise<ExtensionSettings> {
   if (typeof chrome === 'undefined' || !chrome.storage?.sync) {
     return { ...DEFAULT_SETTINGS };
@@ -98,6 +104,7 @@ export async function loadSettings(): Promise<ExtensionSettings> {
       enableIframeScrolling: Boolean(
         stored.enableIframeScrolling ?? DEFAULT_SETTINGS.enableIframeScrolling,
       ),
+      language: normalizeLanguage(stored.language),
       printPilotBridgeUrl: sanitizeBridgeUrl(
         stored.printPilotBridgeUrl ?? DEFAULT_BRIDGE_URL,
       ),
@@ -123,6 +130,7 @@ export async function saveSettings(
     downloadDirectory: sanitizeDownloadDirectory(
       partial.downloadDirectory ?? current.downloadDirectory,
     ),
+    language: normalizeLanguage(partial.language ?? current.language),
     printPilotBridgeUrl: sanitizeBridgeUrl(
       partial.printPilotBridgeUrl ?? current.printPilotBridgeUrl,
     ),

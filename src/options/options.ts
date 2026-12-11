@@ -1,5 +1,12 @@
 import '../styles/theme.css';
-import { resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
+import {
+  applyDocumentLanguage,
+  formatPaperSizeName,
+  resolveLanguage,
+  SUPPORTED_LANGUAGES,
+  t,
+  type ResolvedLanguage,
+} from '../shared/i18n';
 import { PAPER_SIZES, type PaperSizeId, type PdfMarginPreset } from '../shared/paper-sizes';
 import {
   checkPrintPilotHealth,
@@ -74,7 +81,7 @@ function populatePaperSizeSelect(selected: PaperSizeId): void {
     for (const spec of PAPER_SIZES.filter((p) => p.group === grp.key)) {
       const opt = document.createElement('option');
       opt.value = spec.id;
-      const name = lang === 'tr' ? spec.labelTr : spec.labelEn;
+      const name = formatPaperSizeName(spec, lang);
       opt.textContent =
         spec.group === 'continuous' ? name : `${name} (${spec.dimensionsLabel})`;
       if (spec.id === selected) opt.selected = true;
@@ -133,8 +140,26 @@ function syncDependentControls(): void {
   autoDownloadFormatRow.classList.toggle('disabled', !autoDl);
 }
 
+function populateLanguageSelect(selected: UiLanguage): void {
+  langSelect.innerHTML = '';
+  const autoOpt = document.createElement('option');
+  autoOpt.value = 'auto';
+  autoOpt.id = 'langOptAuto';
+  autoOpt.textContent = t(lang, 'optionsLangAuto');
+  if (selected === 'auto') autoOpt.selected = true;
+  langSelect.appendChild(autoOpt);
+
+  for (const item of SUPPORTED_LANGUAGES) {
+    const opt = document.createElement('option');
+    opt.value = item.code;
+    opt.textContent = item.nativeName;
+    if (selected === item.code) opt.selected = true;
+    langSelect.appendChild(opt);
+  }
+}
+
 function applyTranslations(): void {
-  document.documentElement.lang = lang;
+  applyDocumentLanguage(lang);
   document.title = `${t(lang, 'optionsTitle')} — ${t(lang, 'appName')}`;
 
   $('optionsTitle').textContent = `${t(lang, 'appName')} — ${t(lang, 'optionsTitle')}`;
@@ -195,7 +220,7 @@ function applyTranslations(): void {
   $('delayDesc').textContent = t(lang, 'optionsCaptureDelayDesc');
   $('langLabel').textContent = t(lang, 'optionsLanguage');
   $('langDesc').textContent = t(lang, 'optionsLanguageDesc');
-  $('langOptAuto').textContent = t(lang, 'optionsLangAuto');
+  populateLanguageSelect(currentSettings.language);
 
   const ghLink = $<HTMLAnchorElement>('githubLink');
   ghLink.href = GITHUB_REPO_URL;

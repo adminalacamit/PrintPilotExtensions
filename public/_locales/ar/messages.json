@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — لقطة شاشة كاملة وملف PDF مجاناً"
+  },
+  "extDescription": {
+    "message": "إضافة مجانية ومفتوحة المصدر تعمل محلياً 100% لالتقاط صفحة الويب كاملة مع محرر مجاني وتصدير PDF ذكي."
+  },
+  "actionTitle": {
+    "message": "التقاط الصفحة كاملة (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "التقاط لقطة شاشة للصفحة كاملة"
+  }
+}

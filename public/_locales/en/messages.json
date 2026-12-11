@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Full Page Screenshot & PDF — PrintPilot"
+    "message": "PrintPilot Capture — Free Full Page Screenshot & PDF"
   },
   "extDescription": {
-    "message": "Free, open-source, local-first full-page screenshot & smart PDF capture with optional one-click send to PrintPilot."
+    "message": "Free, open-source, local-first full-page screenshot & smart PDF capture with free editor and one-click send to PrintPilot."
   },
   "actionTitle": {
     "message": "Capture full page (Alt+Shift+P)"
