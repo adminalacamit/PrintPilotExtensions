@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Typecheck, Test & MV3 Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Typecheck and build MV3 bundle
+        run: npm run build
+
+  protected-paths-check:
+    name: PrintPilot Integration Guard
+    if: github.event_name == 'pull_request' && github.actor != 'adminalacamit'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if PR modifies protected PrintPilot integration files
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          PROTECTED_REGEX='^(src/shared/printpilot-bridge\.ts|docs/PRINTPILOT_BRIDGE_SPEC\.md|public/manifest\.json|public/icons/|scripts/mock-printpilot-bridge\.mjs)'
+          if echo "$CHANGED" | grep -Eq "$PROTECTED_REGEX"; then
+            echo "::error::This pull request modifies protected PrintPilot integration, manifest permissions, or branding files. Per CONTRIBUTING.md, these files are maintainer-managed."
+            exit 1
+          fi

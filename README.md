@@ -1,0 +1,73 @@
+# PrintPilot Full Page Capture (Chrome & Edge Extension)
+
+A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifest V3) extension for capturing full-page screenshots and generating clean multi-page PDFs — with optional one-click handoff to **[PrintPilot for Windows](https://alacam.it/products/printpilot)**.
+
+---
+
+## Features (All 100% Free — No Paywalls)
+
+- **One-click full-page capture** (`Alt+Shift+P` or click the extension icon) — automatically scrolls, suppresses repeating sticky/fixed headers, stitches frames at native resolution, and restores the page cleanly.
+- **All common paper sizes (Portrait & Landscape + Continuous)**:
+  - **Most Common:** A4, US Letter, US Legal (Portrait & Landscape)
+  - **ISO Standard:** A3, A5, B5 (Portrait & Landscape)
+  - **US / North America:** Tabloid / Ledger, Executive (Portrait & Landscape)
+  - **Continuous:** Full image (single continuous PDF page)
+- **Smart page splitting (Free):** Analyzes horizontal pixel rows near page breaks to find clean whitespace gaps instead of slicing lines of text in half.
+- **Optional URL, timestamp & page numbers (Free):** Stamp source URL, capture date/time, and page numbers (`1 / 4`) onto exported PDFs.
+- **Built-in Image & Redaction Editor (Free):** Crop, irreversible mosaic **Blur** (ideal for redacting sensitive invoice/account data), **Highlight**, **Arrows**, **Boxes**, **Text notes**, and full **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`) — all applied cleanly to PNG, JPG, PDF, and PrintPilot exports.
+- **Flexible exports:** Download as **PDF**, **PNG**, **JPG**, or copy straight to clipboard.
+- **Optional PrintPilot Desktop integration:**
+  - Click **Send with PrintPilot** in the preview toolbar — or enable **Auto-send to PrintPilot after capture** in Settings — to open PrintPilot's Send window with the PDF pre-attached for one-click Email or WhatsApp delivery.
+  - Works completely standalone even without PrintPilot installed.
+- **Privacy-first by design:**
+  - 100% local processing inside your browser. Zero tracking, zero ads, zero cloud uploads.
+  - Minimal Manifest V3 permissions (`activeTab`, `scripting`, `storage`, `downloads` — no `<all_urls>` host permissions).
+- **Bilingual UI:** English & Türkçe (automatic browser detection + manual switcher in Settings).
+
+---
+
+## Development & Loading in Chrome / Edge
+
+```bash
+npm install
+npm run build
+```
+
+1. Open `chrome://extensions` (or `edge://extensions`).
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select the generated `dist/` folder.
+
+### Testing the PrintPilot Desktop Handoff Locally
+
+Before adding the bridge endpoint to PrintPilot Desktop, start the included mock server:
+
+```bash
+npm run mock:bridge
+```
+
+Then capture any webpage in Chrome/Edge and click **Send with PrintPilot** (or toggle **Automatically open PrintPilot Send window after capture** in Options). Received PDFs are saved to `.mock-printpilot-inbox/`.
+
+See [docs/PRINTPILOT_BRIDGE_SPEC.md](./docs/PRINTPILOT_BRIDGE_SPEC.md) for the complete local HTTP bridge specification and C#/.NET reference implementation.
+
+---
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Watch-mode Vite build into `dist/` |
+| `npm run build` | TypeScript check + production Vite build + MV3 post-build verification |
+| `npm test` | Run unit tests (paper sizes, smart page splitting, PDF generation, bridge client) |
+| `npm run mock:bridge` | Start mock local PrintPilot bridge on `http://127.0.0.1:47891` |
+| `npm run pack` | Build and package a Chrome Web Store / Edge Add-ons `.zip` archive |
+
+---
+
+## Contributing
+
+Community contributions (bug fixes, capture improvements, editor tools, translations, and tests) are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
+
+## License & Trademark
+
+Source code is licensed under the [MIT License](./LICENSE) © 2026 [Alacam IT](https://alacam.it/products/printpilot). The **PrintPilot** name and official icons are trademarks of Alacam IT; forks distributed publicly should use a distinct name and icon.
+

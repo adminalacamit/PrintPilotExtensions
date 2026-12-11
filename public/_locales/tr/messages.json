@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Tam Sayfa Ekran Görüntüsü & PDF — PrintPilot"
+  },
+  "extDescription": {
+    "message": "Ücretsiz, açık kaynak, yerel çalışan tam sayfa ekran görüntüsü ve akıllı PDF eklentisi. İsteğe bağlı tek tıkla PrintPilot'a gönder."
+  },
+  "actionTitle": {
+    "message": "Tam sayfayı yakala (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Tam sayfa ekran görüntüsü yakala"
+  }
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PrintPilot Full Page Capture</title>
+    <style>
+      body {
+        width: 320px;
+        background: var(--surface);
+        padding: 16px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .brand img {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+      }
+
+      .brand-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        color: var(--text-subtle);
+      }
+
+      .card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .status-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .status-pct {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 8px;
+        background: var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 12px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 8%;
+        background: linear-gradient(90deg, #2563eb, #4f46e5);
+        border-radius: 999px;
+        transition: width 220ms ease;
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .alert-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--danger);
+        margin: 0 0 6px;
+      }
+
+      .alert-body {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--text-muted);
+        margin: 0 0 12px;
+      }
+
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        font-size: 11.5px;
+        color: var(--text-subtle);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--surface-muted);
+        color: var(--text-muted);
+      }
+
+      .pill.on {
+        background: var(--primary-soft);
+        color: var(--primary);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="brand">
+        <img src="../../icons/icon32.png" alt="PrintPilot" />
+        <div>
+          <div id="brandTitle" class="brand-title">PrintPilot Capture</div>
+          <div id="brandSub" class="brand-sub">100% Free • Open Source</div>
+        </div>
+      </div>
+      <button id="optionsBtn" class="btn btn-ghost" style="padding: 5px 8px; font-size: 12px"></button>
+    </div>
+
+    <div id="progressView" class="card">
+      <div class="status-row">
+        <span id="statusText" class="status-text">Preparing page...</span>
+        <span id="statusPct" class="status-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div class="actions">
+        <button id="cancelBtn" class="btn" style="padding: 6px 12px; font-size: 12px"></button>
+      </div>
+    </div>
+
+    <div id="errorView" class="card hidden">
+      <h3 id="errorTitle" class="alert-title"></h3>
+      <p id="errorBody" class="alert-body"></p>
+      <div class="actions">
+        <button id="retryBtn" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px"></button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span id="autoSendPill" class="pill"></span>
+      <span>Alt+Shift+P</span>
+    </div>
+
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

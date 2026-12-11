@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — PrintPilot Full Page Capture</title>
+    <style>
+      .page {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 32px 20px 56px;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .brand-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-head img {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+      }
+
+      .brand-head h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .brand-head p {
+        margin: 3px 0 0;
+        font-size: 13px;
+        color: var(--text-subtle);
+      }
+
+      .saved-pill {
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--success-soft);
+        color: var(--success);
+        opacity: 0;
+        transition: opacity 180ms ease;
+      }
+
+      .saved-pill.visible {
+        opacity: 1;
+      }
+
+      .section {
+        margin-bottom: 28px;
+      }
+
+      .section-title {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .section-desc {
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: var(--text-subtle);
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 16px 20px;
+      }
+
+      .row + .row {
+        border-top: 1px solid var(--border);
+      }
+
+      .row-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .row-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 3px;
+      }
+
+      .row-desc {
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--text-subtle);
+      }
+
+      .row-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #94a3b8;
+        display: inline-block;
+      }
+
+      .status-dot.connected {
+        background: var(--success);
+      }
+
+      .status-dot.disconnected {
+        background: var(--warning);
+      }
+
+      .range-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .range-val {
+        font-size: 13px;
+        font-weight: 600;
+        min-width: 44px;
+        text-align: right;
+        color: var(--text-muted);
+      }
+
+      .footer-links {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 12.5px;
+        color: var(--text-subtle);
+      }
+
+      .footer-links a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .footer-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="top-bar">
+        <div class="brand-head">
+          <img src="../../icons/icon48.png" alt="PrintPilot" />
+          <div>
+            <h1 id="optionsTitle">Settings</h1>
+            <p id="optionsSubtitle"></p>
+          </div>
+        </div>
+        <span id="savedIndicator" class="saved-pill"></span>
+      </header>
+
+      <!-- PDF Export -->
+      <section class="section">
+        <h2 id="pdfHeading" class="section-title"></h2>
+        <p id="pdfDesc" class="section-desc"></p>
+        <div class="card">
+          <div class="row">
+            <div class="row-info">
+              <div id="paperSizeLabel" class="row-label"></div>
+              <div id="paperSizeDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <select id="paperSizeSelect" class="select"></select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div id="marginsLabel" class="row-label"></div>
+              <div id="marginsDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <select id="marginsSelect" class="select"></select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">
+                <span id="smartSplitLabel"></span>
+                <span id="freeBadge1" class="badge-free"></span>
+              </div>
+              <div id="smartSplitDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <label class="switch">
+                <input id="smartSplitToggle" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">
+                <span id="urlDateLabel"></span>
+                <span id="freeBadge2" class="badge-free"></span>
+              </div>
+              <div id="urlDateDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <label class="switch">
+                <input id="urlDateToggle" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div id="pageNumbersLabel" class="row-label"></div>
+              <div id="pageNumbersDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <label class="switch">
+                <input id="pageNumbersToggle" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PrintPilot Desktop Integration -->
+      <section class="section">
+        <h2 id="ppHeading" class="section-title"></h2>
+        <p id="ppDesc" class="section-desc"></p>
+        <div class="card">
+          <div class="row">
+            <div class="row-info">
+              <div id="autoSendLabel" class="row-label"></div>
+              <div id="autoSendDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <label class="switch">
+                <input id="autoSendToggle" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">
+                <span id="bridgeStatusDot" class="status-dot"></span>
+                <span id="bridgeStatusLabel"></span>
+              </div>
+              <div id="bridgeStatusText" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <button id="testBridgeBtn" class="btn"></button>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div id="bridgeUrlLabel" class="row-label"></div>
+              <div id="bridgeUrlDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <input
+                id="bridgeUrlInput"
+                class="input"
+                type="url"
+                style="width: 220px"
+                placeholder="http://127.0.0.1:47891"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Image Export -->
+      <section class="section">
+        <h2 id="imageHeading" class="section-title"></h2>
+        <p id="imageDesc" class="section-desc"></p>
+        <div class="card">
+          <div class="row">
+            <div class="row-info">
+              <div id="jpegQualityLabel" class="row-label"></div>
+              <div id="jpegQualityDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control range-wrap">
+              <input id="jpegQualityRange" type="range" min="60" max="100" step="2" />
+              <span id="jpegQualityVal" class="range-val">92%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Capture & Interface -->
+      <section class="section">
+        <h2 id="captureHeading" class="section-title"></h2>
+        <div class="card">
+          <div class="row">
+            <div class="row-info">
+              <div id="delayLabel" class="row-label"></div>
+              <div id="delayDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control range-wrap">
+              <input id="delayRange" type="range" min="300" max="1500" step="50" />
+              <span id="delayVal" class="range-val">550 ms</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div id="langLabel" class="row-label"></div>
+              <div id="langDesc" class="row-desc"></div>
+            </div>
+            <div class="row-control">
+              <select id="langSelect" class="select">
+                <option value="auto" id="langOptAuto"></option>
+                <option value="en">English</option>
+                <option value="tr">Türkçe</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-links">
+        <a id="githubLink" target="_blank" rel="noopener noreferrer"></a>
+        <a id="printPilotLink" target="_blank" rel="noopener noreferrer"></a>
+      </footer>
+    </main>
+
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

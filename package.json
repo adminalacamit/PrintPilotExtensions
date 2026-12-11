@@ -1,0 +1,26 @@
+{
+  "name": "printpilot-full-page-capture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free, open-source, local-first Full Page Screenshot & PDF Chrome/Edge extension with optional one-click PrintPilot desktop integration.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "mock:bridge": "node scripts/mock-printpilot-bridge.mjs",
+    "pack": "npm run build && node scripts/pack-zip.mjs"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}

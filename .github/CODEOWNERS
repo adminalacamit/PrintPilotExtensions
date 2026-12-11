@@ -1,0 +1,10 @@
+# Default repository owner
+* @adminalacamit
+
+# Protected PrintPilot Desktop integration, manifest permissions, and branding
+/src/shared/printpilot-bridge.ts @adminalacamit
+/docs/PRINTPILOT_BRIDGE_SPEC.md @adminalacamit
+/scripts/mock-printpilot-bridge.mjs @adminalacamit
+/public/manifest.json @adminalacamit
+/public/icons/ @adminalacamit
+/.github/ @adminalacamit
