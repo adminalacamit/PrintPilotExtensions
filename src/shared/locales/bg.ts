@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const BG: Record<I18nKey, string> = {
+  popupModeFull: 'Заснемане на цялата страница',
+  popupModeVisible: 'Заснемане на видимата област',
+  popupModeRegion: 'Заснемане на избрана област',
+  popupCaptureModes: 'Режими на заснемане',
+  popupRegionHint: 'Плъзнете, за да изберете област. Натиснете Esc за отказ.',
+  editorToolStep: 'Номерирана стъпка',
+  editorHintStep: 'Щракнете, за да поставите следващата номерирана стъпка.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% Безплатно • Open Source • Локално',
   popupCapturing: 'Заснемане на цялата страница...',

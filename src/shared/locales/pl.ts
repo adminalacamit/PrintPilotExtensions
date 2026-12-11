@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const PL: Record<I18nKey, string> = {
+  popupModeFull: 'Przechwyć całą stronę',
+  popupModeVisible: 'Przechwyć widoczny obszar',
+  popupModeRegion: 'Przechwyć wybrany obszar',
+  popupCaptureModes: 'Tryby przechwytywania',
+  popupRegionHint: 'Przeciągnij, aby zaznaczyć obszar. Naciśnij Esc, aby anulować.',
+  editorToolStep: 'Numerowany krok',
+  editorHintStep: 'Kliknij, aby wstawić kolejny numerowany krok.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% Darmowe • Open Source • Lokalnie',
   popupCapturing: 'Przechwytywanie całej strony...',

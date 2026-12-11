@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const NL: Record<I18nKey, string> = {
+  popupModeFull: 'Volledige pagina vastleggen',
+  popupModeVisible: 'Zichtbaar gebied vastleggen',
+  popupModeRegion: 'Geselecteerd gebied vastleggen',
+  popupCaptureModes: 'Vastlegopties',
+  popupRegionHint: 'Sleep om een gebied te selecteren. Druk op Esc om te annuleren.',
+  editorToolStep: 'Genummerde stap',
+  editorHintStep: 'Klik om de volgende genummerde stap te plaatsen.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% Gratis • Open Source • Lokaal',
   popupCapturing: 'Volledige pagina vastleggen...',

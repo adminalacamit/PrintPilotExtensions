@@ -1,4 +1,11 @@
 export const EN = {
+  popupModeFull: 'Capture full page',
+  popupModeVisible: 'Capture visible area',
+  popupModeRegion: 'Capture selected area',
+  popupCaptureModes: 'Capture modes',
+  popupRegionHint: 'Drag to select an area. Press Esc to cancel.',
+  editorToolStep: 'Numbered step',
+  editorHintStep: 'Click to place the next numbered step.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% Free • Open Source • Local-first',
   // Popup

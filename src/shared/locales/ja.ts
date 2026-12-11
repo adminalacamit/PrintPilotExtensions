@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const JA: Record<I18nKey, string> = {
+  popupModeFull: 'ページ全体をキャプチャ',
+  popupModeVisible: '表示範囲をキャプチャ',
+  popupModeRegion: '選択範囲をキャプチャ',
+  popupCaptureModes: 'キャプチャモード',
+  popupRegionHint: 'ドラッグして範囲を選択します。Esc キーでキャンセルできます。',
+  editorToolStep: '番号付きステップ',
+  editorHintStep: 'クリックして次の番号付きステップを配置します。',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% 無料 • オープンソース • ローカル処理',
   popupCapturing: 'ページ全体をキャプチャ中...',

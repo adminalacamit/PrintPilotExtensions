@@ -22,7 +22,7 @@ async function handleExportCapture(captureId: string): Promise<OffscreenExportRe
 
   const settings = await loadSettings();
   const rawStitched = await stitchCaptureRecord(record);
-  const trimRect = settings.trimSideMargins
+  const trimRect = settings.trimSideMargins && (record.mode ?? 'full') === 'full'
     ? detectHorizontalContentBounds(rawStitched.createRowProvider())
     : null;
   const stitched = trimRect

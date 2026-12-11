@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const CS: Record<I18nKey, string> = {
+  popupModeFull: 'Zachytit celou stránku',
+  popupModeVisible: 'Zachytit viditelnou oblast',
+  popupModeRegion: 'Zachytit vybranou oblast',
+  popupCaptureModes: 'Režimy snímání',
+  popupRegionHint: 'Tažením vyberte oblast. Stisknutím Esc výběr zrušíte.',
+  editorToolStep: 'Číslovaný krok',
+  editorHintStep: 'Kliknutím vložíte další číslovaný krok.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100 % zdarma • Open Source • Lokálně',
   popupCapturing: 'Zachytávání celé stránky...',

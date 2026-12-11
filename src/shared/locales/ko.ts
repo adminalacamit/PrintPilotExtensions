@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const KO: Record<I18nKey, string> = {
+  popupModeFull: '전체 페이지 캡처',
+  popupModeVisible: '보이는 영역 캡처',
+  popupModeRegion: '선택 영역 캡처',
+  popupCaptureModes: '캡처 모드',
+  popupRegionHint: '드래그하여 영역을 선택하세요. 취소하려면 Esc 키를 누르세요.',
+  editorToolStep: '번호가 매겨진 단계',
+  editorHintStep: '클릭하여 다음 번호의 단계를 추가하세요.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% 무료 • 오픈소스 • 로컬 처리',
   popupCapturing: '전체 페이지 캡처 중...',

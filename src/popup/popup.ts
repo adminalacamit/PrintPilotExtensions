@@ -1,6 +1,6 @@
 import '../styles/theme.css';
 import { observePageErrors, reportPageError } from '../shared/error-reporting';
-import type { CaptureProgress, ProgressBroadcast } from '../shared/capture-types';
+import type { CaptureMode, CaptureProgress, ProgressBroadcast } from '../shared/capture-types';
 import { applyDocumentLanguage, resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
 import { checkPrintPilotHealth, isWindowsPlatform } from '../shared/printpilot-bridge';
 import { loadSettings, type ExtensionSettings } from '../shared/settings';
@@ -8,6 +8,8 @@ import { loadSettings, type ExtensionSettings } from '../shared/settings';
 const brandTitle = document.getElementById('brandTitle') as HTMLDivElement;
 const brandSub = document.getElementById('brandSub') as HTMLDivElement;
 const optionsBtn = document.getElementById('optionsBtn') as HTMLButtonElement;
+const captureView = document.getElementById('captureView') as HTMLDivElement;
+const captureButtons = Array.from(captureView.querySelectorAll<HTMLButtonElement>('[data-capture-mode]'));
 const progressView = document.getElementById('progressView') as HTMLDivElement;
 const errorView = document.getElementById('errorView') as HTMLDivElement;
 const statusText = document.getElementById('statusText') as HTMLSpanElement;
@@ -15,6 +17,7 @@ const statusPct = document.getElementById('statusPct') as HTMLSpanElement;
 const progressFill = document.getElementById('progressFill') as HTMLDivElement;
 const cancelBtn = document.getElementById('cancelBtn') as HTMLButtonElement;
 const retryBtn = document.getElementById('retryBtn') as HTMLButtonElement;
+const backBtn = document.getElementById('backBtn') as HTMLButtonElement;
 const sendOrigPdfBtn = document.getElementById('sendOrigPdfBtn') as HTMLButtonElement;
 const downloadOrigPdfBtn = document.getElementById('downloadOrigPdfBtn') as HTMLButtonElement;
 const errorTitle = document.getElementById('errorTitle') as HTMLHeadingElement;
@@ -24,6 +27,7 @@ const autoSendPill = document.getElementById('autoSendPill') as HTMLSpanElement;
 
 let lang: ResolvedLanguage = 'en';
 let currentTabId: number | null = null;
+let currentMode: CaptureMode = 'full';
 let currentSettings: ExtensionSettings | null = null;
 let detectedPdfUrl: string | null = null;
 
@@ -33,6 +37,7 @@ function showError(
   allowRetry: boolean,
   options?: { variant?: 'danger' | 'info' | 'success'; pdfUrl?: string; pdfDownloadable?: boolean },
 ): void {
+  captureView.classList.add('hidden');
   progressView.classList.add('hidden');
   errorView.classList.remove('hidden');
   errorTitle.className = `alert-title${options?.variant && options.variant !== 'danger' ? ` ${options.variant}` : ''}`;
@@ -91,6 +96,7 @@ function renderProgress(progress: CaptureProgress): void {
   }
 
   errorView.classList.add('hidden');
+  captureView.classList.add('hidden');
   progressView.classList.remove('hidden');
 
   if (progress.phase === 'preparing' || progress.phase === 'idle') {
@@ -130,15 +136,34 @@ function renderProgress(progress: CaptureProgress): void {
   }
 }
 
-async function startCaptureOnActiveTab(): Promise<void> {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) {
-    showError(t(lang, 'popupErrorTitle'), 'No active tab found.', false);
-    return;
-  }
-  currentTabId = tab.id;
+async function startCaptureOnActiveTab(mode: CaptureMode): Promise<void> {
+  currentMode = mode;
   renderProgress({ phase: 'preparing', current: 0, total: 1 });
-  await chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: tab.id });
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === undefined) throw new Error('No active tab found.');
+    currentTabId = tab.id;
+    await chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: tab.id, mode });
+    if (mode === 'region' && errorView.classList.contains('hidden')) window.close();
+  } catch (error) {
+    reportPageError('popup.unhandled', error);
+    showError(t(lang, 'popupErrorTitle'), t(lang, 'viewerExportFailed'), true);
+  }
+}
+
+function showCaptureModes(): void {
+  progressView.classList.add('hidden');
+  errorView.classList.add('hidden');
+  detectedPdfUrl = null;
+  captureView.classList.remove('hidden');
+  captureButtons[0]?.focus();
+}
+
+backBtn.addEventListener('click', showCaptureModes);
+for (const button of captureButtons) {
+  button.addEventListener('click', () => {
+    void startCaptureOnActiveTab(button.dataset.captureMode as CaptureMode);
+  });
 }
 
 chrome.runtime.onMessage.addListener((message: ProgressBroadcast) => {
@@ -210,12 +235,7 @@ downloadOrigPdfBtn.addEventListener('click', async () => {
 });
 
 retryBtn.addEventListener('click', () => {
-  if (currentTabId !== null) {
-    renderProgress({ phase: 'preparing', current: 0, total: 1 });
-    chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: currentTabId });
-  } else {
-    void startCaptureOnActiveTab();
-  }
+  void startCaptureOnActiveTab(currentMode);
 });
 
 async function init(): Promise<void> {
@@ -229,6 +249,11 @@ async function init(): Promise<void> {
   optionsBtn.textContent = t(lang, 'popupOpenOptions');
   cancelBtn.textContent = t(lang, 'popupCancel');
   retryBtn.textContent = t(lang, 'popupRetry');
+  backBtn.textContent = t(lang, 'popupCaptureModes');
+  const modeLabels = { full: 'popupModeFull', visible: 'popupModeVisible', region: 'popupModeRegion' } as const;
+  for (const button of captureButtons) {
+    button.textContent = t(lang, modeLabels[button.dataset.captureMode as CaptureMode]);
+  }
   sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
   downloadOrigPdfBtn.textContent = t(lang, 'popupPdfTabDownload');
 
@@ -248,16 +273,31 @@ async function init(): Promise<void> {
     autoSendPill.classList.toggle('on', settings.autoSendToPrintPilot);
   }
 
-  // Check if a capture is already running; if not, start immediately
+  // Reconnect to a capture that continued after the popup closed.
   const state = (await chrome.runtime.sendMessage({
     type: 'GET_CAPTURE_PROGRESS',
-  })) as { progress: CaptureProgress; isCapturing: boolean };
+  })) as {
+    progress: CaptureProgress;
+    isCapturing: boolean;
+    request?: { mode: CaptureMode; tabId: number };
+  };
 
   if (state?.isCapturing) {
+    currentMode = state.request?.mode ?? 'full';
+    currentTabId = state.request?.tabId ?? null;
     renderProgress(state.progress);
-  } else {
-    await startCaptureOnActiveTab();
+    return;
   }
+  if (state?.progress.phase === 'error' && state.request?.mode === 'region') {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === state.request.tabId) {
+      currentMode = 'region';
+      currentTabId = tab.id;
+      renderProgress(state.progress);
+      return;
+    }
+  }
+  showCaptureModes();
 }
 
 observePageErrors('popup');

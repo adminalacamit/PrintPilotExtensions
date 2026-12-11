@@ -1,6 +1,8 @@
+import { selectRegion, type ViewportRegion } from '../content/select-region';
 import { deleteCaptureRecord, saveCaptureRecord } from '../shared/capture-db';
 import type {
   BackgroundMessage,
+  CaptureMode,
   CaptureProgress,
   CaptureRecord,
   CaptureTile,
@@ -10,6 +12,7 @@ import { waitForDownload } from '../shared/download';
 import { makeDiagnostic, sendErrorDiagnostic } from '../shared/error-reporting';
 import { buildDownloadPath } from '../shared/filename';
 import { selectCaptureFrame, type FrameProbeResult } from '../shared/frame-selector';
+import { resolveLanguage, t } from '../shared/i18n';
 import {
   base64ToBytes,
   extractPdfFilename,
@@ -32,6 +35,9 @@ const OFFSCREEN_DOCUMENT_PATH = 'src/offscreen/offscreen.html';
 
 let activeCaptureCancelled = false;
 let isCapturing = false;
+let lastCaptureTime = 0;
+let regionTabId: number | undefined;
+let currentRequest: { tabId: number; mode: CaptureMode } | undefined;
 let currentProgress: CaptureProgress = {
   phase: 'idle',
   current: 0,
@@ -331,10 +337,59 @@ async function probeScrollableFrames(tabId: number): Promise<FrameProbeResult[]>
   }
 }
 
-async function runFullPageCapture(tabId: number): Promise<void> {
+async function viewportRecord(
+  tab: chrome.tabs.Tab,
+  mode: Exclude<CaptureMode, 'full'>,
+  dataUrl: string,
+  region: ViewportRegion | null,
+): Promise<CaptureRecord> {
+  const bitmap = await createImageBitmap(await (await fetch(dataUrl)).blob());
+  let width = bitmap.width;
+  let height = bitmap.height;
+  try {
+    if (region) {
+      const scaleX = width / region.viewportWidth;
+      const scaleY = height / region.viewportHeight;
+      const left = Math.round(region.x * scaleX);
+      const top = Math.round(region.y * scaleY);
+      width = Math.round((region.x + region.width) * scaleX) - left;
+      height = Math.round((region.y + region.height) * scaleY) - top;
+      const canvas = new OffscreenCanvas(width, height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Failed to crop the captured region.');
+      ctx.drawImage(bitmap, left, top, width, height, 0, 0, width, height);
+      const blob = await canvas.convertToBlob({ type: 'image/png' });
+      dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+  } finally {
+    bitmap.close();
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    mode,
+    url: tab.url || '',
+    title: tab.title || 'Web Page',
+    capturedAtIso: new Date().toISOString(),
+    totalWidthCss: width,
+    totalHeightCss: height,
+    viewportWidthCss: width,
+    viewportHeightCss: height,
+    devicePixelRatio: 1,
+    tiles: [{ scrollX: 0, scrollY: 0, dataUrl }],
+  };
+}
+
+async function runCapture(tabId: number, mode: CaptureMode): Promise<void> {
   if (isCapturing) return;
   isCapturing = true;
   activeCaptureCancelled = false;
+  currentRequest = { tabId, mode };
 
   let injected = false;
   let targetFrameId = 0;
@@ -350,6 +405,40 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     await chrome.tabs.sendMessage(tabId, { type: 'PP_CLEANUP' }, { frameId: targetFrameId }).catch(() => {});
   }
 
+  async function saveAndOpen(record: CaptureRecord, settings: ExtensionSettings, tab: chrome.tabs.Tab): Promise<void> {
+    const { id: captureId, tiles, partialPageHeightCss, totalHeightCss } = record;
+    const count = { current: tiles.length, total: tiles.length };
+    broadcastProgress({ phase: 'saving', ...count });
+    operation = 'capture.save';
+    await saveCaptureRecord(record);
+
+    let downloadFailed = false;
+    if (settings.autoDownload && !partialPageHeightCss) {
+      try {
+        const { filename } = await performOffscreenAutoDownload(captureId, settings);
+        broadcastProgress({
+          phase: 'done', ...count, captureId, autoDownloaded: true, downloadedFilename: filename,
+        });
+        return;
+      } catch (error) {
+        reportWorkerError('export.automatic', error);
+        downloadFailed = true;
+      }
+    }
+
+    const viewerUrl = chrome.runtime.getURL(
+      `src/viewer/viewer.html?id=${encodeURIComponent(captureId)}${downloadFailed ? '&downloadFailed=1' : ''}`,
+    );
+    operation = 'capture.preview';
+    await chrome.tabs.create({ url: viewerUrl, windowId: tab.windowId, index: tab.index + 1 });
+    broadcastProgress({
+      phase: 'done', ...count, captureId,
+      partialHeightCss: partialPageHeightCss
+        ? { captured: Math.round(totalHeightCss), total: Math.round(partialPageHeightCss) }
+        : undefined,
+    });
+  }
+
   try {
     broadcastProgress({ phase: 'preparing', current: 0, total: 1 });
     const settings = await loadSettings();
@@ -360,7 +449,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
       throw new Error('RESTRICTED_URL');
     }
 
-    if (isPdfUrl(tab.url)) {
+    if (mode === 'full' && isPdfUrl(tab.url)) {
       if (settings.autoSendToPrintPilot && isWindowsPlatform() && tab.url) {
         const directRes = await handleSendOriginalPdfToPrintPilot(tabId, tab.url);
         if (directRes.ok) {
@@ -378,7 +467,12 @@ async function runFullPageCapture(tabId: number): Promise<void> {
 
     let tabChanged = false;
     const onActivated = (info: chrome.tabs.TabActiveInfo) => {
-      if (info.windowId === tab.windowId && info.tabId !== tabId) tabChanged = true;
+      if (info.windowId === tab.windowId && info.tabId !== tabId) {
+        tabChanged = true;
+        if (regionTabId === tabId) {
+          void chrome.tabs.sendMessage(tabId, { type: 'PP_CANCEL_REGION' }, { frameId: 0 }).catch(() => {});
+        }
+      }
     };
     const onUpdated = (updatedId: number, change: chrome.tabs.TabChangeInfo) => {
       if (updatedId === tabId && (change.url !== undefined || change.status === 'loading')) {
@@ -400,6 +494,50 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     }
 
     await assertTargetTab();
+
+    if (mode !== 'full') {
+      let region: ViewportRegion | null = null;
+      if (mode === 'region') {
+        regionTabId = tabId;
+        try {
+          const [selection] = await chrome.scripting.executeScript({
+            target: { tabId },
+            func: selectRegion,
+            args: [t(resolveLanguage(settings.language), 'popupRegionHint')],
+          });
+          region = selection?.result ?? null;
+        } finally {
+          regionTabId = undefined;
+        }
+        await assertTargetTab();
+        if (!region) {
+          broadcastProgress({ phase: 'cancelled', current: 0, total: 1 });
+          return;
+        }
+        // Allow the browser to paint the page after removing the selection overlay.
+        await sleep(100);
+      }
+      await sleep(Math.max(0, MIN_CAPTURE_INTERVAL_MS - (Date.now() - lastCaptureTime)));
+      await assertTargetTab();
+      if (activeCaptureCancelled) {
+        broadcastProgress({ phase: 'cancelled', current: 0, total: 1 });
+        return;
+      }
+
+      operation = 'capture.screenshot';
+      const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+      lastCaptureTime = Date.now();
+      await assertTargetTab();
+      const record = await viewportRecord(tab, mode, dataUrl, region);
+      await assertTargetTab();
+      if (activeCaptureCancelled) {
+        broadcastProgress({ phase: 'cancelled', current: 0, total: 1 });
+        return;
+      }
+      await restorePage();
+      await saveAndOpen(record, settings, tab);
+      return;
+    }
 
     const useAllFrames = settings.enableIframeScrolling && (await hasIframeHostPermission());
     let frameClip: FrameClipRect | undefined;
@@ -470,7 +608,6 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     const tiles: CaptureTile[] = [];
     let nextY = 0;
     let frameIndex = 0;
-    let lastCaptureTime = 0;
 
     while (true) {
       if (activeCaptureCancelled) {
@@ -550,8 +687,8 @@ async function runFullPageCapture(tabId: number): Promise<void> {
       const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
         format: 'png',
       });
-      await assertTargetTab();
       lastCaptureTime = Date.now();
+      await assertTargetTab();
 
       tiles.push({
         scrollX: actualScrollX,
@@ -594,8 +731,6 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     );
     const partial = finalHeightCss < pageHeight - 2;
 
-    broadcastProgress({ phase: 'saving', current: tiles.length, total: tiles.length });
-
     const captureId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const record: CaptureRecord = {
       id: captureId,
@@ -612,52 +747,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
       frameClip,
     };
 
-    operation = 'capture.save';
-    await saveCaptureRecord(record);
-
-    if (settings.autoDownload && !partial) {
-      try {
-        const { filename } = await performOffscreenAutoDownload(captureId, settings);
-        broadcastProgress({
-          phase: 'done',
-          current: tiles.length,
-          total: tiles.length,
-          captureId,
-          autoDownloaded: true,
-          downloadedFilename: filename,
-        });
-        return;
-      } catch (error) {
-        reportWorkerError('export.automatic', error);
-        // Keep the saved capture available for manual retry after any download failure.
-        const fallbackUrl = chrome.runtime.getURL(
-          `src/viewer/viewer.html?id=${encodeURIComponent(captureId)}&downloadFailed=1`,
-        );
-        operation = 'capture.preview';
-        await chrome.tabs.create({ url: fallbackUrl, windowId: tab.windowId, index: tab.index + 1 });
-        broadcastProgress({
-          phase: 'done',
-          current: tiles.length,
-          total: tiles.length,
-          captureId,
-        });
-        return;
-      }
-    }
-
-    const viewerUrl = chrome.runtime.getURL(`src/viewer/viewer.html?id=${encodeURIComponent(captureId)}`);
-    operation = 'capture.preview';
-    await chrome.tabs.create({ url: viewerUrl, windowId: tab.windowId, index: tab.index + 1 });
-
-    broadcastProgress({
-      phase: 'done',
-      current: tiles.length,
-      total: tiles.length,
-      captureId,
-      partialHeightCss: partial
-        ? { captured: Math.round(finalHeightCss), total: Math.round(pageHeight) }
-        : undefined,
-    });
+    await saveAndOpen(record, settings, tab);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const isPdfErr = message === 'PDF_VIEWER_TAB';
@@ -691,19 +781,22 @@ chrome.runtime.onMessage.addListener((message: BackgroundMessage, sender, sendRe
   }
 
   if (message.type === 'START_CAPTURE') {
-    runFullPageCapture(message.tabId);
+    void runCapture(message.tabId, message.mode ?? 'full');
     sendResponse({ ok: true });
     return false;
   }
 
   if (message.type === 'CANCEL_CAPTURE') {
     activeCaptureCancelled = true;
+    if (regionTabId !== undefined) {
+      void chrome.tabs.sendMessage(regionTabId, { type: 'PP_CANCEL_REGION' }, { frameId: 0 }).catch(() => {});
+    }
     sendResponse({ ok: true });
     return false;
   }
 
   if (message.type === 'GET_CAPTURE_PROGRESS') {
-    sendResponse({ progress: currentProgress, isCapturing });
+    sendResponse({ progress: currentProgress, isCapturing, request: currentRequest });
     return false;
   }
 

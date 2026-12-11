@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const SV: Record<I18nKey, string> = {
+  popupModeFull: 'Fånga hela sidan',
+  popupModeVisible: 'Fånga det synliga området',
+  popupModeRegion: 'Fånga ett markerat område',
+  popupCaptureModes: 'Skärmbildslägen',
+  popupRegionHint: 'Dra för att markera ett område. Tryck på Esc för att avbryta.',
+  editorToolStep: 'Numrerat steg',
+  editorHintStep: 'Klicka för att placera nästa numrerade steg.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100 % gratis • Öppen källkod • Lokalt',
   popupCapturing: 'Fångar hela sidan...',

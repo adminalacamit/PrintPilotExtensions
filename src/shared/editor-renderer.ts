@@ -251,6 +251,29 @@ export function renderAnnotationsOnCanvas(
         continue;
       }
       drawArrow(ctx, x1, y1, x2, y2, ann.color, ann.strokeWidth);
+    } else if (ann.type === 'step') {
+      const x = ann.x - offsetX;
+      const y = ann.y - offsetY;
+      const radius = Math.round(ann.fontSize * 0.8);
+      if (x + radius < 0 || y + radius < 0 || x - radius > cw || y - radius > ch) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = ann.color;
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, radius / 10);
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.font = `bold ${ann.fontSize}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeText(String(ann.number), x, y, radius * 1.5);
+      ctx.fillText(String(ann.number), x, y, radius * 1.5);
+      ctx.restore();
     } else if (ann.type === 'text') {
       const lx = ann.x - offsetX;
       const ly = ann.y - offsetY;

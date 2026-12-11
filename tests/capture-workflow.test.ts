@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BackgroundMessage, CaptureProgress, CaptureRecord } from '../src/shared/capture-types';
+import type { BackgroundMessage, CaptureMode, CaptureProgress, CaptureRecord } from '../src/shared/capture-types';
 
 const database = vi.hoisted(() => ({
   saveCaptureRecord: vi.fn(async (_record: CaptureRecord) => {}),
@@ -10,6 +10,7 @@ vi.mock('../src/shared/settings', () => ({
   loadSettings: async () => ({ captureDelayMs: 550, autoDownload: true, downloadDirectory: '' }),
 }));
 vi.mock('../src/shared/printpilot-bridge', () => ({}));
+vi.mock('../src/shared/pdf-direct', () => ({}));
 
 function event<T extends unknown[]>() {
   const listeners = new Set<(...args: T) => void>();
@@ -32,6 +33,7 @@ async function setup(pageHeight = 600) {
   const download = vi.fn().mockResolvedValue(8);
   const search = vi.fn().mockResolvedValue([{ state: 'complete' }]);
   const captureVisibleTab = vi.fn().mockResolvedValue('data:image/png;base64,AAAA');
+  const executeScript = vi.fn().mockResolvedValue([]);
   const metrics = {
     totalWidthCss: 800,
     totalHeightCss: pageHeight,
@@ -59,7 +61,7 @@ async function setup(pageHeight = 600) {
         return undefined;
       }),
     },
-    scripting: { executeScript: vi.fn().mockResolvedValue([]) },
+    scripting: { executeScript },
     tabs: {
       get: vi.fn().mockResolvedValue(tab),
       query: vi.fn().mockResolvedValue([tab]),
@@ -78,9 +80,10 @@ async function setup(pageHeight = 600) {
   });
   await import('../src/background/service-worker');
   return {
-    progress, createTab, download, search, captureVisibleTab, onActivated, sendToTab, tab,
-    start() {
-      runtimeMessage.emit({ type: 'START_CAPTURE', tabId: tab.id }, undefined, vi.fn());
+    progress, createTab, download, search, captureVisibleTab, executeScript, onActivated, sendToTab, tab,
+    start(mode: CaptureMode = 'full') {
+      const message = { type: 'START_CAPTURE', tabId: tab.id, mode } as const;
+      runtimeMessage.emit(message, undefined, vi.fn());
     },
   };
 }
@@ -97,6 +100,38 @@ afterEach(() => {
 });
 
 describe('capture workflow', () => {
+  it('captures the visible area as one tile without touching page scroll', async () => {
+    const browser = await setup(2000);
+    const close = vi.fn();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(new Blob())));
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 1200, height: 900, close }));
+    browser.start('visible');
+    await vi.runAllTimersAsync();
+
+    expect(browser.executeScript).not.toHaveBeenCalled();
+    expect(browser.sendToTab).not.toHaveBeenCalled();
+    expect(browser.captureVisibleTab).toHaveBeenCalledOnce();
+    expect(database.saveCaptureRecord).toHaveBeenCalledWith(expect.objectContaining({
+      mode: 'visible',
+      totalWidthCss: 1200,
+      totalHeightCss: 900,
+      tiles: [{ scrollX: 0, scrollY: 0, dataUrl: 'data:image/png;base64,AAAA' }],
+    }));
+    expect(close).toHaveBeenCalledOnce();
+  }, 10_000);
+
+  it('discards a cancelled region selection before capturing or persisting pixels', async () => {
+    const browser = await setup();
+    browser.executeScript.mockResolvedValueOnce([{ result: null }]);
+    browser.start('region');
+    await vi.runAllTimersAsync();
+
+    expect(browser.executeScript).toHaveBeenCalledOnce();
+    expect(browser.captureVisibleTab).not.toHaveBeenCalled();
+    expect(database.saveCaptureRecord).not.toHaveBeenCalled();
+    expect(browser.progress.at(-1)?.phase).toBe('cancelled');
+  });
+
   it('keeps the record and opens manual export when a download is interrupted', async () => {
     const browser = await setup();
     browser.search

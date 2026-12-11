@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const AR: Record<I18nKey, string> = {
+  popupModeFull: 'التقاط الصفحة كاملة',
+  popupModeVisible: 'التقاط الجزء الظاهر',
+  popupModeRegion: 'التقاط منطقة محددة',
+  popupCaptureModes: 'أوضاع الالتقاط',
+  popupRegionHint: 'اسحب لتحديد منطقة. اضغط على Esc للإلغاء.',
+  editorToolStep: 'خطوة مرقمة',
+  editorHintStep: 'انقر لإضافة الخطوة المرقمة التالية.',
   appName: 'PrintPilot Capture',
   appSubtitle: 'مجاني 100% • مفتوح المصدر • معالجة محلية',
   popupCapturing: 'جارٍ التقاط الصفحة كاملة...',

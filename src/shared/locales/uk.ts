@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const UK: Record<I18nKey, string> = {
+  popupModeFull: 'Захопити всю сторінку',
+  popupModeVisible: 'Захопити видиму область',
+  popupModeRegion: 'Захопити вибрану область',
+  popupCaptureModes: 'Режими захоплення',
+  popupRegionHint: 'Перетягніть вказівник, щоб вибрати область. Натисніть Esc для скасування.',
+  editorToolStep: 'Номер кроку',
+  editorHintStep: 'Натисніть, щоб додати наступний номер кроку.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% Безкоштовно • Open Source • Локально',
   popupCapturing: 'Захоплення всієї сторінки...',

@@ -48,6 +48,11 @@
         padding: 14px;
       }
 
+      .capture-actions {
+        display: grid;
+        gap: 8px;
+      }
+
       .status-row {
         display: flex;
         align-items: center;
@@ -166,7 +171,13 @@
       <button id="optionsBtn" class="btn btn-ghost" style="padding: 5px 8px; font-size: 12px"></button>
     </div>
 
-    <div id="progressView" class="card">
+    <div id="captureView" class="card capture-actions hidden">
+      <button type="button" class="btn btn-primary" data-capture-mode="full"></button>
+      <button type="button" class="btn" data-capture-mode="visible"></button>
+      <button type="button" class="btn" data-capture-mode="region"></button>
+    </div>
+
+    <div id="progressView" class="card hidden" role="status">
       <div class="status-row">
         <span id="statusText" class="status-text">Preparing page...</span>
         <span id="statusPct" class="status-pct">0%</span>
@@ -184,6 +195,7 @@
       <p id="errorBody" class="alert-body"></p>
       <p id="errorNote" class="alert-note hidden"></p>
       <div class="actions" style="flex-wrap: wrap">
+        <button id="backBtn" class="btn" style="padding: 6px 12px; font-size: 12px"></button>
         <button id="sendOrigPdfBtn" class="btn btn-primary hidden" style="padding: 6px 12px; font-size: 12px"></button>
         <button id="downloadOrigPdfBtn" class="btn hidden" style="padding: 6px 12px; font-size: 12px"></button>
         <button id="retryBtn" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px"></button>

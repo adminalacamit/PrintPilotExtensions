@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const TR: Record<I18nKey, string> = {
+  popupModeFull: 'Tam sayfayı yakala',
+  popupModeVisible: 'Görünür alanı yakala',
+  popupModeRegion: 'Seçili alanı yakala',
+  popupCaptureModes: 'Yakalama seçenekleri',
+  popupRegionHint: 'Alan seçmek için sürükleyin. İptal etmek için Esc tuşuna basın.',
+  editorToolStep: 'Numaralı adım',
+  editorHintStep: 'Sıradaki numaralı adımı yerleştirmek için tıklayın.',
   appName: 'PrintPilot Capture',
   appSubtitle: '%100 Ücretsiz • Açık Kaynak • Yerel Çalışır',
   popupCapturing: 'Tam sayfa yakalanıyor...',

@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const ZH_CN: Record<I18nKey, string> = {
+  popupModeFull: '截取整个页面',
+  popupModeVisible: '截取可见区域',
+  popupModeRegion: '截取选定区域',
+  popupCaptureModes: '截图模式',
+  popupRegionHint: '拖动以选择区域。按 Esc 取消。',
+  editorToolStep: '编号步骤',
+  editorHintStep: '点击以放置下一个步骤编号。',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% 免费 • 开源 • 本地运行',
   popupCapturing: '正在截取完整网页...',

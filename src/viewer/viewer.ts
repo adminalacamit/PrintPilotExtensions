@@ -207,12 +207,6 @@ function updateEditorControlsState(): void {
   cancelCropBtn.classList.toggle('hidden', !hasDraftCrop);
   clearCropBtn.classList.toggle('hidden', history.state.crop === null || hasDraftCrop);
 
-  trimSidesBtn.addEventListener('click', () => {
-    if (!detectedTrimCrop) return;
-    trimApplied = !trimApplied;
-    rebuildCommittedDisplay();
-  });
-
   for (const btn of toolButtons) {
     btn.classList.toggle('active', btn.dataset.tool === activeTool);
   }
@@ -240,6 +234,7 @@ function updateEditorControlsState(): void {
     arrow: 'editorHintArrow',
     rect: 'editorHintRect',
     text: 'editorHintText',
+    step: 'editorHintStep',
   };
   const hintKey = hintKeyMap[activeTool];
   editorHint.textContent = hintKey ? t(lang, hintKey) : '';
@@ -588,6 +583,7 @@ function applyTranslations(): void {
   $('toolArrowBtn').textContent = t(lang, 'editorToolArrow');
   $('toolRectBtn').textContent = t(lang, 'editorToolRect');
   $('toolTextBtn').textContent = t(lang, 'editorToolText');
+  $('toolStepBtn').textContent = t(lang, 'editorToolStep');
   applyCropBtn.textContent = t(lang, 'editorApplyCrop');
   cancelCropBtn.textContent = t(lang, 'editorCancelCrop');
   clearCropBtn.textContent = t(lang, 'editorClearCrop');
@@ -711,6 +707,19 @@ function bindEvents(): void {
     }
 
     closeFloatingText(true);
+    if (activeTool === 'step') {
+      const point = pointerEventToViewCoords(e);
+      history.addAnnotation({
+        type: 'step',
+        id: generateAnnotationId(),
+        ...viewPointToSource(point.x, point.y, getEffectiveCrop()),
+        number: history.state.annotations.filter((annotation) => annotation.type === 'step').length + 1,
+        color: activeColor,
+        fontSize: FONT_SIZES[activeSize],
+      });
+      rebuildCommittedDisplay();
+      return;
+    }
     isDragging = true;
     dragStartView = pointerEventToViewCoords(e);
     canvasStack.setPointerCapture(e.pointerId);
@@ -749,7 +758,7 @@ function bindEvents(): void {
       const isLargeEnough =
         ann.type === 'arrow'
           ? Math.hypot(ann.x2 - ann.x1, ann.y2 - ann.y1) >= 10
-          : ann.type === 'text'
+          : ann.type === 'text' || ann.type === 'step'
             ? true
             : ann.width >= 6 && ann.height >= 6;
 
@@ -951,7 +960,7 @@ async function init(): Promise<void> {
 
   rawStitched = await stitchCaptureRecord(captureRecord);
   detectedTrimCrop = detectHorizontalContentBounds(rawStitched.createRowProvider());
-  trimApplied = Boolean(settings.trimSideMargins && detectedTrimCrop);
+  trimApplied = Boolean(settings.trimSideMargins && detectedTrimCrop && (captureRecord.mode ?? 'full') === 'full');
 
   emptyState.classList.add('hidden');
   canvasContainer.classList.remove('hidden');

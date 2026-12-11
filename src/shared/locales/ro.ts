@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const RO: Record<I18nKey, string> = {
+  popupModeFull: 'Capturează pagina întreagă',
+  popupModeVisible: 'Capturează zona vizibilă',
+  popupModeRegion: 'Capturează o zonă selectată',
+  popupCaptureModes: 'Moduri de captură',
+  popupRegionHint: 'Trage pentru a selecta o zonă. Apasă Esc pentru a anula.',
+  editorToolStep: 'Pas numerotat',
+  editorHintStep: 'Fă clic pentru a plasa următorul pas numerotat.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% Gratuit • Open Source • Local',
   popupCapturing: 'Se capturează pagina completă...',

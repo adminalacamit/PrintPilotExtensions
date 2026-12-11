@@ -1,6 +1,13 @@
 import type { I18nKey } from './en';
 
 export const RU: Record<I18nKey, string> = {
+  popupModeFull: 'Снять всю страницу',
+  popupModeVisible: 'Снять видимую область',
+  popupModeRegion: 'Снять выбранную область',
+  popupCaptureModes: 'Режимы захвата',
+  popupRegionHint: 'Выделите область перетаскиванием. Нажмите Esc для отмены.',
+  editorToolStep: 'Номер шага',
+  editorHintStep: 'Нажмите, чтобы поставить следующий номер шага.',
   appName: 'PrintPilot Capture',
   appSubtitle: '100% Бесплатно • Open Source • Локально',
   popupCapturing: 'Захват всей страницы...',

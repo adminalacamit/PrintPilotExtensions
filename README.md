@@ -6,7 +6,7 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
 
 ## Features (All 100% Free — No Paywalls)
 
-- **One-click full-page capture** (`Alt+Shift+P` or click the extension icon) — automatically scrolls, suppresses repeating sticky/fixed headers, stitches frames at native resolution, and restores the page cleanly.
+- **Three capture modes** — open the extension from its icon or with `Alt+Shift+P`. **Full page** scrolls, suppresses repeating sticky/fixed headers, and stitches frames at native resolution. **Visible area** saves the current viewport without scrolling. **Selected area** saves the rectangle you drag on the page. Press `Esc` to cancel the selection.
 - **All common paper sizes (Portrait & Landscape + Continuous)**:
   - **Most Common:** A4, US Letter, US Legal (Portrait & Landscape)
   - **ISO Standard:** A3, A5, B5 (Portrait & Landscape)
@@ -14,7 +14,7 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
   - **Continuous:** Full image (single continuous PDF page)
 - **Smart page splitting (Free):** Analyzes horizontal pixel rows near page breaks to find clean whitespace gaps instead of slicing lines of text in half.
 - **Optional URL, timestamp & page numbers (Free):** Stamp source URL, capture date/time, and page numbers (`1 / 4`) onto exported PDFs.
-- **Built-in Image & Redaction Editor (Free):** Crop, cover sensitive areas with an opaque **Redact** rectangle, or use **Blur** for a mosaic effect. Add highlights, arrows, boxes and text notes with **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`). Edits are applied to PNG, JPG, PDF and PrintPilot exports. The browser keeps the original capture until you delete it in the viewer or capture history expires.
+- **Built-in Image & Redaction Editor (Free):** Crop, cover sensitive areas with an opaque **Redact** rectangle, or use **Blur** for a mosaic effect. Add highlights, arrows, boxes, text notes and automatically numbered steps with **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`). Edits are applied to PNG, JPG, PDF and PrintPilot exports. The browser keeps the original capture until you delete it in the viewer or capture history expires. Selected-area captures store only the selected pixels.
 - **Flexible exports:** Download as **PDF**, **PNG**, **JPG**, or copy straight to clipboard.
 - **Optional PrintPilot Desktop integration:**
   - Click **Send with PrintPilot** in the preview toolbar — or enable **Auto-send to PrintPilot after capture** in Settings — to open PrintPilot's Send window with the PDF pre-attached for one-click Email or WhatsApp delivery.

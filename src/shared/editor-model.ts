@@ -1,4 +1,4 @@
-export type EditorTool = 'none' | 'crop' | 'redact' | 'blur' | 'highlight' | 'arrow' | 'rect' | 'text';
+export type EditorTool = 'none' | 'crop' | 'redact' | 'blur' | 'highlight' | 'arrow' | 'rect' | 'text' | 'step';
 
 export interface CropRect {
   x: number;
@@ -67,13 +67,24 @@ export interface TextAnnotation {
   withBackground: boolean;
 }
 
+export interface StepAnnotation {
+  id: string;
+  type: 'step';
+  x: number;
+  y: number;
+  number: number;
+  color: string;
+  fontSize: number;
+}
+
 export type Annotation =
   | RedactAnnotation
   | BlurAnnotation
   | HighlightAnnotation
   | RectAnnotation
   | ArrowAnnotation
-  | TextAnnotation;
+  | TextAnnotation
+  | StepAnnotation;
 
 export interface EditorState {
   crop: CropRect | null;
