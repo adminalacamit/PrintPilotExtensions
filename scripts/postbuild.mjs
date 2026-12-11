@@ -16,6 +16,7 @@ const requiredFiles = [
   manifest.options_ui?.page,
   'content/capture-content.js',
   'src/viewer/viewer.html',
+  'src/offscreen/offscreen.html',
   ...Object.values(manifest.icons ?? {}),
 ].filter(Boolean);
 

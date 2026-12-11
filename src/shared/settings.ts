@@ -1,6 +1,8 @@
+import { sanitizeDownloadDirectory } from './filename';
 import type { PaperSizeId, PdfMarginPreset } from './paper-sizes';
 
 export type ImageExportFormat = 'png' | 'jpeg';
+export type AutoDownloadFormat = 'image' | 'pdf';
 export type UiLanguage = 'auto' | 'en' | 'tr';
 
 export interface ExtensionSettings {
@@ -11,6 +13,12 @@ export interface ExtensionSettings {
   includePageNumbers: boolean;
   imageFormat: ImageExportFormat;
   jpegQuality: number;
+  downloadDirectory: string;
+  saveAsDialog: boolean;
+  autoDownload: boolean;
+  autoDownloadFormat: AutoDownloadFormat;
+  fitClipboardToGoogleDocs: boolean;
+  enableIframeScrolling: boolean;
   autoSendToPrintPilot: boolean;
   printPilotBridgeUrl: string;
   captureDelayMs: number;
@@ -27,6 +35,12 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   includePageNumbers: true,
   imageFormat: 'png',
   jpegQuality: 0.92,
+  downloadDirectory: '',
+  saveAsDialog: false,
+  autoDownload: false,
+  autoDownloadFormat: 'image',
+  fitClipboardToGoogleDocs: true,
+  enableIframeScrolling: false,
   autoSendToPrintPilot: false,
   printPilotBridgeUrl: DEFAULT_BRIDGE_URL,
   captureDelayMs: 550,
@@ -53,6 +67,14 @@ export function sanitizeBridgeUrl(url: string): string {
   }
 }
 
+function normalizeImageFormat(val: unknown): ImageExportFormat {
+  return val === 'jpeg' ? 'jpeg' : 'png';
+}
+
+function normalizeAutoDownloadFormat(val: unknown): AutoDownloadFormat {
+  return val === 'pdf' ? 'pdf' : 'image';
+}
+
 export async function loadSettings(): Promise<ExtensionSettings> {
   if (typeof chrome === 'undefined' || !chrome.storage?.sync) {
     return { ...DEFAULT_SETTINGS };
@@ -63,6 +85,19 @@ export async function loadSettings(): Promise<ExtensionSettings> {
     return {
       ...DEFAULT_SETTINGS,
       ...stored,
+      imageFormat: normalizeImageFormat(stored.imageFormat),
+      autoDownloadFormat: normalizeAutoDownloadFormat(stored.autoDownloadFormat),
+      downloadDirectory: sanitizeDownloadDirectory(
+        typeof stored.downloadDirectory === 'string' ? stored.downloadDirectory : '',
+      ),
+      saveAsDialog: Boolean(stored.saveAsDialog ?? DEFAULT_SETTINGS.saveAsDialog),
+      autoDownload: Boolean(stored.autoDownload ?? DEFAULT_SETTINGS.autoDownload),
+      fitClipboardToGoogleDocs: Boolean(
+        stored.fitClipboardToGoogleDocs ?? DEFAULT_SETTINGS.fitClipboardToGoogleDocs,
+      ),
+      enableIframeScrolling: Boolean(
+        stored.enableIframeScrolling ?? DEFAULT_SETTINGS.enableIframeScrolling,
+      ),
       printPilotBridgeUrl: sanitizeBridgeUrl(
         stored.printPilotBridgeUrl ?? DEFAULT_BRIDGE_URL,
       ),
@@ -81,6 +116,13 @@ export async function saveSettings(
   const next: ExtensionSettings = {
     ...current,
     ...partial,
+    imageFormat: normalizeImageFormat(partial.imageFormat ?? current.imageFormat),
+    autoDownloadFormat: normalizeAutoDownloadFormat(
+      partial.autoDownloadFormat ?? current.autoDownloadFormat,
+    ),
+    downloadDirectory: sanitizeDownloadDirectory(
+      partial.downloadDirectory ?? current.downloadDirectory,
+    ),
     printPilotBridgeUrl: sanitizeBridgeUrl(
       partial.printPilotBridgeUrl ?? current.printPilotBridgeUrl,
     ),

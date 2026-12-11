@@ -117,8 +117,91 @@
     });
   }
 
+  function findBestFrameClipRect(
+    targetWidth: number,
+    targetHeight: number,
+    targetUrl: string,
+  ) {
+    const outerW = Math.max(1, window.innerWidth);
+    const outerH = Math.max(1, window.innerHeight);
+    const frameEls = Array.from(document.querySelectorAll<HTMLElement>('iframe, frame'));
+
+    let bestEl: HTMLElement | null = null;
+    let bestScore = -1;
+
+    for (const el of frameEls) {
+      const rect = el.getBoundingClientRect();
+      const visLeft = Math.max(0, rect.left);
+      const visTop = Math.max(0, rect.top);
+      const visRight = Math.min(outerW, rect.right);
+      const visBottom = Math.min(outerH, rect.bottom);
+      const visW = visRight - visLeft;
+      const visH = visBottom - visTop;
+
+      if (visW < 100 || visH < 100) continue;
+
+      let score = visW * visH;
+      const srcAttr = el.getAttribute('src') || '';
+      if (targetUrl && srcAttr) {
+        try {
+          const resolvedSrc = new URL(srcAttr, location.href).href;
+          if (resolvedSrc === targetUrl) {
+            score += 10_000_000;
+          }
+        } catch {
+          // ignore malformed src
+        }
+      }
+
+      const dw = Math.abs(rect.width - targetWidth);
+      const dh = Math.abs(rect.height - targetHeight);
+      if (dw <= 8 && dh <= 8) {
+        score += 5_000_000 - (dw + dh) * 1000;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestEl = el;
+      }
+    }
+
+    if (!bestEl) return null;
+
+    const rect = bestEl.getBoundingClientRect();
+    const leftCss = Math.max(0, Math.round(rect.left));
+    const topCss = Math.max(0, Math.round(rect.top));
+    const rightCss = Math.min(outerW, Math.round(rect.right));
+    const bottomCss = Math.min(outerH, Math.round(rect.bottom));
+    const widthCss = Math.max(1, rightCss - leftCss);
+    const heightCss = Math.max(1, bottomCss - topCss);
+
+    // If the iframe already covers virtually the whole viewport, no extra clipping is needed
+    if (leftCss <= 2 && topCss <= 2 && Math.abs(widthCss - outerW) <= 4 && Math.abs(heightCss - outerH) <= 4) {
+      return null;
+    }
+
+    return {
+      leftCss,
+      topCss,
+      widthCss,
+      heightCss,
+      outerViewportWidthCss: outerW,
+      outerViewportHeightCss: outerH,
+    };
+  }
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || typeof message !== 'object') return false;
+
+    if (message.type === 'PP_FIND_FRAME_RECT') {
+      const clip = findBestFrameClipRect(
+        Number(message.viewportWidthCss) || 0,
+        Number(message.viewportHeightCss) || 0,
+        String(message.frameUrl || ''),
+      );
+      sendResponse({ ok: true, clip });
+      return false;
+    }
 
     if (message.type === 'PP_PREPARE') {
       savedScrollX = window.scrollX;

@@ -33,7 +33,11 @@
     "activeTab",
     "scripting",
     "storage",
-    "downloads"
+    "downloads",
+    "offscreen"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
   ],
   "commands": {
     "_execute_action": {

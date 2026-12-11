@@ -1,7 +1,12 @@
 import type { Annotation, CropRect, EditorState } from './editor-model';
 import type { EncodedSlice } from './pdf-generator';
 import type { PageSlice, PixelRowProvider } from './smart-split';
-import type { StitchedCapture, StitchedChunk } from './stitcher';
+import {
+  exportChunksToBlob,
+  type FullImageExportOptions,
+  type StitchedCapture,
+  type StitchedChunk,
+} from './stitcher';
 
 const MAX_CHUNK_HEIGHT_PX = 8192;
 
@@ -439,35 +444,12 @@ export function buildEditedCapture(
         height: sliceCanvas.height,
       };
     },
-    async exportFullImageBlob(format: 'png' | 'jpeg', quality = 0.92): Promise<Blob> {
-      const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
-      if (chunks.length === 1) {
-        return canvasToBlob(chunks[0].canvas, mimeType, format === 'jpeg' ? quality : undefined);
-      }
-      const MAX_SINGLE_CANVAS_H = 16384;
-      const scale = outHeight > MAX_SINGLE_CANVAS_H ? MAX_SINGLE_CANVAS_H / outHeight : 1;
-      const out = document.createElement('canvas');
-      out.width = Math.max(1, Math.round(outWidth * scale));
-      out.height = Math.max(1, Math.round(outHeight * scale));
-      const ctx = out.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, out.width, out.height);
-        for (const chunk of chunks) {
-          ctx.drawImage(
-            chunk.canvas,
-            0,
-            0,
-            chunk.canvas.width,
-            chunk.canvas.height,
-            0,
-            Math.round(chunk.startY * scale),
-            out.width,
-            Math.round(chunk.height * scale),
-          );
-        }
-      }
-      return canvasToBlob(out, mimeType, format === 'jpeg' ? quality : undefined);
+    async exportFullImageBlob(
+      format: 'png' | 'jpeg',
+      quality = 0.92,
+      options?: FullImageExportOptions,
+    ): Promise<Blob> {
+      return exportChunksToBlob(chunks, outWidth, outHeight, format, quality, options);
     },
   };
 }

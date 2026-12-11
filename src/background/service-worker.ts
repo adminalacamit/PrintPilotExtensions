@@ -4,14 +4,20 @@ import type {
   CaptureProgress,
   CaptureRecord,
   CaptureTile,
+  FrameClipRect,
 } from '../shared/capture-types';
-import { loadSettings } from '../shared/settings';
+import { watchDownloadCleanup } from '../shared/download';
+import { buildDownloadPath } from '../shared/filename';
+import { selectCaptureFrame, type FrameProbeResult } from '../shared/frame-selector';
+import { loadSettings, type ExtensionSettings } from '../shared/settings';
 
 const MAX_CAPTURE_HEIGHT_CSS = 45000;
 const MIN_CAPTURE_INTERVAL_MS = 520; // Safely below Chrome's captureVisibleTab rate limit
+const OFFSCREEN_DOCUMENT_PATH = 'src/offscreen/offscreen.html';
 
 let activeCaptureCancelled = false;
 let isCapturing = false;
+let activeOffscreenDownloads = 0;
 let currentProgress: CaptureProgress = {
   phase: 'idle',
   current: 0,
@@ -63,6 +69,148 @@ interface ScrollResponse {
   totalHeightCss: number;
 }
 
+interface FrameRectResponse {
+  ok: boolean;
+  clip: FrameClipRect | null;
+}
+
+interface OffscreenExportResponse {
+  ok: boolean;
+  blobUrl?: string;
+  filename?: string;
+  error?: string;
+}
+
+async function hasIframeHostPermission(): Promise<boolean> {
+  if (!chrome.permissions?.contains) return false;
+  try {
+    return await chrome.permissions.contains({ origins: ['<all_urls>'] });
+  } catch {
+    return false;
+  }
+}
+
+async function ensureOffscreenDocument(): Promise<void> {
+  if (!chrome.offscreen?.createDocument) {
+    throw new Error('Offscreen API unavailable.');
+  }
+
+  if (typeof chrome.runtime.getContexts === 'function') {
+    const existing = await chrome.runtime.getContexts({
+      contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+      documentUrls: [chrome.runtime.getURL(OFFSCREEN_DOCUMENT_PATH)],
+    });
+    if (existing.length > 0) return;
+  }
+
+  try {
+    await chrome.offscreen.createDocument({
+      url: OFFSCREEN_DOCUMENT_PATH,
+      reasons: [chrome.offscreen.Reason.BLOBS],
+      justification: 'Stitch full-page capture and create blob URL for auto-download.',
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!/already exists|single offscreen/i.test(msg)) {
+      throw err;
+    }
+  }
+}
+
+async function maybeCloseOffscreenDocument(): Promise<void> {
+  if (activeOffscreenDownloads > 0 || !chrome.offscreen?.closeDocument) return;
+  try {
+    await chrome.offscreen.closeDocument();
+  } catch {
+    // Ignore if already closed
+  }
+}
+
+async function performOffscreenAutoDownload(
+  captureId: string,
+  settings: ExtensionSettings,
+): Promise<{ filename: string }> {
+  await ensureOffscreenDocument();
+
+  const res = (await chrome.runtime.sendMessage({
+    type: 'OFFSCREEN_EXPORT_CAPTURE',
+    captureId,
+  })) as OffscreenExportResponse;
+
+  if (!res?.ok || !res.blobUrl || !res.filename) {
+    throw new Error(res?.error || 'Offscreen export failed.');
+  }
+
+  const targetPath = buildDownloadPath(res.filename, settings.downloadDirectory);
+  activeOffscreenDownloads += 1;
+
+  try {
+    const downloadId = await chrome.downloads.download({
+      url: res.blobUrl,
+      filename: targetPath,
+      // Auto-download intentionally disables Save As to prevent browser dialog errors
+      saveAs: false,
+      conflictAction: 'uniquify',
+    });
+
+    const blobUrl = res.blobUrl;
+    watchDownloadCleanup(downloadId, () => {
+      chrome.runtime.sendMessage({ type: 'OFFSCREEN_REVOKE_URL', blobUrl }).catch(() => {});
+      activeOffscreenDownloads = Math.max(0, activeOffscreenDownloads - 1);
+      void maybeCloseOffscreenDocument();
+    });
+
+    return { filename: res.filename };
+  } catch (err) {
+    activeOffscreenDownloads = Math.max(0, activeOffscreenDownloads - 1);
+    chrome.runtime.sendMessage({ type: 'OFFSCREEN_REVOKE_URL', blobUrl: res.blobUrl }).catch(() => {});
+    void maybeCloseOffscreenDocument();
+    throw err;
+  }
+}
+
+async function probeScrollableFrames(tabId: number): Promise<FrameProbeResult[]> {
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      func: () => {
+        const docEl = document.documentElement;
+        const body = document.body;
+        const totalWidthCss = Math.max(
+          docEl?.scrollWidth ?? 0,
+          body?.scrollWidth ?? 0,
+          docEl?.clientWidth ?? 0,
+          window.innerWidth,
+        );
+        const totalHeightCss = Math.max(
+          docEl?.scrollHeight ?? 0,
+          body?.scrollHeight ?? 0,
+          docEl?.offsetHeight ?? 0,
+          body?.offsetHeight ?? 0,
+          window.innerHeight,
+        );
+        return {
+          isTop: window === window.top,
+          url: location.href,
+          totalWidthCss,
+          totalHeightCss,
+          viewportWidthCss: window.innerWidth,
+          viewportHeightCss: window.innerHeight,
+        };
+      },
+    });
+
+    return results
+      .filter((r) => r.result !== undefined && r.result !== null)
+      .map((r) => ({
+        frameId: r.frameId,
+        ...r.result!,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 async function runFullPageCapture(tabId: number): Promise<void> {
   if (isCapturing) return;
   isCapturing = true;
@@ -72,6 +220,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
   const settleDelayMs = Math.max(MIN_CAPTURE_INTERVAL_MS, settings.captureDelayMs);
 
   let injected = false;
+  let targetFrameId = 0;
 
   try {
     const tab = await chrome.tabs.get(tabId);
@@ -81,22 +230,52 @@ async function runFullPageCapture(tabId: number): Promise<void> {
 
     broadcastProgress({ phase: 'preparing', current: 0, total: 1 });
 
+    const useAllFrames = settings.enableIframeScrolling && (await hasIframeHostPermission());
+    let frameClip: FrameClipRect | undefined;
+
     await chrome.scripting.executeScript({
-      target: { tabId },
+      target: useAllFrames ? { tabId, allFrames: true } : { tabId },
       files: ['content/capture-content.js'],
     });
     injected = true;
 
-    const prep = (await chrome.tabs.sendMessage(tabId, {
-      type: 'PP_PREPARE',
-    })) as PrepareResponse;
+    if (useAllFrames) {
+      const probes = await probeScrollableFrames(tabId);
+      const chosen = selectCaptureFrame(probes);
+      if (chosen && chosen.frameId !== 0) {
+        targetFrameId = chosen.frameId;
+        try {
+          const rectRes = (await chrome.tabs.sendMessage(
+            tabId,
+            {
+              type: 'PP_FIND_FRAME_RECT',
+              viewportWidthCss: chosen.viewportWidthCss,
+              viewportHeightCss: chosen.viewportHeightCss,
+              frameUrl: chosen.url,
+            },
+            { frameId: 0 },
+          )) as FrameRectResponse;
+          if (rectRes?.ok && rectRes.clip) {
+            frameClip = rectRes.clip;
+          }
+        } catch {
+          // Proceed without clip if frame rect lookup fails
+        }
+      }
+    }
+
+    const prep = (await chrome.tabs.sendMessage(
+      tabId,
+      { type: 'PP_PREPARE' },
+      { frameId: targetFrameId },
+    )) as PrepareResponse;
 
     if (!prep?.ok || !prep.metrics) {
       throw new Error('Failed to measure page dimensions.');
     }
 
     const { metrics } = prep;
-    const viewportHeight = Math.max(100, metrics.viewportHeightCss);
+    const viewportHeight = Math.max(100, frameClip ? frameClip.heightCss : metrics.viewportHeightCss);
     let totalHeight = Math.min(MAX_CAPTURE_HEIGHT_CSS, Math.max(viewportHeight, metrics.totalHeightCss));
 
     // Calculate initial scroll stops
@@ -118,11 +297,15 @@ async function runFullPageCapture(tabId: number): Promise<void> {
         total: estimatedTotal,
       });
 
-      const scrollRes = (await chrome.tabs.sendMessage(tabId, {
-        type: 'PP_SCROLL_TO',
-        y: nextY,
-        hideFixed: frameIndex > 0,
-      })) as ScrollResponse;
+      const scrollRes = (await chrome.tabs.sendMessage(
+        tabId,
+        {
+          type: 'PP_SCROLL_TO',
+          y: nextY,
+          hideFixed: frameIndex > 0,
+        },
+        { frameId: targetFrameId },
+      )) as ScrollResponse;
 
       if (!scrollRes?.ok) {
         throw new Error('Failed while scrolling page.');
@@ -187,18 +370,48 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     const captureId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const record: CaptureRecord = {
       id: captureId,
-      url: metrics.url || tab.url || '',
-      title: metrics.title || tab.title || 'Web Page',
+      url: targetFrameId === 0 ? metrics.url || tab.url || '' : tab.url || metrics.url || '',
+      title: targetFrameId === 0 ? metrics.title || tab.title || 'Web Page' : tab.title || metrics.title || 'Web Page',
       capturedAtIso: new Date().toISOString(),
-      totalWidthCss: metrics.viewportWidthCss,
+      totalWidthCss: frameClip ? frameClip.widthCss : metrics.viewportWidthCss,
       totalHeightCss: finalHeightCss,
-      viewportWidthCss: metrics.viewportWidthCss,
+      viewportWidthCss: frameClip ? frameClip.widthCss : metrics.viewportWidthCss,
       viewportHeightCss: viewportHeight,
       devicePixelRatio: metrics.devicePixelRatio,
       tiles,
+      frameClip,
     };
 
     await saveCaptureRecord(record);
+
+    if (settings.autoDownload) {
+      try {
+        const { filename } = await performOffscreenAutoDownload(captureId, settings);
+        broadcastProgress({
+          phase: 'done',
+          current: tiles.length,
+          total: tiles.length,
+          captureId,
+          autoDownloaded: true,
+          downloadedFilename: filename,
+        });
+        return;
+      } catch {
+        // Fallback: open viewer in silent autoDownload mode if offscreen fails
+        const fallbackUrl = chrome.runtime.getURL(
+          `src/viewer/viewer.html?id=${encodeURIComponent(captureId)}&autoDownload=1`,
+        );
+        await chrome.tabs.create({ url: fallbackUrl, active: false, index: tab.index + 1 });
+        broadcastProgress({
+          phase: 'done',
+          current: tiles.length,
+          total: tiles.length,
+          captureId,
+          autoDownloaded: true,
+        });
+        return;
+      }
+    }
 
     const viewerUrl = chrome.runtime.getURL(`src/viewer/viewer.html?id=${encodeURIComponent(captureId)}`);
     await chrome.tabs.create({ url: viewerUrl, index: tab.index + 1 });
@@ -219,7 +432,10 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     });
   } finally {
     if (injected) {
-      chrome.tabs.sendMessage(tabId, { type: 'PP_CLEANUP' }).catch(() => {});
+      chrome.tabs.sendMessage(tabId, { type: 'PP_CLEANUP' }, { frameId: targetFrameId }).catch(() => {});
+      if (targetFrameId !== 0) {
+        chrome.tabs.sendMessage(tabId, { type: 'PP_CLEANUP' }, { frameId: 0 }).catch(() => {});
+      }
     }
     isCapturing = false;
   }

@@ -13,6 +13,7 @@ export default defineConfig({
         popup: resolve(__dirname, 'src/popup/popup.html'),
         viewer: resolve(__dirname, 'src/viewer/viewer.html'),
         options: resolve(__dirname, 'src/options/options.html'),
+        offscreen: resolve(__dirname, 'src/offscreen/offscreen.html'),
         'service-worker': resolve(__dirname, 'src/background/service-worker.ts'),
         'capture-content': resolve(__dirname, 'src/content/capture-content.ts'),
       },

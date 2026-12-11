@@ -7,6 +7,15 @@ export interface CaptureTile {
   dataUrl: string;
 }
 
+export interface FrameClipRect {
+  leftCss: number;
+  topCss: number;
+  widthCss: number;
+  heightCss: number;
+  outerViewportWidthCss: number;
+  outerViewportHeightCss: number;
+}
+
 export interface CaptureRecord {
   id: string;
   url: string;
@@ -18,6 +27,8 @@ export interface CaptureRecord {
   viewportHeightCss: number;
   devicePixelRatio: number;
   tiles: CaptureTile[];
+  /** Present when capture scrolled an inner iframe/frameset rather than the top document */
+  frameClip?: FrameClipRect;
 }
 
 export type CapturePhase = 'idle' | 'preparing' | 'capturing' | 'saving' | 'done' | 'error' | 'cancelled';
@@ -28,12 +39,24 @@ export interface CaptureProgress {
   total: number;
   error?: string;
   captureId?: string;
+  autoDownloaded?: boolean;
+  downloadedFilename?: string;
 }
 
 export type BackgroundMessage =
   | { type: 'START_CAPTURE'; tabId: number }
   | { type: 'CANCEL_CAPTURE' }
   | { type: 'GET_CAPTURE_PROGRESS' };
+
+export type OffscreenMessage =
+  | {
+      type: 'OFFSCREEN_EXPORT_CAPTURE';
+      captureId: string;
+    }
+  | {
+      type: 'OFFSCREEN_REVOKE_URL';
+      blobUrl: string;
+    };
 
 export type ProgressBroadcast = {
   type: 'CAPTURE_PROGRESS';

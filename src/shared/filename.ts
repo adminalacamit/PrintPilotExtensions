@@ -1,3 +1,19 @@
+export function sanitizeDownloadDirectory(raw: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/\\/g, '/')
+    .replace(/[^a-zA-Z0-9_\-/]/g, '')
+    .split('/')
+    .filter((segment) => segment.length > 0 && segment !== '.' && segment !== '..')
+    .join('/')
+    .slice(0, 120);
+}
+
+export function buildDownloadPath(filename: string, directory?: string): string {
+  const cleanDir = sanitizeDownloadDirectory(directory ?? '');
+  return cleanDir ? `${cleanDir}/${filename}` : filename;
+}
+
 export function buildCaptureFilename(
   url: string,
   title: string,

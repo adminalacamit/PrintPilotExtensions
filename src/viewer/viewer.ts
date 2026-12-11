@@ -17,8 +17,10 @@ import {
   renderAnnotationsOnCanvas,
   renderCropDraftOverlay,
 } from '../shared/editor-renderer';
+import { downloadBlob } from '../shared/download';
 import { buildCaptureFilename } from '../shared/filename';
 import { resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
+import { computeScaledDimensions, GOOGLE_DOCS_MAX_PIXELS } from '../shared/image-limits';
 import { PAPER_SIZES, type PaperSizeId } from '../shared/paper-sizes';
 import { buildPdfDocument, calculatePdfGeometry } from '../shared/pdf-generator';
 import {
@@ -115,15 +117,12 @@ function showToast(message: string, variant: 'default' | 'success' = 'default'):
   }, 3200);
 }
 
-function triggerBlobDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+async function triggerFileDownload(blob: Blob, filename: string, isAutoDownload = false): Promise<void> {
+  await downloadBlob(blob, filename, {
+    directory: settings.downloadDirectory,
+    saveAs: settings.saveAsDialog,
+    isAutoDownload,
+  });
 }
 
 function getActiveCapture(): StitchedCapture | null {
@@ -469,7 +468,7 @@ async function handleDownloadPdf(): Promise<void> {
     );
     const pdfCopy = new Uint8Array(result.bytes.byteLength);
     pdfCopy.set(result.bytes);
-    triggerBlobDownload(new Blob([pdfCopy.buffer], { type: 'application/pdf' }), filename);
+    await triggerFileDownload(new Blob([pdfCopy.buffer], { type: 'application/pdf' }), filename);
   } finally {
     downloadPdfBtn.disabled = false;
   }
@@ -775,7 +774,7 @@ function bindEvents(): void {
         captureRecord.capturedAtIso,
         'png',
       );
-      triggerBlobDownload(blob, filename);
+      await triggerFileDownload(blob, filename);
     } finally {
       downloadPngBtn.disabled = false;
     }
@@ -794,7 +793,7 @@ function bindEvents(): void {
         captureRecord.capturedAtIso,
         'jpg',
       );
-      triggerBlobDownload(blob, filename);
+      await triggerFileDownload(blob, filename);
     } finally {
       downloadJpgBtn.disabled = false;
     }
@@ -806,9 +805,14 @@ function bindEvents(): void {
     closeFloatingText(true);
     copyBtn.disabled = true;
     try {
-      const blob = await active.exportFullImageBlob('png');
+      const maxPixels = settings.fitClipboardToGoogleDocs ? GOOGLE_DOCS_MAX_PIXELS : undefined;
+      const scaled = computeScaledDimensions(active.width, active.height, { maxPixels });
+      const blob = await active.exportFullImageBlob('png', undefined, { maxPixels });
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast(t(lang, 'viewerCopied'), 'success');
+      showToast(
+        scaled.resized ? t(lang, 'viewerCopiedResized') : t(lang, 'viewerCopied'),
+        'success',
+      );
     } catch {
       showToast('Clipboard copy failed.');
     } finally {
@@ -887,6 +891,46 @@ async function init(): Promise<void> {
   canvasContainer.classList.remove('hidden');
 
   rebuildCommittedDisplay();
+
+  if (params.get('autoDownload') === '1') {
+    try {
+      if (settings.autoDownloadFormat === 'pdf') {
+        const result = await generateCurrentPdf();
+        const filename = buildCaptureFilename(
+          captureRecord.url,
+          captureRecord.title,
+          captureRecord.capturedAtIso,
+          'pdf',
+        );
+        const pdfCopy = new Uint8Array(result.bytes.byteLength);
+        pdfCopy.set(result.bytes);
+        await triggerFileDownload(
+          new Blob([pdfCopy.buffer], { type: 'application/pdf' }),
+          filename,
+          true,
+        );
+      } else {
+        const active = getActiveCapture();
+        if (active) {
+          const fmt = settings.imageFormat;
+          const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+          const blob = await active.exportFullImageBlob(fmt, settings.jpegQuality);
+          const filename = buildCaptureFilename(
+            captureRecord.url,
+            captureRecord.title,
+            captureRecord.capturedAtIso,
+            ext,
+          );
+          await triggerFileDownload(blob, filename, true);
+        }
+      }
+      await deleteCaptureRecord(captureRecord.id).catch(() => {});
+      window.close();
+      return;
+    } catch {
+      // Fall through to normal viewer if fallback auto-download fails
+    }
+  }
 
   if (settings.autoSendToPrintPilot && isWindowsPlatform()) {
     void handleSendToPrintPilot(true);

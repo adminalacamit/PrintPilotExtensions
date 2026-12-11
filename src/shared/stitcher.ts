@@ -1,4 +1,5 @@
 import type { CaptureRecord } from './capture-types';
+import { computeScaledDimensions, MAX_SINGLE_CANVAS_HEIGHT } from './image-limits';
 import type { EncodedSlice } from './pdf-generator';
 import type { PageSlice, PixelRowProvider } from './smart-split';
 
@@ -10,13 +11,22 @@ export interface StitchedChunk {
   canvas: HTMLCanvasElement;
 }
 
+export interface FullImageExportOptions {
+  /** Optional maximum total pixels (width * height), e.g. 25,000,000 for Google Docs clipboard */
+  maxPixels?: number;
+}
+
 export interface StitchedCapture {
   width: number;
   height: number;
   chunks: StitchedChunk[];
   createRowProvider(): PixelRowProvider;
   encodeSlice(slice: PageSlice, format?: 'jpeg' | 'png', quality?: number): Promise<EncodedSlice>;
-  exportFullImageBlob(format: 'png' | 'jpeg', quality?: number): Promise<Blob>;
+  exportFullImageBlob(
+    format: 'png' | 'jpeg',
+    quality?: number,
+    options?: FullImageExportOptions,
+  ): Promise<Blob>;
 }
 
 function loadImage(dataUrl: string): Promise<HTMLImageElement> {
@@ -48,6 +58,54 @@ function canvasToBlob(
   });
 }
 
+export async function exportChunksToBlob(
+  chunks: StitchedChunk[],
+  totalWidth: number,
+  totalHeight: number,
+  format: 'png' | 'jpeg',
+  quality = 0.92,
+  options: FullImageExportOptions = {},
+): Promise<Blob> {
+  const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
+  const scaled = computeScaledDimensions(totalWidth, totalHeight, {
+    maxHeight: MAX_SINGLE_CANVAS_HEIGHT,
+    maxPixels: options.maxPixels,
+  });
+
+  if (chunks.length === 1 && !scaled.resized) {
+    return canvasToBlob(chunks[0].canvas, mimeType, format === 'jpeg' ? quality : undefined);
+  }
+
+  const out = document.createElement('canvas');
+  out.width = scaled.width;
+  out.height = scaled.height;
+  const ctx = out.getContext('2d');
+  if (ctx) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    const scaleY = out.height / Math.max(1, totalHeight);
+    for (const chunk of chunks) {
+      const dstY = Math.round(chunk.startY * scaleY);
+      const dstBottom = Math.round((chunk.startY + chunk.height) * scaleY);
+      const dstH = Math.max(1, dstBottom - dstY);
+      ctx.drawImage(
+        chunk.canvas,
+        0,
+        0,
+        chunk.canvas.width,
+        chunk.canvas.height,
+        0,
+        dstY,
+        out.width,
+        dstH,
+      );
+    }
+  }
+  return canvasToBlob(out, mimeType, format === 'jpeg' ? quality : undefined);
+}
+
 /**
  * Stitches captured viewport tiles into one or more vertically chunked canvases
  * so even ultra-tall pages (>16,384px) render cleanly without hitting browser canvas limits.
@@ -58,12 +116,24 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
   }
 
   const firstImg = await loadImage(record.tiles[0].dataUrl);
-  const scaleX = firstImg.naturalWidth / Math.max(1, record.viewportWidthCss);
-  const scaleY = firstImg.naturalHeight / Math.max(1, record.viewportHeightCss);
+  const clip = record.frameClip;
+  const outerW = clip ? clip.outerViewportWidthCss : record.viewportWidthCss;
+  const outerH = clip ? clip.outerViewportHeightCss : record.viewportHeightCss;
+  const scaleX = firstImg.naturalWidth / Math.max(1, outerW);
+  const scaleY = firstImg.naturalHeight / Math.max(1, outerH);
 
-  const totalWidth = firstImg.naturalWidth;
+  const srcClipX = clip ? Math.max(0, Math.min(firstImg.naturalWidth - 1, Math.round(clip.leftCss * scaleX))) : 0;
+  const srcClipY = clip ? Math.max(0, Math.min(firstImg.naturalHeight - 1, Math.round(clip.topCss * scaleY))) : 0;
+  const srcClipW = clip
+    ? Math.max(1, Math.min(firstImg.naturalWidth - srcClipX, Math.round(clip.widthCss * scaleX)))
+    : firstImg.naturalWidth;
+  const srcClipH = clip
+    ? Math.max(1, Math.min(firstImg.naturalHeight - srcClipY, Math.round(clip.heightCss * scaleY)))
+    : firstImg.naturalHeight;
+
+  const totalWidth = srcClipW;
   const totalHeight = Math.max(
-    firstImg.naturalHeight,
+    srcClipH,
     Math.round(record.totalHeightCss * scaleY),
   );
 
@@ -87,7 +157,8 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
     const tile = record.tiles[i];
     const img = i === 0 ? firstImg : await loadImage(tile.dataUrl);
     const tileY = Math.round(tile.scrollY * scaleY);
-    const tileBottom = tileY + img.naturalHeight;
+    const tileVisibleH = Math.min(srcClipH, Math.max(0, img.naturalHeight - srcClipY));
+    const tileBottom = tileY + tileVisibleH;
 
     for (const chunk of chunks) {
       const chunkBottom = chunk.startY + chunk.height;
@@ -98,28 +169,16 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
 
       const overlapTop = Math.max(tileY, chunk.startY);
       const overlapBottom = Math.min(tileBottom, chunkBottom);
-      const srcY = overlapTop - tileY;
+      const srcY = srcClipY + (overlapTop - tileY);
       const drawH = overlapBottom - overlapTop;
       const dstY = overlapTop - chunk.startY;
+      const drawW = Math.min(srcClipW, Math.max(0, img.naturalWidth - srcClipX));
 
-      if (drawH > 0) {
-        ctx.drawImage(
-          img,
-          0,
-          srcY,
-          Math.min(img.naturalWidth, totalWidth),
-          drawH,
-          0,
-          dstY,
-          Math.min(img.naturalWidth, totalWidth),
-          drawH,
-        );
+      if (drawH > 0 && drawW > 0) {
+        ctx.drawImage(img, srcClipX, srcY, drawW, drawH, 0, dstY, drawW, drawH);
       }
     }
   }
-
-  // Ensure scaleX is referenced cleanly if needed in future horizontal stitching
-  void scaleX;
 
   function drawRangeToCanvas(startY: number, height: number): HTMLCanvasElement {
     const out = document.createElement('canvas');
@@ -197,36 +256,12 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
         height: sliceCanvas.height,
       };
     },
-    async exportFullImageBlob(format: 'png' | 'jpeg', quality = 0.92): Promise<Blob> {
-      const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
-      if (chunks.length === 1) {
-        return canvasToBlob(chunks[0].canvas, mimeType, format === 'jpeg' ? quality : undefined);
-      }
-      // Combine chunks into one canvas (downscaling gracefully only if exceeding 16,384px limit)
-      const MAX_SINGLE_CANVAS_H = 16384;
-      const scale = totalHeight > MAX_SINGLE_CANVAS_H ? MAX_SINGLE_CANVAS_H / totalHeight : 1;
-      const out = document.createElement('canvas');
-      out.width = Math.max(1, Math.round(totalWidth * scale));
-      out.height = Math.max(1, Math.round(totalHeight * scale));
-      const ctx = out.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, out.width, out.height);
-        for (const chunk of chunks) {
-          ctx.drawImage(
-            chunk.canvas,
-            0,
-            0,
-            chunk.canvas.width,
-            chunk.canvas.height,
-            0,
-            Math.round(chunk.startY * scale),
-            out.width,
-            Math.round(chunk.height * scale),
-          );
-        }
-      }
-      return canvasToBlob(out, mimeType, format === 'jpeg' ? quality : undefined);
+    async exportFullImageBlob(
+      format: 'png' | 'jpeg',
+      quality = 0.92,
+      options?: FullImageExportOptions,
+    ): Promise<Blob> {
+      return exportChunksToBlob(chunks, totalWidth, totalHeight, format, quality, options);
     },
   };
 }

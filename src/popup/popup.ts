@@ -64,10 +64,12 @@ function renderProgress(progress: CaptureProgress): void {
     statusPct.textContent = '96%';
     progressFill.style.width = '96%';
   } else if (progress.phase === 'done') {
-    statusText.textContent = t(lang, 'popupDone');
+    statusText.textContent = progress.autoDownloaded
+      ? t(lang, 'popupDoneAutoDownload')
+      : t(lang, 'popupDone');
     statusPct.textContent = '100%';
     progressFill.style.width = '100%';
-    setTimeout(() => window.close(), 350);
+    setTimeout(() => window.close(), progress.autoDownloaded ? 700 : 350);
   }
 }
 
@@ -116,10 +118,21 @@ async function init(): Promise<void> {
   cancelBtn.textContent = t(lang, 'popupCancel');
   retryBtn.textContent = t(lang, 'popupRetry');
 
-  autoSendPill.textContent = settings.autoSendToPrintPilot
-    ? t(lang, 'popupAutoSendOn')
-    : t(lang, 'popupAutoSendOff');
-  autoSendPill.classList.toggle('on', settings.autoSendToPrintPilot);
+  if (settings.autoDownload) {
+    const fmtLabel =
+      settings.autoDownloadFormat === 'pdf'
+        ? 'PDF'
+        : settings.imageFormat === 'jpeg'
+          ? 'JPG'
+          : 'PNG';
+    autoSendPill.textContent = t(lang, 'popupAutoDownloadOn', { format: fmtLabel });
+    autoSendPill.classList.add('on');
+  } else {
+    autoSendPill.textContent = settings.autoSendToPrintPilot
+      ? t(lang, 'popupAutoSendOn')
+      : t(lang, 'popupAutoSendOff');
+    autoSendPill.classList.toggle('on', settings.autoSendToPrintPilot);
+  }
 
   // Check if a capture is already running; if not, start immediately
   const state = (await chrome.runtime.sendMessage({

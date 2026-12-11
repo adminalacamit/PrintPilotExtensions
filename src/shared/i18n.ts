@@ -20,6 +20,7 @@ const EN = {
   popupFrameProgress: 'Capturing section {current} of {total}...',
   popupSaving: 'Assembling capture...',
   popupDone: 'Capture complete! Opening preview...',
+  popupDoneAutoDownload: 'Capture complete! Saved to Downloads.',
   popupCancel: 'Cancel',
   popupRetry: 'Capture Full Page',
   popupRestrictedTitle: 'Cannot capture this page',
@@ -28,6 +29,7 @@ const EN = {
   popupErrorTitle: 'Capture failed',
   popupAutoSendOn: 'Auto-send to PrintPilot: ON',
   popupAutoSendOff: 'Auto-send to PrintPilot: OFF',
+  popupAutoDownloadOn: 'Auto-download: {format}',
   popupOpenOptions: 'Settings',
   // Viewer
   viewerLoading: 'Stitching full page screenshot...',
@@ -37,6 +39,7 @@ const EN = {
   viewerDownloadPdf: 'Download PDF',
   viewerCopyImage: 'Copy',
   viewerCopied: 'Copied to clipboard',
+  viewerCopiedResized: 'Copied to clipboard (resized for Google Docs 25M px limit)',
   viewerSendPrintPilot: 'Send with PrintPilot',
   viewerSendingPrintPilot: 'Sending to PrintPilot...',
   viewerSentSuccess: 'Opened in PrintPilot Send window with PDF attached!',
@@ -112,8 +115,31 @@ const EN = {
   optionsPageNumbersDesc: 'Adds subtle page numbering (e.g. 1 / 4) to the bottom of multi-page PDFs.',
   optionsImageHeading: 'Image export',
   optionsImageDesc: 'Default format and quality when saving full-page screenshots as images.',
+  optionsImageFormat: 'Image format',
+  optionsImageFormatDesc:
+    'PNG is lossless and matches what is on screen. JPG uses compression for smaller file sizes.',
   optionsJpegQuality: 'JPEG quality',
   optionsJpegQualityDesc: 'Higher quality produces sharper text with slightly larger file sizes.',
+  optionsDownloadsHeading: 'Downloads & Clipboard',
+  optionsDownloadsDesc: 'Where files are saved and what happens after a capture.',
+  optionsDownloadDir: 'Directory',
+  optionsDownloadDirDesc:
+    'Subfolder inside your Downloads folder (e.g. "screencaptures"). Leave blank for the default Downloads folder. Invalid characters are removed automatically.',
+  optionsDownloadDirPlaceholder: 'screencaptures',
+  optionsSaveAs: 'Save as',
+  optionsSaveAsDesc:
+    'Show a "Save as" dialog when downloading captures. Automatically disabled during auto-downloads.',
+  optionsSaveAsAutoNote: 'Disabled while auto-download is enabled.',
+  optionsAutoDownload: 'Auto-download files',
+  optionsAutoDownloadDesc:
+    'Automatically download your capture instead of opening the preview tab. Incompatible with Chrome’s "Ask where to save each file before downloading" setting.',
+  optionsAutoDownloadFormat: 'Auto-download format',
+  optionsAutoDownloadFormatDesc: 'Choose whether auto-downloaded captures are saved as an image or PDF.',
+  optionsAutoDownloadFormatImage: 'Image ({format})',
+  optionsAutoDownloadFormatPdf: 'PDF document',
+  optionsGoogleDocsLimit: 'Fit copies to Google Docs limits',
+  optionsGoogleDocsLimitDesc:
+    'When copying a screenshot to your clipboard, automatically resize it if it exceeds the Google Docs copy-paste limit (25,000,000 pixels).',
   optionsPrintPilotHeading: 'PrintPilot Desktop Integration',
   optionsPrintPilotDesc:
     'Connect with PrintPilot for Windows to send captured PDFs via Email or WhatsApp in one click.',
@@ -129,6 +155,10 @@ const EN = {
   optionsBridgeUrlDesc: 'Loopback address used to talk locally to PrintPilot (never leaves your PC).',
   optionsGetPrintPilot: 'Learn more about PrintPilot',
   optionsCaptureHeading: 'Capture & Interface',
+  optionsIframeScroll: 'Scroll inner iframes & framesets',
+  optionsIframeScrollDesc:
+    'Optional permission: allows scrolling and capturing full content inside embedded iframes or framesets. Turning off revokes the permission.',
+  optionsIframePermDenied: 'Permission was not granted; iframe scrolling remains off.',
   optionsCaptureDelay: 'Scroll settle delay',
   optionsCaptureDelayDesc:
     'Wait time between frames (ms). Increase slightly if heavy pages miss lazy-loaded images.',
@@ -149,6 +179,7 @@ const TR: Record<I18nKey, string> = {
   popupFrameProgress: 'Bölüm yakalanıyor: {current} / {total}...',
   popupSaving: 'Görüntü birleştiriliyor...',
   popupDone: 'Yakalama tamamlandı! Önizleme açılıyor...',
+  popupDoneAutoDownload: 'Yakalama tamamlandı! İndirilenler’e kaydedildi.',
   popupCancel: 'İptal',
   popupRetry: 'Tam Sayfayı Yakala',
   popupRestrictedTitle: 'Bu sayfa yakalanamıyor',
@@ -157,6 +188,7 @@ const TR: Record<I18nKey, string> = {
   popupErrorTitle: 'Yakalama başarısız',
   popupAutoSendOn: 'PrintPilot’a otomatik gönder: AÇIK',
   popupAutoSendOff: 'PrintPilot’a otomatik gönder: KAPALI',
+  popupAutoDownloadOn: 'Otomatik indirme: {format}',
   popupOpenOptions: 'Ayarlar',
   // Viewer
   viewerLoading: 'Tam sayfa görüntüsü birleştiriliyor...',
@@ -166,6 +198,7 @@ const TR: Record<I18nKey, string> = {
   viewerDownloadPdf: 'PDF İndir',
   viewerCopyImage: 'Kopyala',
   viewerCopied: 'Panoya kopyalandı',
+  viewerCopiedResized: 'Panoya kopyalandı (Google Docs 25M piksel sınırına göre ölçeklendi)',
   viewerSendPrintPilot: 'PrintPilot ile Gönder',
   viewerSendingPrintPilot: 'PrintPilot’a gönderiliyor...',
   viewerSentSuccess: 'PDF eklendi ve PrintPilot Gönder penceresi açıldı!',
@@ -241,8 +274,31 @@ const TR: Record<I18nKey, string> = {
   optionsPageNumbersDesc: 'Çok sayfalı PDF’lerin altına sayfa numarası (örn. 1 / 4) ekler.',
   optionsImageHeading: 'Görsel dışa aktarma',
   optionsImageDesc: 'Tam sayfa ekran görüntüsünü görsel olarak kaydederken kullanılan ayarlar.',
+  optionsImageFormat: 'Görsel formatı',
+  optionsImageFormatDesc:
+    'PNG kayıpsızdır ve ekrandakiyle birebir aynıdır. JPG sıkıştırma kullanarak daha küçük dosya boyutu üretir.',
   optionsJpegQuality: 'JPEG kalitesi',
   optionsJpegQualityDesc: 'Daha yüksek kalite daha keskin metin ve biraz daha büyük dosya boyutu üretir.',
+  optionsDownloadsHeading: 'İndirmeler ve Pano',
+  optionsDownloadsDesc: 'Dosyaların nereye kaydedileceği ve yakalama sonrasında ne olacağı.',
+  optionsDownloadDir: 'İndirme alt klasörü',
+  optionsDownloadDirDesc:
+    'İndirilenler klasörünüzün altında alt klasör belirtin (örn. "screencaptures"). Boş bırakırsanız doğrudan İndirilenler’e kaydeder. Geçersiz karakterler otomatik temizlenir.',
+  optionsDownloadDirPlaceholder: 'screencaptures',
+  optionsSaveAs: 'Farklı kaydet',
+  optionsSaveAsDesc:
+    'Dosya indirirken "Farklı kaydet" penceresini gösterir. Otomatik indirme açıkken devre dışı bırakılır.',
+  optionsSaveAsAutoNote: 'Otomatik indirme açıkken devre dışıdır.',
+  optionsAutoDownload: 'Dosyaları otomatik indir',
+  optionsAutoDownloadDesc:
+    'Önizleme sekmesini açmak yerine yakalamayı doğrudan indirir. Tarayıcının "İndirmeden önce her dosyanın nereye kaydedileceğini sor" ayarıyla uyumsuzdur.',
+  optionsAutoDownloadFormat: 'Otomatik indirme formatı',
+  optionsAutoDownloadFormatDesc: 'Otomatik indirilen yakalamaların görsel mi yoksa PDF mi olacağını seçin.',
+  optionsAutoDownloadFormatImage: 'Görsel ({format})',
+  optionsAutoDownloadFormatPdf: 'PDF belgesi',
+  optionsGoogleDocsLimit: 'Pano kopyasını Google Docs sınırına sığdır',
+  optionsGoogleDocsLimitDesc:
+    'Ekran görüntüsünü panoya kopyalarken 25.000.000 piksel (Google Docs yapıştırma sınırı) aşılırsa görüntüyü otomatik küçültür.',
   optionsPrintPilotHeading: 'PrintPilot Masaüstü Entegrasyonu',
   optionsPrintPilotDesc:
     'Yakaladığınız PDF’leri tek tıkla E-posta veya WhatsApp ile göndermek için Windows PrintPilot uygulamasına bağlanın.',
@@ -258,6 +314,10 @@ const TR: Record<I18nKey, string> = {
   optionsBridgeUrlDesc: 'PrintPilot ile yerel iletişim adresi (veriler bilgisayarınızdan dışarı çıkmaz).',
   optionsGetPrintPilot: 'PrintPilot hakkında daha fazla bilgi',
   optionsCaptureHeading: 'Yakalama ve Arayüz',
+  optionsIframeScroll: 'İç iframe ve frameset kaydırma',
+  optionsIframeScrollDesc:
+    'İsteğe bağlı izin: gömülü iframe veya frameset içindeki kaydırılabilir içeriği tam sayfa yakalamanızı sağlar. Kapatıldığında izin geri alınır.',
+  optionsIframePermDenied: 'İzin verilmedi; iframe kaydırma kapalı kalacaktır.',
   optionsCaptureDelay: 'Kaydırma bekleme süresi',
   optionsCaptureDelayDesc:
     'Kareler arası bekleme süresi (ms). Geç yüklenen görseller kaçıyorsa biraz artırabilirsiniz.',
