@@ -20,7 +20,8 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
   - Click **Send with PrintPilot** in the preview toolbar — or enable **Auto-send to PrintPilot after capture** in Settings — to open PrintPilot's Send window with the PDF pre-attached for one-click Email or WhatsApp delivery.
   - Works completely standalone even without PrintPilot installed.
 - **Privacy-first by design:**
-  - 100% local processing inside your browser. Zero tracking, zero ads, zero cloud uploads.
+  - Captures are processed locally in your browser. Optional Sentry error reporting is off by default and can be enabled or disabled in Settings → Diagnostics.
+  - If enabled, the extension sends the error type, operation, extension version, timestamp, and extension code location to Sentry. The report body excludes page URLs and titles, captures and PDFs, filenames, identifiers, and raw error messages. Sentry receives the connection IP as part of delivery.
   - Core Manifest V3 permissions are `activeTab`, `scripting`, `storage`, `downloads` and `offscreen`. Capturing inside cross-origin iframes requires optional all-site access that you can enable in Settings.
 - **Localized UI:** 19 languages, including English and Türkçe, with automatic browser detection and a manual switcher in Settings.
 
@@ -48,6 +49,10 @@ npm run mock:bridge
 Then capture any webpage in Chrome/Edge and click **Send with PrintPilot** (or toggle **Automatically open PrintPilot Send window after capture** in Options). Received PDFs are saved to `.mock-printpilot-inbox/`.
 
 See [docs/PRINTPILOT_BRIDGE_SPEC.md](./docs/PRINTPILOT_BRIDGE_SPEC.md) for the complete local HTTP bridge specification and C#/.NET reference implementation.
+
+### Error reporting
+
+Opted-in reports appear in the PrintPilot Sentry project with the tag `component:browser-extension` and release prefix `printpilot-browser-extension@`. Set the public build variable `VITE_SENTRY_DSN` to direct a build to another Sentry project. Keep Sentry management tokens out of extension builds. The public store listing and linked privacy policy must reflect the diagnostic option before distribution.
 
 ---
 

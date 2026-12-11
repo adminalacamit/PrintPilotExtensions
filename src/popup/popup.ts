@@ -1,4 +1,5 @@
 import '../styles/theme.css';
+import { observePageErrors, reportPageError } from '../shared/error-reporting';
 import type { CaptureProgress, ProgressBroadcast } from '../shared/capture-types';
 import { applyDocumentLanguage, resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
 import { checkPrintPilotHealth, isWindowsPlatform } from '../shared/printpilot-bridge';
@@ -186,7 +187,8 @@ sendOrigPdfBtn.addEventListener('click', async () => {
     } else {
       errorNote.textContent = res?.message || t(lang, 'popupPdfTabSendFailed');
     }
-  } catch {
+  } catch (error) {
+    reportPageError('bridge.original_pdf', error);
     errorNote.classList.remove('hidden');
     errorNote.textContent = t(lang, 'popupPdfTabSendFailed');
   } finally {
@@ -200,8 +202,10 @@ downloadOrigPdfBtn.addEventListener('click', async () => {
   try {
     await chrome.downloads.download({ url: detectedPdfUrl, saveAs: false });
     window.close();
-  } catch {
-    // ignore
+  } catch (error) {
+    reportPageError('export.original_pdf', error);
+    errorNote.textContent = t(lang, 'viewerExportFailed');
+    errorNote.classList.remove('hidden');
   }
 });
 
@@ -256,4 +260,5 @@ async function init(): Promise<void> {
   }
 }
 
+observePageErrors('popup');
 void init();

@@ -53,6 +53,7 @@ export type BackgroundMessage =
   | { type: 'START_CAPTURE'; tabId: number }
   | { type: 'CANCEL_CAPTURE' }
   | { type: 'GET_CAPTURE_PROGRESS' }
+  | { type: 'REPORT_APP_ERROR'; diagnostic: unknown }
   | { type: 'SEND_ORIGINAL_PDF_TO_PRINTPILOT'; tabId: number; pdfUrl: string };
 
 export type OffscreenMessage = {

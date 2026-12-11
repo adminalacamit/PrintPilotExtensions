@@ -7,6 +7,7 @@ import type {
   FrameClipRect,
 } from '../shared/capture-types';
 import { waitForDownload } from '../shared/download';
+import { makeDiagnostic, sendErrorDiagnostic } from '../shared/error-reporting';
 import { buildDownloadPath } from '../shared/filename';
 import { selectCaptureFrame, type FrameProbeResult } from '../shared/frame-selector';
 import {
@@ -39,6 +40,15 @@ let currentProgress: CaptureProgress = {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function reportWorkerError(operation: Parameters<typeof makeDiagnostic>[0], error: unknown): void {
+  void sendErrorDiagnostic(makeDiagnostic(operation, error));
+}
+
+if (typeof self !== 'undefined') {
+  self.addEventListener('error', (event) => reportWorkerError('worker.unhandled', event.error));
+  self.addEventListener('unhandledrejection', (event) => reportWorkerError('worker.unhandled', event.reason));
 }
 
 function broadcastProgress(progress: CaptureProgress): void {
@@ -140,6 +150,7 @@ async function handleSendOriginalPdfToPrintPilot(
 
   const readRes = await readOriginalPdfBytes(tabId, pdfUrl);
   if (!readRes.bytes) {
+    if (readRes.errorCode === 'FETCH_FAILED') reportWorkerError('bridge.original_pdf', new Error());
     return { ok: false, errorCode: readRes.errorCode ?? 'FETCH_FAILED' };
   }
 
@@ -167,6 +178,9 @@ async function handleSendOriginalPdfToPrintPilot(
     },
     settings.printPilotBridgeUrl,
   );
+  if (sendRes.errorCode === 'REJECTED' || sendRes.errorCode === 'NETWORK_ERROR') {
+    reportWorkerError('bridge.original_pdf', new Error());
+  }
 
   return {
     ok: sendRes.ok,
@@ -326,6 +340,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
   let targetFrameId = 0;
   let tabUrlForError: string | undefined;
   let stopWatchingTab: (() => void) | undefined;
+  let operation: Parameters<typeof makeDiagnostic>[0] = 'capture.prepare';
 
   async function restorePage(): Promise<void> {
     stopWatchingTab?.();
@@ -471,6 +486,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
         total: estimatedTotal,
       });
 
+      operation = 'capture.scroll';
       const scrollRes = (await chrome.tabs.sendMessage(
         tabId,
         {
@@ -530,6 +546,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
       }
 
       await assertTargetTab();
+      operation = 'capture.screenshot';
       const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
         format: 'png',
       });
@@ -595,6 +612,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
       frameClip,
     };
 
+    operation = 'capture.save';
     await saveCaptureRecord(record);
 
     if (settings.autoDownload && !partial) {
@@ -609,11 +627,13 @@ async function runFullPageCapture(tabId: number): Promise<void> {
           downloadedFilename: filename,
         });
         return;
-      } catch {
+      } catch (error) {
+        reportWorkerError('export.automatic', error);
         // Keep the saved capture available for manual retry after any download failure.
         const fallbackUrl = chrome.runtime.getURL(
           `src/viewer/viewer.html?id=${encodeURIComponent(captureId)}&downloadFailed=1`,
         );
+        operation = 'capture.preview';
         await chrome.tabs.create({ url: fallbackUrl, windowId: tab.windowId, index: tab.index + 1 });
         broadcastProgress({
           phase: 'done',
@@ -626,6 +646,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     }
 
     const viewerUrl = chrome.runtime.getURL(`src/viewer/viewer.html?id=${encodeURIComponent(captureId)}`);
+    operation = 'capture.preview';
     await chrome.tabs.create({ url: viewerUrl, windowId: tab.windowId, index: tab.index + 1 });
 
     broadcastProgress({
@@ -640,6 +661,9 @@ async function runFullPageCapture(tabId: number): Promise<void> {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const isPdfErr = message === 'PDF_VIEWER_TAB';
+    if (!isPdfErr && message !== 'RESTRICTED_URL' && message !== 'CAPTURE_TAB_CHANGED') {
+      reportWorkerError(operation, err);
+    }
     broadcastProgress({
       phase: 'error',
       current: 0,
@@ -654,8 +678,17 @@ async function runFullPageCapture(tabId: number): Promise<void> {
   }
 }
 
-chrome.runtime.onMessage.addListener((message: BackgroundMessage, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message: BackgroundMessage, sender, sendResponse) => {
   if (!message || typeof message !== 'object') return false;
+
+  if (message.type === 'REPORT_APP_ERROR') {
+    const senderUrl = sender.url?.split(/[?#]/, 1)[0];
+    if (sender.id !== chrome.runtime.id || ![
+      'src/popup/popup.html', 'src/viewer/viewer.html', 'src/options/options.html',
+    ].some((path) => chrome.runtime.getURL(path) === senderUrl)) return false;
+    void sendErrorDiagnostic(message.diagnostic).then(() => sendResponse({ ok: true }));
+    return true;
+  }
 
   if (message.type === 'START_CAPTURE') {
     runFullPageCapture(message.tabId);
@@ -678,6 +711,7 @@ chrome.runtime.onMessage.addListener((message: BackgroundMessage, _sender, sendR
     handleSendOriginalPdfToPrintPilot(message.tabId, message.pdfUrl)
       .then((res) => sendResponse(res))
       .catch((err) => {
+        reportWorkerError('bridge.original_pdf', err);
         sendResponse({
           ok: false,
           errorCode: 'NETWORK_ERROR',

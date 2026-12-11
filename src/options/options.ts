@@ -1,5 +1,11 @@
 import '../styles/theme.css';
 import {
+  ERROR_REPORTING_ENABLED_KEY,
+  errorReportingAvailable,
+  loadErrorReportingConsent,
+  observePageErrors,
+} from '../shared/error-reporting';
+import {
   applyDocumentLanguage,
   formatPaperSizeName,
   resolveLanguage,
@@ -31,6 +37,7 @@ const trimSidesToggle = $<HTMLInputElement>('trimSidesToggle');
 const urlDateToggle = $<HTMLInputElement>('urlDateToggle');
 const pageNumbersToggle = $<HTMLInputElement>('pageNumbersToggle');
 const autoSendToggle = $<HTMLInputElement>('autoSendToggle');
+const errorReportingToggle = $<HTMLInputElement>('errorReportingToggle');
 const bridgeUrlInput = $<HTMLInputElement>('bridgeUrlInput');
 const testBridgeBtn = $<HTMLButtonElement>('testBridgeBtn');
 const bridgeStatusDot = $<HTMLSpanElement>('bridgeStatusDot');
@@ -166,6 +173,9 @@ function applyTranslations(): void {
   $('optionsTitle').textContent = `${t(lang, 'appName')} — ${t(lang, 'optionsTitle')}`;
   $('optionsSubtitle').textContent = t(lang, 'optionsSubtitle');
   savedIndicator.textContent = t(lang, 'optionsSaved');
+  $('errorReportingHeading').textContent = t(lang, 'optionsErrorReportingHeading');
+  $('errorReportingLabel').textContent = t(lang, 'optionsErrorReporting');
+  $('errorReportingDesc').textContent = t(lang, 'optionsErrorReportingDesc');
 
   $('pdfHeading').textContent = t(lang, 'optionsPdfHeading');
   $('pdfDesc').textContent = t(lang, 'optionsPdfDesc');
@@ -267,6 +277,19 @@ async function updateSetting(partial: Partial<ExtensionSettings>): Promise<void>
 }
 
 function bindEvents(): void {
+  errorReportingToggle.addEventListener('change', async () => {
+    const enabled = errorReportingToggle.checked;
+    errorReportingToggle.disabled = true;
+    try {
+      await chrome.storage.local.set({ [ERROR_REPORTING_ENABLED_KEY]: enabled });
+    } catch (error) {
+      errorReportingToggle.checked = !enabled;
+      throw error;
+    } finally {
+      errorReportingToggle.disabled = false;
+    }
+  });
+
   paperSizeSelect.addEventListener('change', () => {
     void updateSetting({ paperSize: paperSizeSelect.value as PaperSizeId });
   });
@@ -403,6 +426,10 @@ async function init(): Promise<void> {
   urlDateToggle.checked = currentSettings.includeUrlAndDate;
   pageNumbersToggle.checked = currentSettings.includePageNumbers;
   autoSendToggle.checked = currentSettings.autoSendToPrintPilot;
+  if (errorReportingAvailable) {
+    errorReportingToggle.checked = await loadErrorReportingConsent().catch(() => false);
+    $('errorReportingSection').classList.remove('hidden');
+  }
   bridgeUrlInput.value = currentSettings.printPilotBridgeUrl;
 
   const qPct = Math.round(currentSettings.jpegQuality * 100);
@@ -436,4 +463,5 @@ async function init(): Promise<void> {
   await refreshBridgeHealth();
 }
 
+observePageErrors('options');
 void init();

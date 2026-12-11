@@ -1,5 +1,6 @@
 import '../styles/theme.css';
 import { deleteCaptureRecord, getCaptureRecord } from '../shared/capture-db';
+import { observePageErrors, reportPageError } from '../shared/error-reporting';
 import type { CaptureRecord } from '../shared/capture-types';
 import {
   clampCropRect,
@@ -508,6 +509,9 @@ async function handleDownloadPdf(): Promise<void> {
     const pdfCopy = new Uint8Array(result.bytes.byteLength);
     pdfCopy.set(result.bytes);
     await triggerFileDownload(new Blob([pdfCopy.buffer], { type: 'application/pdf' }), filename);
+  } catch (error) {
+    reportPageError('export.pdf', error);
+    showToast(t(lang, 'viewerExportFailed'));
   } finally {
     downloadPdfBtn.disabled = false;
   }
@@ -541,6 +545,9 @@ async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> 
       settings.printPilotBridgeUrl,
     );
 
+    if (response.errorCode === 'REJECTED' || response.errorCode === 'NETWORK_ERROR') {
+      reportPageError('bridge.compose', new Error());
+    }
     if (response.ok) {
       ppModal.classList.add('hidden');
       showToast(t(lang, 'viewerSentSuccess'), 'success');
@@ -549,6 +556,9 @@ async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> 
     } else {
       showToast(t(lang, 'modalNotRunningTitle'));
     }
+  } catch (error) {
+    reportPageError('bridge.compose', error);
+    showToast(t(lang, 'viewerExportFailed'));
   } finally {
     sendPrintPilotBtn.disabled = false;
     sendPrintPilotBtn.textContent = t(lang, 'viewerSendPrintPilot');
@@ -821,6 +831,9 @@ function bindEvents(): void {
         'png',
       );
       await triggerFileDownload(blob, filename);
+    } catch (error) {
+      reportPageError('export.image', error);
+      showToast(t(lang, 'viewerExportFailed'));
     } finally {
       downloadPngBtn.disabled = false;
     }
@@ -840,6 +853,9 @@ function bindEvents(): void {
         'jpg',
       );
       await triggerFileDownload(blob, filename);
+    } catch (error) {
+      reportPageError('export.image', error);
+      showToast(t(lang, 'viewerExportFailed'));
     } finally {
       downloadJpgBtn.disabled = false;
     }
@@ -859,7 +875,8 @@ function bindEvents(): void {
         scaled.resized ? t(lang, 'viewerCopiedResized') : t(lang, 'viewerCopied'),
         'success',
       );
-    } catch {
+    } catch (error) {
+      reportPageError('export.clipboard', error);
       showToast('Clipboard copy failed.');
     } finally {
       copyBtn.disabled = false;
@@ -961,4 +978,5 @@ async function init(): Promise<void> {
   }
 }
 
+observePageErrors('viewer');
 void init();
