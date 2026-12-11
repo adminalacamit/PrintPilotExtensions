@@ -9,6 +9,17 @@ import type {
 import { watchDownloadCleanup } from '../shared/download';
 import { buildDownloadPath } from '../shared/filename';
 import { selectCaptureFrame, type FrameProbeResult } from '../shared/frame-selector';
+import {
+  base64ToBytes,
+  extractPdfFilename,
+  isValidPdfBytes,
+  MAX_DIRECT_PDF_BYTES,
+} from '../shared/pdf-direct';
+import {
+  checkPrintPilotHealth,
+  isWindowsPlatform,
+  sendPdfToPrintPilot,
+} from '../shared/printpilot-bridge';
 import { loadSettings, type ExtensionSettings } from '../shared/settings';
 
 const MAX_CAPTURE_HEIGHT_CSS = 45000;
@@ -62,6 +73,126 @@ function isPdfUrl(url: string | undefined): boolean {
 function isDownloadableHttpUrl(url: string | undefined): boolean {
   if (!url) return false;
   return url.startsWith('http://') || url.startsWith('https://');
+}
+
+export interface DirectPdfSendResult {
+  ok: boolean;
+  filename?: string;
+  errorCode?: 'NOT_RUNNING' | 'FILE_ACCESS_REQUIRED' | 'FETCH_FAILED' | 'NOT_A_PDF' | 'TOO_LARGE' | 'REJECTED' | 'NETWORK_ERROR';
+  message?: string;
+}
+
+async function readOriginalPdfBytes(
+  tabId: number,
+  pdfUrl: string,
+): Promise<{ bytes?: Uint8Array; errorCode?: DirectPdfSendResult['errorCode'] }> {
+  // Strategy 1: Fetch from inside the active tab's own origin (preserves session cookies, no host permissions needed)
+  if (isDownloadableHttpUrl(pdfUrl)) {
+    try {
+      const results = await chrome.scripting.executeScript({
+        target: { tabId },
+        func: async (targetUrl: string, maxBytes: number) => {
+          try {
+            const res = await fetch(targetUrl, { credentials: 'include' });
+            if (!res.ok) return { error: 'FETCH_FAILED' as const };
+            const buf = await res.arrayBuffer();
+            if (buf.byteLength > maxBytes) return { error: 'TOO_LARGE' as const };
+            const bytes = new Uint8Array(buf);
+            let bin = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+              bin += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+            }
+            return { base64: btoa(bin) };
+          } catch {
+            return { error: 'FETCH_FAILED' as const };
+          }
+        },
+        args: [pdfUrl, MAX_DIRECT_PDF_BYTES],
+      });
+
+      const first = results[0]?.result;
+      if (first && 'base64' in first && typeof first.base64 === 'string') {
+        const bytes = base64ToBytes(first.base64);
+        if (isValidPdfBytes(bytes)) {
+          return { bytes };
+        }
+        return { errorCode: 'NOT_A_PDF' };
+      }
+      if (first && 'error' in first && first.error === 'TOO_LARGE') {
+        return { errorCode: 'TOO_LARGE' };
+      }
+    } catch {
+      // Fall through to Strategy 2
+    }
+  }
+
+  // Strategy 2: Direct fetch from service worker (works for file:// when "Allow access to file URLs" is enabled, or CORS-open URLs)
+  try {
+    const res = await fetch(pdfUrl);
+    if (!res.ok && !pdfUrl.startsWith('file://')) {
+      return { errorCode: 'FETCH_FAILED' };
+    }
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength > MAX_DIRECT_PDF_BYTES) {
+      return { errorCode: 'TOO_LARGE' };
+    }
+    const bytes = new Uint8Array(buf);
+    if (!isValidPdfBytes(bytes)) {
+      return { errorCode: 'NOT_A_PDF' };
+    }
+    return { bytes };
+  } catch {
+    if (pdfUrl.startsWith('file://')) {
+      return { errorCode: 'FILE_ACCESS_REQUIRED' };
+    }
+    return { errorCode: 'FETCH_FAILED' };
+  }
+}
+
+async function handleSendOriginalPdfToPrintPilot(
+  tabId: number,
+  pdfUrl: string,
+): Promise<DirectPdfSendResult> {
+  const settings = await loadSettings();
+  const health = await checkPrintPilotHealth(settings.printPilotBridgeUrl);
+  if (!health.connected) {
+    return { ok: false, errorCode: 'NOT_RUNNING' };
+  }
+
+  const readRes = await readOriginalPdfBytes(tabId, pdfUrl);
+  if (!readRes.bytes) {
+    return { ok: false, errorCode: readRes.errorCode ?? 'FETCH_FAILED' };
+  }
+
+  let title = '';
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    title = tab.title || '';
+  } catch {
+    title = '';
+  }
+
+  const filename = extractPdfFilename(pdfUrl, title);
+  const sendRes = await sendPdfToPrintPilot(
+    {
+      pdfBytes: readRes.bytes,
+      filename,
+      title: title || filename.replace(/\.pdf$/i, ''),
+      sourceUrl: pdfUrl,
+      capturedAtIso: new Date().toISOString(),
+      paperSize: settings.paperSize,
+      pageCount: 1,
+    },
+    settings.printPilotBridgeUrl,
+  );
+
+  return {
+    ok: sendRes.ok,
+    filename,
+    errorCode: sendRes.errorCode,
+    message: sendRes.message,
+  };
 }
 
 interface PrepareResponse {
@@ -247,6 +378,18 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     }
 
     if (isPdfUrl(tab.url)) {
+      if (settings.autoSendToPrintPilot && isWindowsPlatform() && tab.url) {
+        const directRes = await handleSendOriginalPdfToPrintPilot(tabId, tab.url);
+        if (directRes.ok) {
+          broadcastProgress({
+            phase: 'done',
+            current: 1,
+            total: 1,
+            autoSentPdf: true,
+          });
+          return;
+        }
+      }
       throw new Error('PDF_VIEWER_TAB');
     }
 
@@ -297,6 +440,18 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     }
 
     if (prep.metrics.isPdfViewer) {
+      if (settings.autoSendToPrintPilot && isWindowsPlatform() && tab.url) {
+        const directRes = await handleSendOriginalPdfToPrintPilot(tabId, tab.url);
+        if (directRes.ok) {
+          broadcastProgress({
+            phase: 'done',
+            current: 1,
+            total: 1,
+            autoSentPdf: true,
+          });
+          return;
+        }
+      }
       throw new Error('PDF_VIEWER_TAB');
     }
 
@@ -476,12 +631,14 @@ async function runFullPageCapture(tabId: number): Promise<void> {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    const isPdfErr = message === 'PDF_VIEWER_TAB';
     broadcastProgress({
       phase: 'error',
       current: 0,
       total: 0,
       error: message,
-      pdfUrl: message === 'PDF_VIEWER_TAB' && isDownloadableHttpUrl(tabUrlForError) ? tabUrlForError : undefined,
+      pdfUrl: isPdfErr ? tabUrlForError : undefined,
+      pdfDownloadable: isPdfErr && isDownloadableHttpUrl(tabUrlForError),
     });
   } finally {
     if (injected) {
@@ -512,6 +669,19 @@ chrome.runtime.onMessage.addListener((message: BackgroundMessage, _sender, sendR
   if (message.type === 'GET_CAPTURE_PROGRESS') {
     sendResponse({ progress: currentProgress, isCapturing });
     return false;
+  }
+
+  if (message.type === 'SEND_ORIGINAL_PDF_TO_PRINTPILOT') {
+    handleSendOriginalPdfToPrintPilot(message.tabId, message.pdfUrl)
+      .then((res) => sendResponse(res))
+      .catch((err) => {
+        sendResponse({
+          ok: false,
+          errorCode: 'NETWORK_ERROR',
+          message: err instanceof Error ? err.message : String(err),
+        });
+      });
+    return true;
   }
 
   return false;

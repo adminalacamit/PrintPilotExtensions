@@ -18,6 +18,10 @@ export const FR: Record<I18nKey, string> = {
   popupPdfTabBody:
     'La visionneuse PDF intégrée ne peut pas être défilée par les extensions de capture. Téléchargez directement le PDF d’origine.',
   popupPdfTabDownload: 'Télécharger le PDF d’origine',
+  popupPdfTabSendPrintPilot: 'Envoyer le PDF à PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Pour envoyer des PDF locaux file://, activez « Autoriser l’accès aux URL de fichier » dans les détails de l’extension.',
+  popupPdfTabSendFailed: 'Impossible de lire ce PDF directement. Essayez de le télécharger.',
   popupErrorTitle: 'Échec de la capture',
   popupAutoSendOn: 'Envoi auto vers PrintPilot : ACTIVÉ',
   popupAutoSendOff: 'Envoi auto vers PrintPilot : DÉSACTIVÉ',

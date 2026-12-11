@@ -18,6 +18,10 @@ export const RO: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Vizualizatorul PDF integrat al browserului nu poate fi derulat de extensii. Descarcă direct fișierul PDF original.',
   popupPdfTabDownload: 'Descarcă PDF-ul original',
+  popupPdfTabSendPrintPilot: 'Trimite PDF la PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Pentru a trimite PDF-uri locale file://, activează „Permite accesul la adresele URL ale fișierelor” în detaliile extensiei.',
+  popupPdfTabSendFailed: 'Acest PDF nu a putut fi citit direct. Încearcă să îl descarci.',
   popupErrorTitle: 'Captura a eșuat',
   popupAutoSendOn: 'Trimitere automată la PrintPilot: PORNIT',
   popupAutoSendOff: 'Trimitere automată la PrintPilot: OPRIT',

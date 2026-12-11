@@ -18,6 +18,10 @@ export const DE: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Der integrierte PDF-Viewer kann nicht von Screenshot-Erweiterungen gescrollt werden. Lade das Original-PDF direkt herunter.',
   popupPdfTabDownload: 'Original-PDF herunterladen',
+  popupPdfTabSendPrintPilot: 'PDF an PrintPilot senden',
+  popupPdfTabFileAccessNote:
+    'Aktiviere für lokale file://-PDFs „Zugriff auf Datei-URLs zulassen“ in den Erweiterungsdetails (oder ziehe die Datei in PrintPilot).',
+  popupPdfTabSendFailed: 'Dieses PDF konnte nicht direkt gelesen werden. Lade es stattdessen herunter.',
   popupErrorTitle: 'Aufnahme fehlgeschlagen',
   popupAutoSendOn: 'Auto-Senden an PrintPilot: EIN',
   popupAutoSendOff: 'Auto-Senden an PrintPilot: AUS',

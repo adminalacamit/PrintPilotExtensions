@@ -18,6 +18,10 @@ export const UK: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Вбудований переглядач PDF браузера не прокручується розширеннями. Завантажте вихідний PDF напряму.',
   popupPdfTabDownload: 'Завантажити вихідний PDF',
+  popupPdfTabSendPrintPilot: 'Надіслати PDF у PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Щоб напряму надсилати локальні file:// PDF, увімкніть «Дозволити доступ до URL-адрес файлів» у налаштуваннях розширення.',
+  popupPdfTabSendFailed: 'Не вдалося напряму прочитати цей PDF. Спробуйте завантажити його.',
   popupErrorTitle: 'Помилка захоплення',
   popupAutoSendOn: 'Автонадсилання в PrintPilot: УВІМК.',
   popupAutoSendOff: 'Автонадсилання в PrintPilot: ВИМК.',

@@ -18,6 +18,10 @@ export const TR: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Tarayıcının yerleşik PDF görüntüleyicisi ekran görüntüsü eklentileriyle kaydırılamaz. Orijinal PDF dosyasını doğrudan indirip kullanabilirsiniz.',
   popupPdfTabDownload: 'Orijinal PDF’yi İndir',
+  popupPdfTabSendPrintPilot: 'PDF’yi PrintPilot’a Gönder',
+  popupPdfTabFileAccessNote:
+    'Yerel file:// PDF’lerini doğrudan göndermek için eklenti ayrıntılarından "Dosya URL’lerine erişime izin ver" ayarını açın (veya dosyayı PrintPilot’a sürükleyin).',
+  popupPdfTabSendFailed: 'Bu PDF doğrudan okunamadı. Bunun yerine indirip göndermeyi deneyin.',
   popupErrorTitle: 'Yakalama başarısız',
   popupAutoSendOn: 'PrintPilot’a otomatik gönder: AÇIK',
   popupAutoSendOff: 'PrintPilot’a otomatik gönder: KAPALI',

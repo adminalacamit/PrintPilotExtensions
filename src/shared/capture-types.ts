@@ -41,13 +41,16 @@ export interface CaptureProgress {
   captureId?: string;
   autoDownloaded?: boolean;
   downloadedFilename?: string;
+  autoSentPdf?: boolean;
   pdfUrl?: string;
+  pdfDownloadable?: boolean;
 }
 
 export type BackgroundMessage =
   | { type: 'START_CAPTURE'; tabId: number }
   | { type: 'CANCEL_CAPTURE' }
-  | { type: 'GET_CAPTURE_PROGRESS' };
+  | { type: 'GET_CAPTURE_PROGRESS' }
+  | { type: 'SEND_ORIGINAL_PDF_TO_PRINTPILOT'; tabId: number; pdfUrl: string };
 
 export type OffscreenMessage =
   | {

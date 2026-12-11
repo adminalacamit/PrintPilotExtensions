@@ -18,6 +18,10 @@ export const NL: Record<I18nKey, string> = {
   popupPdfTabBody:
     'De ingebouwde PDF-viewer van de browser kan niet door screenshot-extensies worden gescrold. Download het originele PDF-bestand direct.',
   popupPdfTabDownload: 'Originele PDF downloaden',
+  popupPdfTabSendPrintPilot: 'PDF naar PrintPilot verzenden',
+  popupPdfTabFileAccessNote:
+    'Schakel voor lokale file://-PDF’s „Toegang tot bestands-URL’s toestaan” in bij de extensiedetails.',
+  popupPdfTabSendFailed: 'Deze PDF kon niet direct worden gelezen. Probeer hem te downloaden.',
   popupErrorTitle: 'Vastleggen mislukt',
   popupAutoSendOn: 'Auto-verzenden naar PrintPilot: AAN',
   popupAutoSendOff: 'Auto-verzenden naar PrintPilot: UIT',

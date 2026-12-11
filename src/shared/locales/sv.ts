@@ -18,6 +18,10 @@ export const SV: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Webbläsarens inbyggda PDF-visare kan inte skrollas av skärmdumpstillägg. Ladda ner den ursprungliga PDF-filen direkt.',
   popupPdfTabDownload: 'Ladda ner original-PDF',
+  popupPdfTabSendPrintPilot: 'Skicka PDF till PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Aktivera ”Tillåt åtkomst till filwebbadresser” i tilläggets inställningar för att skicka lokala file://-PDF:er.',
+  popupPdfTabSendFailed: 'Kunde inte läsa denna PDF direkt. Prova att ladda ner den istället.',
   popupErrorTitle: 'Fångsten misslyckades',
   popupAutoSendOn: 'Skicka automatiskt till PrintPilot: PÅ',
   popupAutoSendOff: 'Skicka automatiskt till PrintPilot: AV',

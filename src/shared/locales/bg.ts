@@ -18,6 +18,10 @@ export const BG: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Вграденият PDF преглед на браузъра не може да се превърта от разширения за екранни снимки. Изтеглете оригиналния PDF директно.',
   popupPdfTabDownload: 'Изтегли оригиналния PDF',
+  popupPdfTabSendPrintPilot: 'Изпрати PDF към PrintPilot',
+  popupPdfTabFileAccessNote:
+    'За директно изпращане на локални file:// PDF файлове, разрешете „Достъп до URL адреси на файлове“ в настройките на разширението.',
+  popupPdfTabSendFailed: 'Този PDF не можа да бъде прочетен директно. Опитайте да го изтеглите.',
   popupErrorTitle: 'Неуспешно заснемане',
   popupAutoSendOn: 'Автоматично изпращане към PrintPilot: ВКЛ.',
   popupAutoSendOff: 'Автоматично изпращане към PrintPilot: ИЗКЛ.',

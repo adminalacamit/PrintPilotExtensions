@@ -18,6 +18,10 @@ export const ZH_CN: Record<I18nKey, string> = {
   popupPdfTabBody:
     '浏览器内置 PDF 阅读器无法由截图扩展程序滚动。请直接下载原始 PDF 文件。',
   popupPdfTabDownload: '下载原始 PDF',
+  popupPdfTabSendPrintPilot: '将 PDF 发送到 PrintPilot',
+  popupPdfTabFileAccessNote:
+    '如需直接发送本地 file:// PDF，请在扩展程序详情页启用“允许访问文件网址”（或将文件拖入 PrintPilot）。',
+  popupPdfTabSendFailed: '无法直接读取此 PDF，请尝试下载后再发送。',
   popupErrorTitle: '截取失败',
   popupAutoSendOn: '自动发送到 PrintPilot：开启',
   popupAutoSendOff: '自动发送到 PrintPilot：关闭',

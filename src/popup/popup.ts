@@ -1,7 +1,8 @@
 import '../styles/theme.css';
 import type { CaptureProgress, ProgressBroadcast } from '../shared/capture-types';
 import { applyDocumentLanguage, resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
-import { loadSettings } from '../shared/settings';
+import { checkPrintPilotHealth, isWindowsPlatform } from '../shared/printpilot-bridge';
+import { loadSettings, type ExtensionSettings } from '../shared/settings';
 
 const brandTitle = document.getElementById('brandTitle') as HTMLDivElement;
 const brandSub = document.getElementById('brandSub') as HTMLDivElement;
@@ -13,23 +14,54 @@ const statusPct = document.getElementById('statusPct') as HTMLSpanElement;
 const progressFill = document.getElementById('progressFill') as HTMLDivElement;
 const cancelBtn = document.getElementById('cancelBtn') as HTMLButtonElement;
 const retryBtn = document.getElementById('retryBtn') as HTMLButtonElement;
+const sendOrigPdfBtn = document.getElementById('sendOrigPdfBtn') as HTMLButtonElement;
 const downloadOrigPdfBtn = document.getElementById('downloadOrigPdfBtn') as HTMLButtonElement;
 const errorTitle = document.getElementById('errorTitle') as HTMLHeadingElement;
 const errorBody = document.getElementById('errorBody') as HTMLParagraphElement;
+const errorNote = document.getElementById('errorNote') as HTMLParagraphElement;
 const autoSendPill = document.getElementById('autoSendPill') as HTMLSpanElement;
 
 let lang: ResolvedLanguage = 'en';
 let currentTabId: number | null = null;
+let currentSettings: ExtensionSettings | null = null;
 let detectedPdfUrl: string | null = null;
 
-function showError(title: string, body: string, allowRetry: boolean, pdfUrl?: string): void {
+function showError(
+  title: string,
+  body: string,
+  allowRetry: boolean,
+  options?: { variant?: 'danger' | 'info' | 'success'; pdfUrl?: string; pdfDownloadable?: boolean },
+): void {
   progressView.classList.add('hidden');
   errorView.classList.remove('hidden');
+  errorTitle.className = `alert-title${options?.variant && options.variant !== 'danger' ? ` ${options.variant}` : ''}`;
   errorTitle.textContent = title;
   errorBody.textContent = body;
+  errorNote.classList.add('hidden');
+  errorNote.textContent = '';
   retryBtn.classList.toggle('hidden', !allowRetry);
-  detectedPdfUrl = pdfUrl ?? null;
-  downloadOrigPdfBtn.classList.toggle('hidden', !detectedPdfUrl);
+
+  detectedPdfUrl = options?.pdfUrl ?? null;
+  const canDownload = Boolean(detectedPdfUrl && options?.pdfDownloadable);
+  downloadOrigPdfBtn.classList.toggle('hidden', !canDownload);
+  sendOrigPdfBtn.classList.add('hidden');
+  sendOrigPdfBtn.disabled = false;
+  sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
+
+  if (detectedPdfUrl && isWindowsPlatform()) {
+    void checkAndEnableDirectPdfSend();
+  }
+}
+
+async function checkAndEnableDirectPdfSend(): Promise<void> {
+  const settings = currentSettings ?? (await loadSettings());
+  const health = await checkPrintPilotHealth(settings.printPilotBridgeUrl);
+  if (health.connected && detectedPdfUrl) {
+    sendOrigPdfBtn.classList.remove('hidden');
+    downloadOrigPdfBtn.classList.remove('btn-primary');
+  } else if (detectedPdfUrl && !downloadOrigPdfBtn.classList.contains('hidden')) {
+    downloadOrigPdfBtn.classList.add('btn-primary');
+  }
 }
 
 function renderProgress(progress: CaptureProgress): void {
@@ -37,12 +69,11 @@ function renderProgress(progress: CaptureProgress): void {
     if (progress.error === 'RESTRICTED_URL') {
       showError(t(lang, 'popupRestrictedTitle'), t(lang, 'popupRestrictedBody'), false);
     } else if (progress.error === 'PDF_VIEWER_TAB') {
-      showError(
-        t(lang, 'popupPdfTabTitle'),
-        t(lang, 'popupPdfTabBody'),
-        false,
-        progress.pdfUrl,
-      );
+      showError(t(lang, 'popupPdfTabTitle'), t(lang, 'popupPdfTabBody'), false, {
+        variant: 'info',
+        pdfUrl: progress.pdfUrl,
+        pdfDownloadable: progress.pdfDownloadable,
+      });
     } else {
       showError(t(lang, 'popupErrorTitle'), progress.error || 'Unknown error', true);
     }
@@ -75,12 +106,17 @@ function renderProgress(progress: CaptureProgress): void {
     statusPct.textContent = '96%';
     progressFill.style.width = '96%';
   } else if (progress.phase === 'done') {
-    statusText.textContent = progress.autoDownloaded
-      ? t(lang, 'popupDoneAutoDownload')
-      : t(lang, 'popupDone');
+    statusText.textContent = progress.autoSentPdf
+      ? t(lang, 'viewerSentSuccess')
+      : progress.autoDownloaded
+        ? t(lang, 'popupDoneAutoDownload')
+        : t(lang, 'popupDone');
     statusPct.textContent = '100%';
     progressFill.style.width = '100%';
-    setTimeout(() => window.close(), progress.autoDownloaded ? 700 : 350);
+    setTimeout(
+      () => window.close(),
+      progress.autoSentPdf ? 900 : progress.autoDownloaded ? 700 : 350,
+    );
   }
 }
 
@@ -110,6 +146,46 @@ cancelBtn.addEventListener('click', async () => {
   window.close();
 });
 
+sendOrigPdfBtn.addEventListener('click', async () => {
+  if (!detectedPdfUrl || currentTabId === null) return;
+  sendOrigPdfBtn.disabled = true;
+  sendOrigPdfBtn.textContent = t(lang, 'viewerSendingPrintPilot');
+  errorNote.classList.add('hidden');
+
+  try {
+    const res = (await chrome.runtime.sendMessage({
+      type: 'SEND_ORIGINAL_PDF_TO_PRINTPILOT',
+      tabId: currentTabId,
+      pdfUrl: detectedPdfUrl,
+    })) as { ok?: boolean; errorCode?: string; message?: string };
+
+    if (res?.ok) {
+      errorTitle.className = 'alert-title success';
+      errorTitle.textContent = t(lang, 'viewerSentSuccess');
+      errorBody.textContent = '';
+      sendOrigPdfBtn.classList.add('hidden');
+      downloadOrigPdfBtn.classList.add('hidden');
+      setTimeout(() => window.close(), 900);
+      return;
+    }
+
+    errorNote.classList.remove('hidden');
+    if (res?.errorCode === 'FILE_ACCESS_REQUIRED') {
+      errorNote.textContent = t(lang, 'popupPdfTabFileAccessNote');
+    } else if (res?.errorCode === 'NOT_RUNNING') {
+      errorNote.textContent = t(lang, 'modalNotRunningTitle');
+    } else {
+      errorNote.textContent = res?.message || t(lang, 'popupPdfTabSendFailed');
+    }
+  } catch {
+    errorNote.classList.remove('hidden');
+    errorNote.textContent = t(lang, 'popupPdfTabSendFailed');
+  } finally {
+    sendOrigPdfBtn.disabled = false;
+    sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
+  }
+});
+
 downloadOrigPdfBtn.addEventListener('click', async () => {
   if (!detectedPdfUrl) return;
   try {
@@ -131,6 +207,7 @@ retryBtn.addEventListener('click', () => {
 
 async function init(): Promise<void> {
   const settings = await loadSettings();
+  currentSettings = settings;
   lang = resolveLanguage(settings.language);
   applyDocumentLanguage(lang);
 
@@ -139,6 +216,7 @@ async function init(): Promise<void> {
   optionsBtn.textContent = t(lang, 'popupOpenOptions');
   cancelBtn.textContent = t(lang, 'popupCancel');
   retryBtn.textContent = t(lang, 'popupRetry');
+  sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
   downloadOrigPdfBtn.textContent = t(lang, 'popupPdfTabDownload');
 
   if (settings.autoDownload) {

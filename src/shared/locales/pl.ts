@@ -18,6 +18,10 @@ export const PL: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Wbudowana przeglądarka PDF nie może być przewijana przez rozszerzenia zrzutów ekranu. Pobierz oryginalny plik PDF bezpośrednio.',
   popupPdfTabDownload: 'Pobierz oryginalny PDF',
+  popupPdfTabSendPrintPilot: 'Wyślij PDF do PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Aby wysyłać lokalne pliki file://, włącz „Zezwalaj na dostęp do adresów URL plików” w szczegółach rozszerzenia.',
+  popupPdfTabSendFailed: 'Nie udało się bezpośrednio odczytać tego pliku PDF. Spróbuj go pobrać.',
   popupErrorTitle: 'Błąd przechwytywania',
   popupAutoSendOn: 'Auto-wysyłanie do PrintPilot: WŁ.',
   popupAutoSendOff: 'Auto-wysyłanie do PrintPilot: WYŁ.',

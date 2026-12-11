@@ -18,6 +18,10 @@ export const IT: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Il visualizzatore PDF integrato del browser non può essere scorso dalle estensioni. Scarica direttamente il PDF originale.',
   popupPdfTabDownload: 'Scarica PDF originale',
+  popupPdfTabSendPrintPilot: 'Invia PDF a PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Per inviare PDF locali file://, abilita «Consenti l’accesso agli URL dei file» nei dettagli dell’estensione.',
+  popupPdfTabSendFailed: 'Impossibile leggere direttamente questo PDF. Prova a scaricarlo.',
   popupErrorTitle: 'Cattura non riuscita',
   popupAutoSendOn: 'Invio auto a PrintPilot: ATTIVO',
   popupAutoSendOff: 'Invio auto a PrintPilot: DISATTIVO',

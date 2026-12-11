@@ -18,6 +18,10 @@ export const JA: Record<I18nKey, string> = {
   popupPdfTabBody:
     'ブラウザ内蔵の PDF ビューアーはスクリーンショット拡張機能でスクロールできません。元の PDF を直接ダウンロードしてください。',
   popupPdfTabDownload: '元の PDF をダウンロード',
+  popupPdfTabSendPrintPilot: 'PDF を PrintPilot に送信',
+  popupPdfTabFileAccessNote:
+    'ローカルの file:// PDF を直接送信するには、拡張機能の詳細画面で「ファイルの URL へのアクセスを許可する」を有効にしてください。',
+  popupPdfTabSendFailed: 'この PDF を直接読み取れませんでした。ダウンロードしてお試しください。',
   popupErrorTitle: 'キャプチャに失敗しました',
   popupAutoSendOn: 'PrintPilot 自動送信: オン',
   popupAutoSendOff: 'PrintPilot 自動送信: オフ',

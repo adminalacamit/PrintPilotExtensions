@@ -18,6 +18,10 @@ export const CS: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Vestavěný prohlížeč PDF nelze posouvat rozšířeními pro snímky obrazovky. Stáhněte původní PDF přímo.',
   popupPdfTabDownload: 'Stáhnout původní PDF',
+  popupPdfTabSendPrintPilot: 'Odeslat PDF do PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Pro přímé odeslání lokálních file:// PDF povolte v detailech rozšíření „Povolit přístup k adresám URL souborů“.',
+  popupPdfTabSendFailed: 'Tento PDF soubor se nepodařilo přímo načíst. Zkuste jej stáhnout.',
   popupErrorTitle: 'Zachycení selhalo',
   popupAutoSendOn: 'Auto-odesílání do PrintPilot: ZAP',
   popupAutoSendOff: 'Auto-odesílání do PrintPilot: VYP',

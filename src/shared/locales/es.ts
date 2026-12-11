@@ -18,6 +18,10 @@ export const ES: Record<I18nKey, string> = {
   popupPdfTabBody:
     'El visor PDF integrado del navegador no puede desplazarse con extensiones de captura. Descarga directamente el PDF original.',
   popupPdfTabDownload: 'Descargar PDF original',
+  popupPdfTabSendPrintPilot: 'Enviar PDF a PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Para enviar PDF locales file://, activa «Permitir acceso a URL de archivo» en los detalles de la extensión.',
+  popupPdfTabSendFailed: 'No se pudo leer este PDF directamente. Prueba a descargarlo.',
   popupErrorTitle: 'Error al capturar',
   popupAutoSendOn: 'Envío automático a PrintPilot: SÍ',
   popupAutoSendOff: 'Envío automático a PrintPilot: NO',

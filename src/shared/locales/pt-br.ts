@@ -18,6 +18,10 @@ export const PT_BR: Record<I18nKey, string> = {
   popupPdfTabBody:
     'O visualizador de PDF nativo do navegador não pode ser rolado por extensões de captura. Baixe o PDF original diretamente.',
   popupPdfTabDownload: 'Baixar PDF original',
+  popupPdfTabSendPrintPilot: 'Enviar PDF ao PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Para enviar PDFs locais file://, ative «Permitir acesso a URLs de arquivo» nos detalhes da extensão.',
+  popupPdfTabSendFailed: 'Não foi possível ler este PDF diretamente. Tente baixá-lo.',
   popupErrorTitle: 'Falha na captura',
   popupAutoSendOn: 'Envio auto ao PrintPilot: LIGADO',
   popupAutoSendOff: 'Envio auto ao PrintPilot: DESLIGADO',

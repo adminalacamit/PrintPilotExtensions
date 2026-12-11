@@ -17,6 +17,10 @@ export const EN = {
   popupPdfTabBody:
     'Built-in browser PDF viewers cannot be scrolled by screenshot extensions. Use the viewer’s Download button or download the original PDF directly.',
   popupPdfTabDownload: 'Download Original PDF',
+  popupPdfTabSendPrintPilot: 'Send PDF to PrintPilot',
+  popupPdfTabFileAccessNote:
+    'To send local file:// PDFs directly, enable "Allow access to file URLs" on this extension’s details page (or drag the file into PrintPilot).',
+  popupPdfTabSendFailed: 'Could not read this PDF directly. Try downloading it instead.',
   popupErrorTitle: 'Capture failed',
   popupAutoSendOn: 'Auto-send to PrintPilot: ON',
   popupAutoSendOff: 'Auto-send to PrintPilot: OFF',

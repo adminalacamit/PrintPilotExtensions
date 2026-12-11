@@ -18,6 +18,10 @@ export const KO: Record<I18nKey, string> = {
   popupPdfTabBody:
     '브라우저 기본 PDF 뷰어는 스크린샷 확장 프로그램으로 스크롤할 수 없습니다. 원본 PDF를 직접 다운로드하세요.',
   popupPdfTabDownload: '원본 PDF 다운로드',
+  popupPdfTabSendPrintPilot: 'PDF를 PrintPilot으로 보내기',
+  popupPdfTabFileAccessNote:
+    '로컬 file:// PDF를 직접 보내려면 확장 프로그램 세부정보에서 "파일 URL에 대한 액세스 허용"을 켜세요.',
+  popupPdfTabSendFailed: '이 PDF를 직접 읽을 수 없습니다. 다운로드해서 시도해 보세요.',
   popupErrorTitle: '캡처 실패',
   popupAutoSendOn: 'PrintPilot 자동 전송: 켜짐',
   popupAutoSendOff: 'PrintPilot 자동 전송: 꺼짐',

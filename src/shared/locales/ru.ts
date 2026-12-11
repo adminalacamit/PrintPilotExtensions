@@ -18,6 +18,10 @@ export const RU: Record<I18nKey, string> = {
   popupPdfTabBody:
     'Встроенный просмотрщик PDF браузера нельзя прокручивать расширениями. Скачайте исходный PDF напрямую.',
   popupPdfTabDownload: 'Скачать исходный PDF',
+  popupPdfTabSendPrintPilot: 'Отправить PDF в PrintPilot',
+  popupPdfTabFileAccessNote:
+    'Чтобы отправлять локальные file:// PDF напрямую, включите «Разрешить открывать файлы по ссылкам» в настройках расширения.',
+  popupPdfTabSendFailed: 'Не удалось напрямую прочитать этот PDF. Попробуйте скачать его.',
   popupErrorTitle: 'Ошибка захвата',
   popupAutoSendOn: 'Автоотправка в PrintPilot: ВКЛ',
   popupAutoSendOff: 'Автоотправка в PrintPilot: ВЫКЛ',

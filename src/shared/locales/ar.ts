@@ -18,6 +18,10 @@ export const AR: Record<I18nKey, string> = {
   popupPdfTabBody:
     'لا يمكن لإضافات لقطات الشاشة تمرير عارض PDF المدمج في المتصفح. نزّل ملف PDF الأصلي مباشرة.',
   popupPdfTabDownload: 'تنزيل ملف PDF الأصلي',
+  popupPdfTabSendPrintPilot: 'إرسال PDF إلى PrintPilot',
+  popupPdfTabFileAccessNote:
+    'لإرسال ملفات PDF المحلية (file://) مباشرة، فعّل خيار «السماح بالدخول إلى عناوين URL للملفات» من تفاصيل الإضافة.',
+  popupPdfTabSendFailed: 'تعذرت قراءة ملف PDF هذا مباشرة. جرّب تنزيله بدلاً من ذلك.',
   popupErrorTitle: 'فشل الالتقاط',
   popupAutoSendOn: 'الإرسال التلقائي إلى PrintPilot: مفعّل',
   popupAutoSendOff: 'الإرسال التلقائي إلى PrintPilot: متوقف',
