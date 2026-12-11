@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Gratis helsideskärmdump & PDF"
+  },
+  "extDescription": {
+    "message": "Skärmdump av hela webbsidan, gratis redigerare och smart PDF-export. Öppen källkod och 100 % lokalt i webbläsaren."
+  },
+  "actionTitle": {
+    "message": "Fånga hela sidan (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Ta helsideskärmdump"
+  }
+}

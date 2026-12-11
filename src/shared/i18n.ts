@@ -1,4 +1,6 @@
 import { AR } from './locales/ar';
+import { BG } from './locales/bg';
+import { CS } from './locales/cs';
 import { DE } from './locales/de';
 import { EN, type I18nKey } from './locales/en';
 import { ES } from './locales/es';
@@ -9,7 +11,9 @@ import { KO } from './locales/ko';
 import { NL } from './locales/nl';
 import { PL } from './locales/pl';
 import { PT_BR } from './locales/pt-br';
+import { RO } from './locales/ro';
 import { RU } from './locales/ru';
+import { SV } from './locales/sv';
 import { TR } from './locales/tr';
 import { UK } from './locales/uk';
 import { ZH_CN } from './locales/zh-cn';
@@ -23,16 +27,20 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'de', nativeName: 'Deutsch', rtl: false },
   { code: 'fr', nativeName: 'Français', rtl: false },
   { code: 'es', nativeName: 'Español', rtl: false },
-  { code: 'it', nativeName: 'Italiano', rtl: false },
   { code: 'pt_BR', nativeName: 'Português (Brasil)', rtl: false },
+  { code: 'it', nativeName: 'Italiano', rtl: false },
   { code: 'nl', nativeName: 'Nederlands', rtl: false },
   { code: 'pl', nativeName: 'Polski', rtl: false },
+  { code: 'ro', nativeName: 'Română', rtl: false },
+  { code: 'bg', nativeName: 'Български', rtl: false },
+  { code: 'cs', nativeName: 'Čeština', rtl: false },
+  { code: 'sv', nativeName: 'Svenska', rtl: false },
+  { code: 'ja', nativeName: '日本語', rtl: false },
+  { code: 'ar', nativeName: 'العربية', rtl: true },
   { code: 'ru', nativeName: 'Русский', rtl: false },
   { code: 'uk', nativeName: 'Українська', rtl: false },
   { code: 'zh_CN', nativeName: '简体中文', rtl: false },
   { code: 'ko', nativeName: '한국어', rtl: false },
-  { code: 'ja', nativeName: '日本語', rtl: false },
-  { code: 'ar', nativeName: 'العربية', rtl: true },
 ] as const;
 
 export type ResolvedLanguage = (typeof SUPPORTED_LANGUAGES)[number]['code'];
@@ -44,16 +52,20 @@ export const DICT: Record<ResolvedLanguage, Record<I18nKey, string>> = {
   de: DE,
   fr: FR,
   es: ES,
-  it: IT,
   pt_BR: PT_BR,
+  it: IT,
   nl: NL,
   pl: PL,
+  ro: RO,
+  bg: BG,
+  cs: CS,
+  sv: SV,
+  ja: JA,
+  ar: AR,
   ru: RU,
   uk: UK,
   zh_CN: ZH_CN,
   ko: KO,
-  ja: JA,
-  ar: AR,
 };
 
 const SUPPORTED_SET = new Set<string>(SUPPORTED_LANGUAGES.map((l) => l.code));

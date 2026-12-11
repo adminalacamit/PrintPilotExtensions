@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Captură pagină completă & PDF gratuit"
+  },
+  "extDescription": {
+    "message": "Captură de ecran pe toată pagina, editor gratuit și PDF inteligent. Open source și 100% local în browser."
+  },
+  "actionTitle": {
+    "message": "Capturează toată pagina (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Capturează întreaga pagină web"
+  }
+}

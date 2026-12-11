@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '../public/manifest.json';
 import arMessages from '../public/_locales/ar/messages.json';
+import bgMessages from '../public/_locales/bg/messages.json';
+import csMessages from '../public/_locales/cs/messages.json';
 import deMessages from '../public/_locales/de/messages.json';
 import enMessages from '../public/_locales/en/messages.json';
 import esMessages from '../public/_locales/es/messages.json';
@@ -11,7 +13,9 @@ import koMessages from '../public/_locales/ko/messages.json';
 import nlMessages from '../public/_locales/nl/messages.json';
 import plMessages from '../public/_locales/pl/messages.json';
 import ptBrMessages from '../public/_locales/pt_BR/messages.json';
+import roMessages from '../public/_locales/ro/messages.json';
 import ruMessages from '../public/_locales/ru/messages.json';
+import svMessages from '../public/_locales/sv/messages.json';
 import trMessages from '../public/_locales/tr/messages.json';
 import ukMessages from '../public/_locales/uk/messages.json';
 import zhCnMessages from '../public/_locales/zh_CN/messages.json';
@@ -34,16 +38,20 @@ const STORE_LOCALES: Record<ResolvedLanguage, StoreMessages> = {
   de: deMessages,
   fr: frMessages,
   es: esMessages,
-  it: itMessages,
   pt_BR: ptBrMessages,
+  it: itMessages,
   nl: nlMessages,
   pl: plMessages,
+  ro: roMessages,
+  bg: bgMessages,
+  cs: csMessages,
+  sv: svMessages,
+  ja: jaMessages,
+  ar: arMessages,
   ru: ruMessages,
   uk: ukMessages,
   zh_CN: zhCnMessages,
   ko: koMessages,
-  ja: jaMessages,
-  ar: arMessages,
 };
 
 function extractPlaceholders(str: string): string[] {
@@ -52,26 +60,30 @@ function extractPlaceholders(str: string): string[] {
     .sort();
 }
 
-describe('15-language localization & store manifest validation', () => {
-  it('supports all 15 expected languages including Japanese and Arabic', () => {
+describe('19-language localization & store manifest validation', () => {
+  it('supports all 13 PrintPilot app languages plus Japanese, Arabic, and 4 bonus languages', () => {
     const codes = SUPPORTED_LANGUAGES.map((l) => l.code);
-    expect(codes).toHaveLength(15);
+    expect(codes).toHaveLength(19);
     expect(codes).toEqual([
       'en',
       'tr',
       'de',
       'fr',
       'es',
-      'it',
       'pt_BR',
+      'it',
       'nl',
       'pl',
+      'ro',
+      'bg',
+      'cs',
+      'sv',
+      'ja',
+      'ar',
       'ru',
       'uk',
       'zh_CN',
       'ko',
-      'ja',
-      'ar',
     ]);
   });
 
@@ -123,7 +135,11 @@ describe('15-language localization & store manifest validation', () => {
     expect(resolveLanguage('auto', 'zh-Hans-CN')).toBe('zh_CN');
     expect(resolveLanguage('auto', 'ja-JP')).toBe('ja');
     expect(resolveLanguage('auto', 'ar-SA')).toBe('ar');
-    expect(resolveLanguage('auto', 'sv-SE')).toBe('en');
+    expect(resolveLanguage('auto', 'ro-RO')).toBe('ro');
+    expect(resolveLanguage('auto', 'bg-BG')).toBe('bg');
+    expect(resolveLanguage('auto', 'cs-CZ')).toBe('cs');
+    expect(resolveLanguage('auto', 'sv-SE')).toBe('sv');
+    expect(resolveLanguage('auto', 'fi-FI')).toBe('en');
     expect(resolveLanguage('ja', 'en-US')).toBe('ja');
 
     expect(isRtlLanguage('ar')).toBe(true);

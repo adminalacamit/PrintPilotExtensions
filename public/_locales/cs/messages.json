@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "PrintPilot Capture — Snímek celé stránky a PDF zdarma"
+  },
+  "extDescription": {
+    "message": "Snímek celé webové stránky, editor zdarma a chytré dělení PDF. Open source a 100% lokálně v prohlížeči."
+  },
+  "actionTitle": {
+    "message": "Zachytit celou stránku (Alt+Shift+P)"
+  },
+  "shortcutCapture": {
+    "message": "Snímek celé stránky"
+  }
+}
