@@ -20,11 +20,19 @@ export function buildCaptureFilename(
   capturedAtIso: string,
   extension: 'pdf' | 'png' | 'jpg',
 ): string {
-  let hostPart = 'webpage';
+  let hostPart = '';
   try {
     const parsed = new URL(url);
-    hostPart = parsed.hostname.replace(/^www\./, '') || 'webpage';
+    hostPart = parsed.hostname.replace(/^www\./, '');
+    if (!hostPart && parsed.protocol === 'file:') {
+      const leaf = decodeURIComponent(parsed.pathname.split('/').pop() || '');
+      hostPart = leaf.replace(/\.[^.]+$/, '');
+    }
   } catch {
+    hostPart = '';
+  }
+
+  if (!hostPart) {
     hostPart = title || 'webpage';
   }
 

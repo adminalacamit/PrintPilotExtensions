@@ -14,6 +14,10 @@ export const RU: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Невозможно захватить эту страницу',
   popupRestrictedBody:
     'Chrome и Edge ограничивают расширения на служебных страницах (chrome://, edge://) и в магазине расширений. Откройте обычный сайт и попробуйте снова.',
+  popupPdfTabTitle: 'Эта вкладка уже является PDF',
+  popupPdfTabBody:
+    'Встроенный просмотрщик PDF браузера нельзя прокручивать расширениями. Скачайте исходный PDF напрямую.',
+  popupPdfTabDownload: 'Скачать исходный PDF',
   popupErrorTitle: 'Ошибка захвата',
   popupAutoSendOn: 'Автоотправка в PrintPilot: ВКЛ',
   popupAutoSendOff: 'Автоотправка в PrintPilot: ВЫКЛ',
@@ -36,6 +40,8 @@ export const RU: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Формат бумаги',
   viewerSmartSplitBadge: 'Умный разрыв',
+  viewerTrimSidesOn: 'Края обрезаны',
+  viewerTrimSidesOff: 'Обрезать края',
   viewerSettings: 'Настройки',
   viewerDelete: 'Удалить',
   viewerPrivacyNote: 'Обработка на 100% локально в браузере. Данные никуда не отправляются.',
@@ -95,6 +101,9 @@ export const RU: Record<I18nKey, string> = {
   optionsSmartSplit: 'Умное разбиение на страницы',
   optionsSmartSplitDesc:
     'Анализирует строки пикселей на стыках страниц, чтобы не разрезать строки текста пополам.',
+  optionsTrimSideMargins: 'Обрезать пустые боковые поля',
+  optionsTrimSideMarginsDesc:
+    'Автоматически обрезает пустой фон слева и справа на широких экранах, чтобы контент плотнее заполнял страницы PDF.',
   optionsFreeBadge: 'Бесплатно',
   optionsUrlDate: 'Добавлять URL и дату/время',
   optionsUrlDateDesc: 'Печатает адрес страницы и время захвата вверху каждой страницы PDF.',

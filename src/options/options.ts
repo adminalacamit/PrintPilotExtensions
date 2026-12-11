@@ -27,6 +27,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const paperSizeSelect = $<HTMLSelectElement>('paperSizeSelect');
 const marginsSelect = $<HTMLSelectElement>('marginsSelect');
 const smartSplitToggle = $<HTMLInputElement>('smartSplitToggle');
+const trimSidesToggle = $<HTMLInputElement>('trimSidesToggle');
 const urlDateToggle = $<HTMLInputElement>('urlDateToggle');
 const pageNumbersToggle = $<HTMLInputElement>('pageNumbersToggle');
 const autoSendToggle = $<HTMLInputElement>('autoSendToggle');
@@ -175,6 +176,9 @@ function applyTranslations(): void {
   $('smartSplitLabel').textContent = t(lang, 'optionsSmartSplit');
   $('smartSplitDesc').textContent = t(lang, 'optionsSmartSplitDesc');
   $('freeBadge1').textContent = t(lang, 'optionsFreeBadge');
+  $('trimSidesLabel').textContent = t(lang, 'optionsTrimSideMargins');
+  $('trimSidesDesc').textContent = t(lang, 'optionsTrimSideMarginsDesc');
+  $('freeBadge3').textContent = t(lang, 'optionsFreeBadge');
   $('urlDateLabel').textContent = t(lang, 'optionsUrlDate');
   $('urlDateDesc').textContent = t(lang, 'optionsUrlDateDesc');
   $('freeBadge2').textContent = t(lang, 'optionsFreeBadge');
@@ -273,6 +277,10 @@ function bindEvents(): void {
 
   smartSplitToggle.addEventListener('change', () => {
     void updateSetting({ smartPageSplitting: smartSplitToggle.checked });
+  });
+
+  trimSidesToggle.addEventListener('change', () => {
+    void updateSetting({ trimSideMargins: trimSidesToggle.checked });
   });
 
   urlDateToggle.addEventListener('change', () => {
@@ -391,6 +399,7 @@ async function init(): Promise<void> {
   lang = resolveLanguage(currentSettings.language);
 
   smartSplitToggle.checked = currentSettings.smartPageSplitting;
+  trimSidesToggle.checked = currentSettings.trimSideMargins;
   urlDateToggle.checked = currentSettings.includeUrlAndDate;
   pageNumbersToggle.checked = currentSettings.includePageNumbers;
   autoSendToggle.checked = currentSettings.autoSendToPrintPilot;

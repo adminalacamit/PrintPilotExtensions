@@ -14,6 +14,10 @@ export const ES: Record<I18nKey, string> = {
   popupRestrictedTitle: 'No se puede capturar esta página',
   popupRestrictedBody:
     'Chrome y Edge restringen las extensiones en páginas internas (chrome://, edge://) y la tienda de extensiones. Abre cualquier sitio web normal e inténtalo de nuevo.',
+  popupPdfTabTitle: 'Esta pestaña ya es un PDF',
+  popupPdfTabBody:
+    'El visor PDF integrado del navegador no puede desplazarse con extensiones de captura. Descarga directamente el PDF original.',
+  popupPdfTabDownload: 'Descargar PDF original',
   popupErrorTitle: 'Error al capturar',
   popupAutoSendOn: 'Envío automático a PrintPilot: SÍ',
   popupAutoSendOff: 'Envío automático a PrintPilot: NO',
@@ -36,6 +40,8 @@ export const ES: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Tamaño de papel',
   viewerSmartSplitBadge: 'División inteligente',
+  viewerTrimSidesOn: 'Bordes recortados',
+  viewerTrimSidesOff: 'Recortar bordes',
   viewerSettings: 'Ajustes',
   viewerDelete: 'Eliminar',
   viewerPrivacyNote: 'Procesado 100 % localmente en tu navegador. No se sube nada.',
@@ -95,6 +101,9 @@ export const ES: Record<I18nKey, string> = {
   optionsSmartSplit: 'División inteligente de páginas',
   optionsSmartSplitDesc:
     'Analiza las filas de píxeles cerca de los saltos de página para no cortar líneas de texto.',
+  optionsTrimSideMargins: 'Recortar márgenes laterales vacíos',
+  optionsTrimSideMarginsDesc:
+    'Recorta automáticamente los márgenes laterales vacíos en pantallas anchas para que las páginas centradas llenen el PDF.',
   optionsFreeBadge: 'Gratis',
   optionsUrlDate: 'Añadir URL y fecha/hora',
   optionsUrlDateDesc: 'Imprime la URL de origen y la fecha de captura en la parte superior de cada página PDF.',

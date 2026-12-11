@@ -14,6 +14,10 @@ export const IT: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Impossibile catturare questa pagina',
   popupRestrictedBody:
     'Chrome ed Edge limitano le estensioni sulle pagine interne (chrome://, edge://) e sul Web Store. Apri un normale sito web e riprova.',
+  popupPdfTabTitle: 'Questa scheda è già un PDF',
+  popupPdfTabBody:
+    'Il visualizzatore PDF integrato del browser non può essere scorso dalle estensioni. Scarica direttamente il PDF originale.',
+  popupPdfTabDownload: 'Scarica PDF originale',
   popupErrorTitle: 'Cattura non riuscita',
   popupAutoSendOn: 'Invio auto a PrintPilot: ATTIVO',
   popupAutoSendOff: 'Invio auto a PrintPilot: DISATTIVO',
@@ -36,6 +40,8 @@ export const IT: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Formato carta',
   viewerSmartSplitBadge: 'Taglio intelligente',
+  viewerTrimSidesOn: 'Bordi ritagliati',
+  viewerTrimSidesOff: 'Ritaglia bordi',
   viewerSettings: 'Impostazioni',
   viewerDelete: 'Elimina',
   viewerPrivacyNote: 'Elaborato al 100% localmente nel browser. Nessun dato viene caricato.',
@@ -95,6 +101,9 @@ export const IT: Record<I18nKey, string> = {
   optionsSmartSplit: 'Divisione intelligente delle pagine',
   optionsSmartSplitDesc:
     'Analizza le righe di pixel vicino ai cambi pagina per evitare di tagliare il testo a metà.',
+  optionsTrimSideMargins: 'Ritaglia margini laterali vuoti',
+  optionsTrimSideMarginsDesc:
+    'Ritaglia automaticamente gli spazi laterali vuoti su schermi larghi affinché le pagine centrate riempiano meglio il PDF.',
   optionsFreeBadge: 'Gratis',
   optionsUrlDate: 'Aggiungi URL e data/ora',
   optionsUrlDateDesc: 'Stampa l’URL sorgente e la data di cattura in cima a ogni pagina PDF.',

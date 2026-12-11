@@ -48,6 +48,9 @@
       devicePixelRatio: window.devicePixelRatio || 1,
       title: document.title || location.hostname,
       url: location.href,
+      isPdfViewer:
+        document.contentType === 'application/pdf' ||
+        Boolean(document.querySelector('embed[type="application/pdf"]')),
     };
   }
 
@@ -56,10 +59,18 @@
     scrollbarStyleEl = document.createElement('style');
     scrollbarStyleEl.id = '__printpilot_capture_hide_scrollbars__';
     scrollbarStyleEl.textContent = `
+      html, body { scroll-behavior: auto !important; scrollbar-width: none !important; }
       html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-      html, body { scrollbar-width: none !important; }
     `;
     (document.head || document.documentElement).appendChild(scrollbarStyleEl);
+  }
+
+  function instantScrollTo(x: number, y: number) {
+    try {
+      window.scrollTo({ left: x, top: y, behavior: 'instant' as ScrollBehavior });
+    } catch {
+      window.scrollTo(x, y);
+    }
   }
 
   function restoreScrollbars() {
@@ -207,10 +218,10 @@
       savedScrollX = window.scrollX;
       savedScrollY = window.scrollY;
       savedScrollBehavior = document.documentElement.style.scrollBehavior;
-      document.documentElement.style.scrollBehavior = 'instant';
+      document.documentElement.style.scrollBehavior = 'auto';
 
       hideScrollbars();
-      window.scrollTo(0, 0);
+      instantScrollTo(0, 0);
 
       waitTwoFrames().then(() => {
         sendResponse({ ok: true, metrics: getDocumentMetrics() });
@@ -228,10 +239,9 @@
         restoreFixedAndStickyElements();
       }
 
-      window.scrollTo(0, targetY);
+      instantScrollTo(0, targetY);
 
       waitTwoFrames().then(() => {
-        // Re-read document height in case lazy-loaded content expanded the page
         const metrics = getDocumentMetrics();
         sendResponse({
           ok: true,
@@ -243,11 +253,22 @@
       return true;
     }
 
+    if (message.type === 'PP_GET_SCROLL') {
+      const metrics = getDocumentMetrics();
+      sendResponse({
+        ok: true,
+        actualScrollX: window.scrollX,
+        actualScrollY: window.scrollY,
+        totalHeightCss: metrics.totalHeightCss,
+      });
+      return false;
+    }
+
     if (message.type === 'PP_CLEANUP') {
       restoreFixedAndStickyElements();
       restoreScrollbars();
       document.documentElement.style.scrollBehavior = savedScrollBehavior;
-      window.scrollTo(savedScrollX, savedScrollY);
+      instantScrollTo(savedScrollX, savedScrollY);
       sendResponse({ ok: true });
       return false;
     }

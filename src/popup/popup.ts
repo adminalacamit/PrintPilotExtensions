@@ -13,25 +13,36 @@ const statusPct = document.getElementById('statusPct') as HTMLSpanElement;
 const progressFill = document.getElementById('progressFill') as HTMLDivElement;
 const cancelBtn = document.getElementById('cancelBtn') as HTMLButtonElement;
 const retryBtn = document.getElementById('retryBtn') as HTMLButtonElement;
+const downloadOrigPdfBtn = document.getElementById('downloadOrigPdfBtn') as HTMLButtonElement;
 const errorTitle = document.getElementById('errorTitle') as HTMLHeadingElement;
 const errorBody = document.getElementById('errorBody') as HTMLParagraphElement;
 const autoSendPill = document.getElementById('autoSendPill') as HTMLSpanElement;
 
 let lang: ResolvedLanguage = 'en';
 let currentTabId: number | null = null;
+let detectedPdfUrl: string | null = null;
 
-function showError(title: string, body: string, allowRetry: boolean): void {
+function showError(title: string, body: string, allowRetry: boolean, pdfUrl?: string): void {
   progressView.classList.add('hidden');
   errorView.classList.remove('hidden');
   errorTitle.textContent = title;
   errorBody.textContent = body;
   retryBtn.classList.toggle('hidden', !allowRetry);
+  detectedPdfUrl = pdfUrl ?? null;
+  downloadOrigPdfBtn.classList.toggle('hidden', !detectedPdfUrl);
 }
 
 function renderProgress(progress: CaptureProgress): void {
   if (progress.phase === 'error') {
     if (progress.error === 'RESTRICTED_URL') {
       showError(t(lang, 'popupRestrictedTitle'), t(lang, 'popupRestrictedBody'), false);
+    } else if (progress.error === 'PDF_VIEWER_TAB') {
+      showError(
+        t(lang, 'popupPdfTabTitle'),
+        t(lang, 'popupPdfTabBody'),
+        false,
+        progress.pdfUrl,
+      );
     } else {
       showError(t(lang, 'popupErrorTitle'), progress.error || 'Unknown error', true);
     }
@@ -99,6 +110,16 @@ cancelBtn.addEventListener('click', async () => {
   window.close();
 });
 
+downloadOrigPdfBtn.addEventListener('click', async () => {
+  if (!detectedPdfUrl) return;
+  try {
+    await chrome.downloads.download({ url: detectedPdfUrl, saveAs: false });
+    window.close();
+  } catch {
+    // ignore
+  }
+});
+
 retryBtn.addEventListener('click', () => {
   if (currentTabId !== null) {
     renderProgress({ phase: 'preparing', current: 0, total: 1 });
@@ -118,6 +139,7 @@ async function init(): Promise<void> {
   optionsBtn.textContent = t(lang, 'popupOpenOptions');
   cancelBtn.textContent = t(lang, 'popupCancel');
   retryBtn.textContent = t(lang, 'popupRetry');
+  downloadOrigPdfBtn.textContent = t(lang, 'popupPdfTabDownload');
 
   if (settings.autoDownload) {
     const fmtLabel =

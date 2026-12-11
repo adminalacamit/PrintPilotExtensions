@@ -14,6 +14,10 @@ export const FR: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Impossible de capturer cette page',
   popupRestrictedBody:
     'Chrome et Edge restreignent les extensions sur les pages internes (chrome://, edge://) et le Web Store. Ouvrez un site web normal et réessayez.',
+  popupPdfTabTitle: 'Cet onglet est déjà un PDF',
+  popupPdfTabBody:
+    'La visionneuse PDF intégrée ne peut pas être défilée par les extensions de capture. Téléchargez directement le PDF d’origine.',
+  popupPdfTabDownload: 'Télécharger le PDF d’origine',
   popupErrorTitle: 'Échec de la capture',
   popupAutoSendOn: 'Envoi auto vers PrintPilot : ACTIVÉ',
   popupAutoSendOff: 'Envoi auto vers PrintPilot : DÉSACTIVÉ',
@@ -36,6 +40,8 @@ export const FR: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Format papier',
   viewerSmartSplitBadge: 'Découpe intelligente',
+  viewerTrimSidesOn: 'Bords rognés',
+  viewerTrimSidesOff: 'Rogner les bords',
   viewerSettings: 'Paramètres',
   viewerDelete: 'Supprimer',
   viewerPrivacyNote: 'Traité 100 % localement dans votre navigateur. Rien n’est envoyé en ligne.',
@@ -95,6 +101,9 @@ export const FR: Record<I18nKey, string> = {
   optionsSmartSplit: 'Découpe intelligente des pages',
   optionsSmartSplitDesc:
     'Analyse les lignes de pixels près des sauts de page pour éviter de couper le texte en deux.',
+  optionsTrimSideMargins: 'Rogner les marges latérales vides',
+  optionsTrimSideMarginsDesc:
+    'Supprime automatiquement les bandes vides à gauche et à droite sur grands écrans afin que le contenu remplisse mieux les pages PDF.',
   optionsFreeBadge: 'Gratuit',
   optionsUrlDate: 'Ajouter l’URL et la date/heure',
   optionsUrlDateDesc: 'Ajoute l’URL source et la date de capture en haut de chaque page PDF.',

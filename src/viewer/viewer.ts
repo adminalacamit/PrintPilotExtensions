@@ -36,6 +36,7 @@ import {
 } from '../shared/printpilot-bridge';
 import { loadSettings, saveSettings, type ExtensionSettings } from '../shared/settings';
 import { computePageSlices } from '../shared/smart-split';
+import { detectHorizontalContentBounds } from '../shared/smart-trim';
 import { stitchCaptureRecord, type StitchedCapture } from '../shared/stitcher';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -45,6 +46,7 @@ const dimensionsBadge = $<HTMLSpanElement>('dimensionsBadge');
 const pageCountBadge = $<HTMLSpanElement>('pageCountBadge');
 const smartSplitPill = $<HTMLSpanElement>('smartSplitPill');
 const editToggleBtn = $<HTMLButtonElement>('editToggleBtn');
+const trimSidesBtn = $<HTMLButtonElement>('trimSidesBtn');
 const paperSizeSelect = $<HTMLSelectElement>('paperSizeSelect');
 const downloadPdfBtn = $<HTMLButtonElement>('downloadPdfBtn');
 const downloadPngBtn = $<HTMLButtonElement>('downloadPngBtn');
@@ -96,6 +98,8 @@ let lang: ResolvedLanguage = 'en';
 let captureRecord: CaptureRecord | null = null;
 let rawStitched: StitchedCapture | null = null;
 let committedCapture: StitchedCapture | null = null;
+let detectedTrimCrop: CropRect | null = null;
+let trimApplied = false;
 let displayCanvases: HTMLCanvasElement[] = [];
 
 const history = new EditorHistory();
@@ -133,6 +137,10 @@ async function triggerFileDownload(blob: Blob, filename: string, isAutoDownload 
 
 function getActiveCapture(): StitchedCapture | null {
   return committedCapture ?? rawStitched;
+}
+
+function getEffectiveCrop(): CropRect | null {
+  return history.state.crop ?? (trimApplied ? detectedTrimCrop : null);
 }
 
 function populatePaperSizes(): void {
@@ -198,6 +206,12 @@ function updateEditorControlsState(): void {
   cancelCropBtn.classList.toggle('hidden', !hasDraftCrop);
   clearCropBtn.classList.toggle('hidden', history.state.crop === null || hasDraftCrop);
 
+  trimSidesBtn.addEventListener('click', () => {
+    if (!detectedTrimCrop) return;
+    trimApplied = !trimApplied;
+    rebuildCommittedDisplay();
+  });
+
   for (const btn of toolButtons) {
     btn.classList.toggle('active', btn.dataset.tool === activeTool);
   }
@@ -209,6 +223,13 @@ function updateEditorControlsState(): void {
   canvasStack.classList.toggle('tool-text', editorOpen && activeTool === 'text');
 
   editToggleBtn.classList.toggle('btn-edit-active', editorOpen || hasEdits(history.state));
+
+  const showTrimBtn = detectedTrimCrop !== null && history.state.crop === null;
+  trimSidesBtn.classList.toggle('hidden', !showTrimBtn);
+  trimSidesBtn.classList.toggle('btn-edit-active', trimApplied);
+  trimSidesBtn.textContent = trimApplied
+    ? t(lang, 'viewerTrimSidesOn')
+    : t(lang, 'viewerTrimSidesOff');
 
   const hintKeyMap: Partial<Record<EditorTool, Parameters<typeof t>[1]>> = {
     crop: 'editorHintCrop',
@@ -229,9 +250,16 @@ function updateEditorControlsState(): void {
 function rebuildCommittedDisplay(): void {
   if (!rawStitched) return;
 
-  committedCapture = hasEdits(history.state)
-    ? buildEditedCapture(rawStitched, history.state)
-    : rawStitched;
+  const effectiveCrop = getEffectiveCrop();
+  const effectiveState = {
+    crop: effectiveCrop,
+    annotations: history.state.annotations,
+  };
+
+  committedCapture =
+    effectiveCrop !== null || history.state.annotations.length > 0
+      ? buildEditedCapture(rawStitched, effectiveState)
+      : rawStitched;
 
   const chunks = committedCapture.chunks;
   const needsRemount =
@@ -265,8 +293,9 @@ function paintDisplayFrame(): void {
   const active = getActiveCapture();
   if (!active) return;
 
-  const cropOriginX = history.state.crop?.x ?? 0;
-  const cropOriginY = history.state.crop?.y ?? 0;
+  const effectiveCrop = getEffectiveCrop();
+  const cropOriginX = effectiveCrop?.x ?? 0;
+  const cropOriginY = effectiveCrop?.y ?? 0;
 
   for (let i = 0; i < active.chunks.length; i++) {
     const chunk = active.chunks[i];
@@ -337,7 +366,7 @@ function closeFloatingText(commitText: boolean): void {
 function openFloatingTextAt(e: PointerEvent): void {
   const rect = canvasStack.getBoundingClientRect();
   const viewPt = pointerEventToViewCoords(e);
-  pendingTextSourcePoint = viewPointToSource(viewPt.x, viewPt.y, history.state.crop);
+  pendingTextSourcePoint = viewPointToSource(viewPt.x, viewPt.y, getEffectiveCrop());
 
   const localX = Math.max(8, Math.min(rect.width - 210, e.clientX - rect.left));
   const localY = Math.max(8, e.clientY - rect.top - 14);
@@ -384,8 +413,9 @@ function setActiveSize(size: SizePreset): void {
 
 function buildDraftFromDrag(startView: { x: number; y: number }, endView: { x: number; y: number }): void {
   if (!rawStitched) return;
-  const p1 = viewPointToSource(startView.x, startView.y, history.state.crop);
-  const p2 = viewPointToSource(endView.x, endView.y, history.state.crop);
+  const effectiveCrop = getEffectiveCrop();
+  const p1 = viewPointToSource(startView.x, startView.y, effectiveCrop);
+  const p2 = viewPointToSource(endView.x, endView.y, effectiveCrop);
 
   if (activeTool === 'crop') {
     draftCrop = normalizeRect(p1.x, p1.y, p2.x, p2.y, rawStitched.width, rawStitched.height);
@@ -584,6 +614,12 @@ function bindEvents(): void {
       setActiveTool('blur');
     }
     updateEditorControlsState();
+  });
+
+  trimSidesBtn.addEventListener('click', () => {
+    if (!detectedTrimCrop) return;
+    trimApplied = !trimApplied;
+    rebuildCommittedDisplay();
   });
 
   for (const btn of toolButtons) {
@@ -893,6 +929,9 @@ async function init(): Promise<void> {
   document.title = `${captureRecord.title || 'Capture'} — ${t(lang, 'appName')}`;
 
   rawStitched = await stitchCaptureRecord(captureRecord);
+  detectedTrimCrop = detectHorizontalContentBounds(rawStitched.createRowProvider());
+  trimApplied = Boolean(settings.trimSideMargins && detectedTrimCrop);
+
   emptyState.classList.add('hidden');
   canvasContainer.classList.remove('hidden');
 

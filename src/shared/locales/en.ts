@@ -13,6 +13,10 @@ export const EN = {
   popupRestrictedTitle: 'Cannot capture this page',
   popupRestrictedBody:
     'Chrome and Edge restrict extensions on internal browser pages (chrome://, edge://) and the Extension Web Store. Open any regular website and try again.',
+  popupPdfTabTitle: 'This tab is already a PDF',
+  popupPdfTabBody:
+    'Built-in browser PDF viewers cannot be scrolled by screenshot extensions. Use the viewer’s Download button or download the original PDF directly.',
+  popupPdfTabDownload: 'Download Original PDF',
   popupErrorTitle: 'Capture failed',
   popupAutoSendOn: 'Auto-send to PrintPilot: ON',
   popupAutoSendOff: 'Auto-send to PrintPilot: OFF',
@@ -36,6 +40,8 @@ export const EN = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Paper size',
   viewerSmartSplitBadge: 'Smart split',
+  viewerTrimSidesOn: 'Trimmed sides',
+  viewerTrimSidesOff: 'Trim sides',
   viewerSettings: 'Settings',
   viewerDelete: 'Delete',
   viewerPrivacyNote: 'Processed 100% locally in your browser. Nothing is uploaded.',
@@ -99,6 +105,9 @@ export const EN = {
   optionsSmartSplit: 'Smart page splitting',
   optionsSmartSplitDesc:
     'Analyzes pixel rows near page breaks to avoid slicing lines of text in half.',
+  optionsTrimSideMargins: 'Trim empty side margins',
+  optionsTrimSideMarginsDesc:
+    'Automatically crops uniform empty left/right background margins on wide screens so centered web pages fill PDF pages cleanly.',
   optionsFreeBadge: 'Free',
   optionsUrlDate: 'Add URL and date/time',
   optionsUrlDateDesc: 'Prints the source webpage URL and capture timestamp at the top of every PDF page.',

@@ -49,6 +49,21 @@ function isRestrictedUrl(url: string | undefined): boolean {
   );
 }
 
+function isPdfUrl(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.pathname.toLowerCase().endsWith('.pdf');
+  } catch {
+    return /\.pdf($|[?#])/i.test(url);
+  }
+}
+
+function isDownloadableHttpUrl(url: string | undefined): boolean {
+  if (!url) return false;
+  return url.startsWith('http://') || url.startsWith('https://');
+}
+
 interface PrepareResponse {
   ok: boolean;
   metrics: {
@@ -59,6 +74,7 @@ interface PrepareResponse {
     devicePixelRatio: number;
     title: string;
     url: string;
+    isPdfViewer?: boolean;
   };
 }
 
@@ -221,11 +237,17 @@ async function runFullPageCapture(tabId: number): Promise<void> {
 
   let injected = false;
   let targetFrameId = 0;
+  let tabUrlForError: string | undefined;
 
   try {
     const tab = await chrome.tabs.get(tabId);
+    tabUrlForError = tab.url;
     if (isRestrictedUrl(tab.url)) {
       throw new Error('RESTRICTED_URL');
+    }
+
+    if (isPdfUrl(tab.url)) {
+      throw new Error('PDF_VIEWER_TAB');
     }
 
     broadcastProgress({ phase: 'preparing', current: 0, total: 1 });
@@ -272,6 +294,10 @@ async function runFullPageCapture(tabId: number): Promise<void> {
 
     if (!prep?.ok || !prep.metrics) {
       throw new Error('Failed to measure page dimensions.');
+    }
+
+    if (prep.metrics.isPdfViewer) {
+      throw new Error('PDF_VIEWER_TAB');
     }
 
     const { metrics } = prep;
@@ -327,31 +353,57 @@ async function runFullPageCapture(tabId: number): Promise<void> {
         return;
       }
 
+      // Re-read exact scroll position AFTER settle delay so tiles are never misaligned
+      let actualScrollX = scrollRes.actualScrollX;
+      let actualScrollY = scrollRes.actualScrollY;
+      try {
+        const settled = (await chrome.tabs.sendMessage(
+          tabId,
+          { type: 'PP_GET_SCROLL' },
+          { frameId: targetFrameId },
+        )) as ScrollResponse;
+        if (settled?.ok) {
+          actualScrollX = settled.actualScrollX;
+          actualScrollY = settled.actualScrollY;
+          totalHeight = Math.min(
+            MAX_CAPTURE_HEIGHT_CSS,
+            Math.max(totalHeight, settled.totalHeightCss),
+          );
+        }
+      } catch {
+        // Keep scrollRes coordinates if frame did not respond
+      }
+
+      // Guard against duplicate frames if scroll did not move since the previous capture
+      if (tiles.length > 0 && Math.abs(actualScrollY - tiles[tiles.length - 1].scrollY) <= 1) {
+        break;
+      }
+
       const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
         format: 'png',
       });
       lastCaptureTime = Date.now();
 
       tiles.push({
-        scrollX: scrollRes.actualScrollX,
-        scrollY: scrollRes.actualScrollY,
+        scrollX: actualScrollX,
+        scrollY: actualScrollY,
         dataUrl,
       });
 
       frameIndex++;
 
-      const coveredBottom = scrollRes.actualScrollY + viewportHeight;
+      const coveredBottom = actualScrollY + viewportHeight;
       if (coveredBottom >= totalHeight - 2 || frameIndex >= 80) {
         break;
       }
 
       const proposedNextY = Math.min(
-        scrollRes.actualScrollY + viewportHeight,
+        actualScrollY + viewportHeight,
         Math.max(0, totalHeight - viewportHeight),
       );
 
       // Guard against pages where scroll position cannot advance further
-      if (proposedNextY <= scrollRes.actualScrollY + 1) {
+      if (proposedNextY <= actualScrollY + 1) {
         break;
       }
 
@@ -429,6 +481,7 @@ async function runFullPageCapture(tabId: number): Promise<void> {
       current: 0,
       total: 0,
       error: message,
+      pdfUrl: message === 'PDF_VIEWER_TAB' && isDownloadableHttpUrl(tabUrlForError) ? tabUrlForError : undefined,
     });
   } finally {
     if (injected) {

@@ -14,6 +14,10 @@ export const NL: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Kan deze pagina niet vastleggen',
   popupRestrictedBody:
     'Chrome en Edge blokkeren extensies op interne pagina’s (chrome://, edge://) en de Web Store. Open een gewone website en probeer het opnieuw.',
+  popupPdfTabTitle: 'Dit tabblad is al een PDF',
+  popupPdfTabBody:
+    'De ingebouwde PDF-viewer van de browser kan niet door screenshot-extensies worden gescrold. Download het originele PDF-bestand direct.',
+  popupPdfTabDownload: 'Originele PDF downloaden',
   popupErrorTitle: 'Vastleggen mislukt',
   popupAutoSendOn: 'Auto-verzenden naar PrintPilot: AAN',
   popupAutoSendOff: 'Auto-verzenden naar PrintPilot: UIT',
@@ -36,6 +40,8 @@ export const NL: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Papierformaat',
   viewerSmartSplitBadge: 'Slim splitsen',
+  viewerTrimSidesOn: 'Randen bijgesneden',
+  viewerTrimSidesOff: 'Randen bijsnijden',
   viewerSettings: 'Instellingen',
   viewerDelete: 'Verwijderen',
   viewerPrivacyNote: '100% lokaal verwerkt in je browser. Er wordt niets geüpload.',
@@ -95,6 +101,9 @@ export const NL: Record<I18nKey, string> = {
   optionsSmartSplit: 'Slim pagina’s splitsen',
   optionsSmartSplitDesc:
     'Analyseert pixelrijen bij pagina-einden om tekstregels niet doormidden te snijden.',
+  optionsTrimSideMargins: 'Lege zijmarges automatisch bijsnijden',
+  optionsTrimSideMarginsDesc:
+    'Snijdt lege linker- en rechterachtergrond op brede schermen weg zodat gecentreerde pagina’s de PDF goed vullen.',
   optionsFreeBadge: 'Gratis',
   optionsUrlDate: 'URL en datum/tijd toevoegen',
   optionsUrlDateDesc: 'Plaatst de bron-URL en opnametijd bovenaan elke PDF-pagina.',

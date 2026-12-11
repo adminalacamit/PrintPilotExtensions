@@ -14,6 +14,10 @@ export const PL: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Nie można przechwycić tej strony',
   popupRestrictedBody:
     'Chrome i Edge ograniczają rozszerzenia na stronach wewnętrznych (chrome://, edge://) oraz w sklepie z rozszerzeniami. Otwórz zwykłą stronę i spróbuj ponownie.',
+  popupPdfTabTitle: 'Ta karta jest już plikiem PDF',
+  popupPdfTabBody:
+    'Wbudowana przeglądarka PDF nie może być przewijana przez rozszerzenia zrzutów ekranu. Pobierz oryginalny plik PDF bezpośrednio.',
+  popupPdfTabDownload: 'Pobierz oryginalny PDF',
   popupErrorTitle: 'Błąd przechwytywania',
   popupAutoSendOn: 'Auto-wysyłanie do PrintPilot: WŁ.',
   popupAutoSendOff: 'Auto-wysyłanie do PrintPilot: WYŁ.',
@@ -36,6 +40,8 @@ export const PL: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Format papieru',
   viewerSmartSplitBadge: 'Inteligentny podział',
+  viewerTrimSidesOn: 'Przycięte boki',
+  viewerTrimSidesOff: 'Przytnij boki',
   viewerSettings: 'Ustawienia',
   viewerDelete: 'Usuń',
   viewerPrivacyNote: 'Przetwarzane w 100% lokalnie w przeglądarce. Nic nie jest wysyłane.',
@@ -95,6 +101,9 @@ export const PL: Record<I18nKey, string> = {
   optionsSmartSplit: 'Inteligentny podział stron',
   optionsSmartSplitDesc:
     'Analizuje wiersze pikseli przy podziale stron, aby nie przecinać linii tekstu.',
+  optionsTrimSideMargins: 'Przycinaj puste marginesy boczne',
+  optionsTrimSideMarginsDesc:
+    'Automatycznie usuwa puste tło po bokach na szerokich ekranach, aby wyśrodkowane strony lepiej wypełniały PDF.',
   optionsFreeBadge: 'Darmowe',
   optionsUrlDate: 'Dodaj adres URL i datę/godzinę',
   optionsUrlDateDesc: 'Umieszcza źródłowy URL i czas wykonania zrzutu u góry każdej strony PDF.',

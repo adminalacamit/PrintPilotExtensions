@@ -14,6 +14,10 @@ export const KO: Record<I18nKey, string> = {
   popupRestrictedTitle: '이 페이지는 캡처할 수 없습니다',
   popupRestrictedBody:
     'Chrome과 Edge는 내부 브라우저 페이지(chrome://, edge://) 및 확장 프로그램 스토어에서 확장 실행을 제한합니다. 일반 웹사이트에서 다시 시도해 주세요.',
+  popupPdfTabTitle: '이 탭은 이미 PDF 문서입니다',
+  popupPdfTabBody:
+    '브라우저 기본 PDF 뷰어는 스크린샷 확장 프로그램으로 스크롤할 수 없습니다. 원본 PDF를 직접 다운로드하세요.',
+  popupPdfTabDownload: '원본 PDF 다운로드',
   popupErrorTitle: '캡처 실패',
   popupAutoSendOn: 'PrintPilot 자동 전송: 켜짐',
   popupAutoSendOff: 'PrintPilot 자동 전송: 꺼짐',
@@ -36,6 +40,8 @@ export const KO: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: '용지 크기',
   viewerSmartSplitBadge: '스마트 분할',
+  viewerTrimSidesOn: '여백 자동 제거됨',
+  viewerTrimSidesOff: '좌우 여백 제거',
   viewerSettings: '설정',
   viewerDelete: '삭제',
   viewerPrivacyNote: '브라우저에서 100% 로컬로 처리됩니다. 외부로 업로드되지 않습니다.',
@@ -95,6 +101,9 @@ export const KO: Record<I18nKey, string> = {
   optionsSmartSplit: '스마트 페이지 분할',
   optionsSmartSplitDesc:
     '페이지 경계의 픽셀 행을 분석하여 텍스트 줄이 중간에 잘리지 않도록 합니다.',
+  optionsTrimSideMargins: '좌우 빈 여백 자동 자르기',
+  optionsTrimSideMarginsDesc:
+    '와이드 화면에서 가운데 정렬된 웹페이지의 좌우 빈 배경 여백을 자동으로 잘라 PDF를 깔끔하게 채웁니다.',
   optionsFreeBadge: '무료',
   optionsUrlDate: 'URL 및 날짜/시간 추가',
   optionsUrlDateDesc: '모든 PDF 페이지 상단에 원본 URL과 캡처 시각을 표시합니다.',

@@ -14,6 +14,10 @@ export const JA: Record<I18nKey, string> = {
   popupRestrictedTitle: 'このページはキャプチャできません',
   popupRestrictedBody:
     'Chrome および Edge では、ブラウザ内部ページ (chrome://、edge://) や拡張機能ストアでの動作が制限されています。通常のウェブサイトで再度お試しください。',
+  popupPdfTabTitle: 'このタブはすでに PDF です',
+  popupPdfTabBody:
+    'ブラウザ内蔵の PDF ビューアーはスクリーンショット拡張機能でスクロールできません。元の PDF を直接ダウンロードしてください。',
+  popupPdfTabDownload: '元の PDF をダウンロード',
   popupErrorTitle: 'キャプチャに失敗しました',
   popupAutoSendOn: 'PrintPilot 自動送信: オン',
   popupAutoSendOff: 'PrintPilot 自動送信: オフ',
@@ -36,6 +40,8 @@ export const JA: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: '用紙サイズ',
   viewerSmartSplitBadge: 'スマート分割',
+  viewerTrimSidesOn: '左右余白カット済み',
+  viewerTrimSidesOff: '左右の余白をカット',
   viewerSettings: '設定',
   viewerDelete: '削除',
   viewerPrivacyNote: 'ブラウザ内で 100% ローカル処理されます。外部への送信はありません。',
@@ -95,6 +101,9 @@ export const JA: Record<I18nKey, string> = {
   optionsSmartSplit: 'スマートページ分割',
   optionsSmartSplitDesc:
     '改ページ付近のピクセル行を解析し、テキスト行が途中で切れるのを防ぎます。',
+  optionsTrimSideMargins: '左右の空き余白を自動トリミング',
+  optionsTrimSideMarginsDesc:
+    'ワイド画面で中央配置されたページの左右の単色余白を自動で切り取り、PDF ページに読みやすく収めます。',
   optionsFreeBadge: '無料',
   optionsUrlDate: 'URL と日時を追加',
   optionsUrlDateDesc: 'すべての PDF ページ上部に元 URL と撮影日時を印刷します。',

@@ -41,6 +41,7 @@ export interface CaptureProgress {
   captureId?: string;
   autoDownloaded?: boolean;
   downloadedFilename?: string;
+  pdfUrl?: string;
 }
 
 export type BackgroundMessage =

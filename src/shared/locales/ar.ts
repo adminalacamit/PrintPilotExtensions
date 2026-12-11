@@ -14,6 +14,10 @@ export const AR: Record<I18nKey, string> = {
   popupRestrictedTitle: 'لا يمكن التقاط هذه الصفحة',
   popupRestrictedBody:
     'يقيّد Chrome وEdge عمل الإضافات في صفحات المتصفح الداخلية (chrome://, edge://) ومتجر الإضافات. افتح موقع ويب عادياً وحاول مجدداً.',
+  popupPdfTabTitle: 'علامة التبويب هذه هي ملف PDF بالفعل',
+  popupPdfTabBody:
+    'لا يمكن لإضافات لقطات الشاشة تمرير عارض PDF المدمج في المتصفح. نزّل ملف PDF الأصلي مباشرة.',
+  popupPdfTabDownload: 'تنزيل ملف PDF الأصلي',
   popupErrorTitle: 'فشل الالتقاط',
   popupAutoSendOn: 'الإرسال التلقائي إلى PrintPilot: مفعّل',
   popupAutoSendOff: 'الإرسال التلقائي إلى PrintPilot: متوقف',
@@ -36,6 +40,8 @@ export const AR: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'حجم الورق',
   viewerSmartSplitBadge: 'تقسيم ذكي',
+  viewerTrimSidesOn: 'تم قص الهوامش',
+  viewerTrimSidesOff: 'قص الهوامش الجانبية',
   viewerSettings: 'الإعدادات',
   viewerDelete: 'حذف',
   viewerPrivacyNote: 'تتم المعالجة محلياً بنسبة 100% داخل متصفحك. لا يتم رفع أي بيانات.',
@@ -95,6 +101,9 @@ export const AR: Record<I18nKey, string> = {
   optionsSmartSplit: 'تقسيم ذكي للصفحات',
   optionsSmartSplitDesc:
     'يحلل صفوف البكسل عند فواصل الصفحات لتجنب قص أسطر النص من المنتصف.',
+  optionsTrimSideMargins: 'قص الهوامش الجانبية الفارغة تلقائياً',
+  optionsTrimSideMarginsDesc:
+    'يزيل المساحات الخلفية الفارغة يميناً ويساراً على الشاشات العريضة لملء صفحات PDF بوضوح.',
   optionsFreeBadge: 'مجاني',
   optionsUrlDate: 'إضافة الرابط والتاريخ/الوقت',
   optionsUrlDateDesc: 'يطبع عنوان الصفحة المصدر ووقت الالتقاط أعلى كل صفحة PDF.',

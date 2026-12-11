@@ -14,6 +14,10 @@ export const TR: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Bu sayfa yakalanamıyor',
   popupRestrictedBody:
     'Chrome ve Edge, tarayıcı iç sayfalarında (chrome://, edge://) ve eklenti mağazasında eklentileri kısıtlar. Normal bir web sitesi açıp tekrar deneyin.',
+  popupPdfTabTitle: 'Bu sekme zaten bir PDF belgesi',
+  popupPdfTabBody:
+    'Tarayıcının yerleşik PDF görüntüleyicisi ekran görüntüsü eklentileriyle kaydırılamaz. Orijinal PDF dosyasını doğrudan indirip kullanabilirsiniz.',
+  popupPdfTabDownload: 'Orijinal PDF’yi İndir',
   popupErrorTitle: 'Yakalama başarısız',
   popupAutoSendOn: 'PrintPilot’a otomatik gönder: AÇIK',
   popupAutoSendOff: 'PrintPilot’a otomatik gönder: KAPALI',
@@ -36,6 +40,8 @@ export const TR: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Kağıt boyutu',
   viewerSmartSplitBadge: 'Akıllı bölme',
+  viewerTrimSidesOn: 'Kenarlar kırpıldı',
+  viewerTrimSidesOff: 'Boş kenarları kırp',
   viewerSettings: 'Ayarlar',
   viewerDelete: 'Sil',
   viewerPrivacyNote: '%100 tarayıcınızda yerel olarak işlenir. Hiçbir veri yüklenmez.',
@@ -95,6 +101,9 @@ export const TR: Record<I18nKey, string> = {
   optionsSmartSplit: 'Akıllı sayfa bölme',
   optionsSmartSplitDesc:
     'Sayfa geçişlerindeki piksel satırlarını analiz ederek metin satırlarının ortadan kesilmesini önler.',
+  optionsTrimSideMargins: 'Boş yan kenarlıkları otomatik kırp',
+  optionsTrimSideMarginsDesc:
+    'Geniş ekranlarda ortalanmış web sayfalarının sol ve sağındaki boş arka plan alanlarını otomatik kırparak içeriğin PDF sayfasını tam doldurmasını sağlar.',
   optionsFreeBadge: 'Ücretsiz',
   optionsUrlDate: 'URL ve tarih/saat ekle',
   optionsUrlDateDesc: 'Her PDF sayfasının üstüne kaynak web adresini ve yakalama tarihini yazar.',

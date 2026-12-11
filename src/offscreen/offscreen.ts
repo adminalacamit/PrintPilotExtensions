@@ -1,8 +1,10 @@
 import { deleteCaptureRecord, getCaptureRecord } from '../shared/capture-db';
 import type { OffscreenMessage } from '../shared/capture-types';
+import { buildEditedCapture } from '../shared/editor-renderer';
 import { buildCaptureFilename } from '../shared/filename';
 import { buildPdfDocument } from '../shared/pdf-generator';
 import { loadSettings } from '../shared/settings';
+import { detectHorizontalContentBounds } from '../shared/smart-trim';
 import { stitchCaptureRecord } from '../shared/stitcher';
 
 interface OffscreenExportResult {
@@ -19,7 +21,13 @@ async function handleExportCapture(captureId: string): Promise<OffscreenExportRe
   }
 
   const settings = await loadSettings();
-  const stitched = await stitchCaptureRecord(record);
+  const rawStitched = await stitchCaptureRecord(record);
+  const trimRect = settings.trimSideMargins
+    ? detectHorizontalContentBounds(rawStitched.createRowProvider())
+    : null;
+  const stitched = trimRect
+    ? buildEditedCapture(rawStitched, { crop: trimRect, annotations: [] })
+    : rawStitched;
 
   let blob: Blob;
   let filename: string;

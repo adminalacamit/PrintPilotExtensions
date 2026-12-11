@@ -14,6 +14,10 @@ export const DE: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Diese Seite kann nicht aufgenommen werden',
   popupRestrictedBody:
     'Chrome und Edge schränken Erweiterungen auf internen Browserseiten (chrome://, edge://) und im Web Store ein. Öffne eine reguläre Website und versuche es erneut.',
+  popupPdfTabTitle: 'Dieser Tab ist bereits ein PDF',
+  popupPdfTabBody:
+    'Der integrierte PDF-Viewer kann nicht von Screenshot-Erweiterungen gescrollt werden. Lade das Original-PDF direkt herunter.',
+  popupPdfTabDownload: 'Original-PDF herunterladen',
   popupErrorTitle: 'Aufnahme fehlgeschlagen',
   popupAutoSendOn: 'Auto-Senden an PrintPilot: EIN',
   popupAutoSendOff: 'Auto-Senden an PrintPilot: AUS',
@@ -36,6 +40,8 @@ export const DE: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Papierformat',
   viewerSmartSplitBadge: 'Smart-Split',
+  viewerTrimSidesOn: 'Ränder beschnitten',
+  viewerTrimSidesOff: 'Ränder beschneiden',
   viewerSettings: 'Einstellungen',
   viewerDelete: 'Löschen',
   viewerPrivacyNote: '100 % lokal im Browser verarbeitet. Es wird nichts hochgeladen.',
@@ -95,6 +101,9 @@ export const DE: Record<I18nKey, string> = {
   optionsSmartSplit: 'Intelligenter Seitenumbruch',
   optionsSmartSplitDesc:
     'Analysiert Pixelzeilen nahe Seitenumbrüchen, damit Textzeilen nicht durchgeschnitten werden.',
+  optionsTrimSideMargins: 'Leere Seitenränder zuschneiden',
+  optionsTrimSideMarginsDesc:
+    'Entfernt automatisch leere linke/rechte Hintergrundränder auf breiten Bildschirmen, damit zentrierte Seiten das PDF optimal füllen.',
   optionsFreeBadge: 'Gratis',
   optionsUrlDate: 'URL und Datum/Uhrzeit hinzufügen',
   optionsUrlDateDesc: 'Druckt die Quell-URL und den Zeitstempel oben auf jede PDF-Seite.',

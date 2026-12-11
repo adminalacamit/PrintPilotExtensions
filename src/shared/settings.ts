@@ -10,6 +10,7 @@ export interface ExtensionSettings {
   paperSize: PaperSizeId;
   pdfMargins: PdfMarginPreset;
   smartPageSplitting: boolean;
+  trimSideMargins: boolean;
   includeUrlAndDate: boolean;
   includePageNumbers: boolean;
   imageFormat: ImageExportFormat;
@@ -32,6 +33,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   paperSize: 'a4-portrait',
   pdfMargins: 'small',
   smartPageSplitting: true,
+  trimSideMargins: true,
   includeUrlAndDate: false,
   includePageNumbers: true,
   imageFormat: 'png',
@@ -100,6 +102,9 @@ export async function loadSettings(): Promise<ExtensionSettings> {
       autoDownload: Boolean(stored.autoDownload ?? DEFAULT_SETTINGS.autoDownload),
       fitClipboardToGoogleDocs: Boolean(
         stored.fitClipboardToGoogleDocs ?? DEFAULT_SETTINGS.fitClipboardToGoogleDocs,
+      ),
+      trimSideMargins: Boolean(
+        stored.trimSideMargins ?? DEFAULT_SETTINGS.trimSideMargins,
       ),
       enableIframeScrolling: Boolean(
         stored.enableIframeScrolling ?? DEFAULT_SETTINGS.enableIframeScrolling,

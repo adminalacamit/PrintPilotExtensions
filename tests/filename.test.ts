@@ -39,5 +39,13 @@ describe('filename & download directory helpers', () => {
       'pdf',
     );
     expect(name).toMatch(/^example-com-\d{8}-\d{4}\.pdf$/);
+
+    const localName = buildCaptureFilename(
+      'file:///C:/Users/Test/Fatura_2026-118.html',
+      'Fatura 2026-118',
+      '2026-12-11T09:05:00.000Z',
+      'pdf',
+    );
+    expect(localName).toMatch(/^fatura-2026-118-\d{8}-\d{4}\.pdf$/);
   });
 });

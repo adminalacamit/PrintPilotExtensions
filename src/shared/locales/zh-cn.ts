@@ -14,6 +14,10 @@ export const ZH_CN: Record<I18nKey, string> = {
   popupRestrictedTitle: '无法截取此页面',
   popupRestrictedBody:
     'Chrome 和 Edge 限制扩展程序在浏览器内部页面 (chrome://、edge://) 及扩展商店运行。请打开普通网页后重试。',
+  popupPdfTabTitle: '此标签页已是 PDF 文档',
+  popupPdfTabBody:
+    '浏览器内置 PDF 阅读器无法由截图扩展程序滚动。请直接下载原始 PDF 文件。',
+  popupPdfTabDownload: '下载原始 PDF',
   popupErrorTitle: '截取失败',
   popupAutoSendOn: '自动发送到 PrintPilot：开启',
   popupAutoSendOff: '自动发送到 PrintPilot：关闭',
@@ -36,6 +40,8 @@ export const ZH_CN: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: '纸张尺寸',
   viewerSmartSplitBadge: '智能分页',
+  viewerTrimSidesOn: '已裁切留白',
+  viewerTrimSidesOff: '裁切两侧留白',
   viewerSettings: '设置',
   viewerDelete: '删除',
   viewerPrivacyNote: '100% 在本地浏览器处理，不上传任何数据。',
@@ -94,6 +100,9 @@ export const ZH_CN: Record<I18nKey, string> = {
   optionsMarginNormal: '标准 (12.7 mm)',
   optionsSmartSplit: '智能分页',
   optionsSmartSplitDesc: '分析分页处的像素行，避免将文字从中间截断。',
+  optionsTrimSideMargins: '自动裁切两侧空白边距',
+  optionsTrimSideMarginsDesc:
+    '在宽屏显示器上自动裁掉居中网页左右两侧的纯色空白，使内容清晰铺满 PDF 页面。',
   optionsFreeBadge: '免费',
   optionsUrlDate: '添加网址与日期/时间',
   optionsUrlDateDesc: '在每页 PDF 顶部打印来源网址和截取时间。',

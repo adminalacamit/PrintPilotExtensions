@@ -14,6 +14,10 @@ export const UK: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Неможливо захопити цю сторінку',
   popupRestrictedBody:
     'Chrome та Edge обмежують розширення на службових сторінках (chrome://, edge://) і в магазині розширень. Відкрийте звичайний вебсайт і спробуйте ще раз.',
+  popupPdfTabTitle: 'Ця вкладка вже є PDF-документом',
+  popupPdfTabBody:
+    'Вбудований переглядач PDF браузера не прокручується розширеннями. Завантажте вихідний PDF напряму.',
+  popupPdfTabDownload: 'Завантажити вихідний PDF',
   popupErrorTitle: 'Помилка захоплення',
   popupAutoSendOn: 'Автонадсилання в PrintPilot: УВІМК.',
   popupAutoSendOff: 'Автонадсилання в PrintPilot: ВИМК.',
@@ -36,6 +40,8 @@ export const UK: Record<I18nKey, string> = {
   viewerDimensionsLabel: '{w} × {h} px',
   viewerPaperSizeLabel: 'Формат паперу',
   viewerSmartSplitBadge: 'Розумний розрив',
+  viewerTrimSidesOn: 'Краї обрізано',
+  viewerTrimSidesOff: 'Обрізати краї',
   viewerSettings: 'Налаштування',
   viewerDelete: 'Видалити',
   viewerPrivacyNote: 'Обробка на 100% локально у браузері. Дані нікуди не завантажуються.',
@@ -95,6 +101,9 @@ export const UK: Record<I18nKey, string> = {
   optionsSmartSplit: 'Розумне розбиття на сторінки',
   optionsSmartSplitDesc:
     'Аналізує рядки пікселів біля розривів сторінок, щоб не розрізати рядки тексту.',
+  optionsTrimSideMargins: 'Обрізати порожні бокові поля',
+  optionsTrimSideMarginsDesc:
+    'Автоматично прибирає порожній фон ліворуч і праворуч на широких екранах, щоб контент краще заповнював сторінки PDF.',
   optionsFreeBadge: 'Безкоштовно',
   optionsUrlDate: 'Додати URL і дату/час',
   optionsUrlDateDesc: 'Додає адресу сторінки та час захоплення зверху кожної сторінки PDF.',
