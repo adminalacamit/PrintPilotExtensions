@@ -61,7 +61,8 @@ export const NL: Record<I18nKey, string> = {
   paperOrientationLandscape: 'liggend',
   paperFullImage: 'Volledige afbeelding (doorlopende PDF-pagina)',
   editorToggle: 'Bewerken',
-  editorToolSelect: 'Hand',
+  editorToolSelect: 'Bekijken',
+  editorHintView: 'Scroll door de opname met de bewerkingshulpmiddelen gepauzeerd.',
   editorToolCrop: 'Bijsnijden',
   editorToolBlur: 'Vervagen',
   editorToolHighlight: 'Markeren',
@@ -90,7 +91,7 @@ export const NL: Record<I18nKey, string> = {
   editorHintArrow: 'Sleep van start naar doel om een pijl te tekenen.',
   editorHintRect: 'Sleep om een kader te tekenen.',
   editorHintText: 'Klik ergens op de afbeelding om een tekstnotitie toe te voegen.',
-  modalNotRunningTitle: 'PrintPilot desktop-app niet gevonden',
+  modalNotRunningTitle: 'Verbinding met de PrintPilot-brug mislukt',
   modalNotRunningBody:
     'Verstuur PDF’s met één klik via Gmail, Microsoft 365, SMTP of WhatsApp — zonder handmatig opslaan of bijvoegen.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const NL: Record<I18nKey, string> = {
     'Maakt direct de PDF en voegt deze toe in het PrintPilot-verzendvenster.',
   optionsBridgeStatus: 'Desktopverbinding',
   optionsBridgeConnected: 'Verbonden met PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Niet gevonden op {url}',
+  optionsBridgeDisconnected: 'Brug niet bereikbaar op {url}',
   optionsBridgeTest: 'Verbinding testen',
   optionsBridgeChecking: 'Controleren...',
   optionsBridgeUrl: 'Lokale bridge-URL',

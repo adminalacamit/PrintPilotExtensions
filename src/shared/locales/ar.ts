@@ -61,7 +61,8 @@ export const AR: Record<I18nKey, string> = {
   paperOrientationLandscape: 'أفقي',
   paperFullImage: 'صورة كاملة (صفحة PDF متصلة واحدة)',
   editorToggle: 'تحرير',
-  editorToolSelect: 'تحديد',
+  editorToolSelect: 'عرض',
+  editorHintView: 'مرّر في اللقطة بينما أدوات التحرير متوقفة مؤقتًا.',
   editorToolCrop: 'قص',
   editorToolBlur: 'تمويه',
   editorToolHighlight: 'تمييز',
@@ -90,7 +91,7 @@ export const AR: Record<I18nKey, string> = {
   editorHintArrow: 'اسحب من نقطة البداية إلى الهدف لرسم سهم.',
   editorHintRect: 'اسحب لرسم إطار تحديد.',
   editorHintText: 'انقر في أي مكان على الصورة لإضافة ملاحظة نصية.',
-  modalNotRunningTitle: 'لم يتم اكتشاف تطبيق PrintPilot لسطح المكتب',
+  modalNotRunningTitle: 'تعذّر الاتصال بجسر PrintPilot',
   modalNotRunningBody:
     'أرسل ملفات PDF مباشرة عبر Gmail أو Microsoft 365 أو SMTP أو WhatsApp بنقرة واحدة — دون حفظ أو إرفاق يدوي.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const AR: Record<I18nKey, string> = {
     'عند التفعيل، يتم إنشاء ملف PDF فوراً وإرفاقه داخل نافذة الإرسال في PrintPilot.',
   optionsBridgeStatus: 'اتصال سطح المكتب',
   optionsBridgeConnected: 'متصل بـ PrintPilot v{version}',
-  optionsBridgeDisconnected: 'غير مكتشف على {url}',
+  optionsBridgeDisconnected: 'الجسر غير متاح على {url}',
   optionsBridgeTest: 'اختبار الاتصال',
   optionsBridgeChecking: 'جارٍ الفحص...',
   optionsBridgeUrl: 'رابط الجسر المحلي',

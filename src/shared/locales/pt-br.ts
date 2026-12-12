@@ -61,7 +61,8 @@ export const PT_BR: Record<I18nKey, string> = {
   paperOrientationLandscape: 'paisagem',
   paperFullImage: 'Imagem completa (página PDF contínua)',
   editorToggle: 'Editar',
-  editorToolSelect: 'Mão',
+  editorToolSelect: 'Visualizar',
+  editorHintView: 'Role a captura com as ferramentas de edição pausadas.',
   editorToolCrop: 'Cortar',
   editorToolBlur: 'Desfocar',
   editorToolHighlight: 'Destacar',
@@ -90,7 +91,7 @@ export const PT_BR: Record<I18nKey, string> = {
   editorHintArrow: 'Arraste do início ao destino para desenhar uma seta.',
   editorHintRect: 'Arraste para desenhar uma caixa de destaque.',
   editorHintText: 'Clique em qualquer ponto da captura para adicionar uma nota.',
-  modalNotRunningTitle: 'App desktop PrintPilot não detectado',
+  modalNotRunningTitle: 'Não foi possível conectar à ponte do PrintPilot',
   modalNotRunningBody:
     'Envie PDFs capturados diretamente via Gmail, Microsoft 365, SMTP ou WhatsApp em um clique — sem salvar ou anexar manualmente.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const PT_BR: Record<I18nKey, string> = {
     'Gera o PDF na hora e o anexa na janela de envio do PrintPilot.',
   optionsBridgeStatus: 'Conexão desktop',
   optionsBridgeConnected: 'Conectado ao PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Não detectado em {url}',
+  optionsBridgeDisconnected: 'A ponte está indisponível em {url}',
   optionsBridgeTest: 'Testar conexão',
   optionsBridgeChecking: 'Verificando...',
   optionsBridgeUrl: 'URL da ponte local',

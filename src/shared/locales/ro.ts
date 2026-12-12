@@ -61,7 +61,8 @@ export const RO: Record<I18nKey, string> = {
   paperOrientationLandscape: 'peisaj',
   paperFullImage: 'Imagine completă (o singură pagină PDF continuă)',
   editorToggle: 'Editează',
-  editorToolSelect: 'Mână',
+  editorToolSelect: 'Vizualizează',
+  editorHintView: 'Derulează captura cu instrumentele de editare puse pe pauză.',
   editorToolCrop: 'Decupează',
   editorToolBlur: 'Estompează',
   editorToolHighlight: 'Evidențiază',
@@ -90,7 +91,7 @@ export const RO: Record<I18nKey, string> = {
   editorHintArrow: 'Trage de la început la țintă pentru a desena o săgeată.',
   editorHintRect: 'Trage pentru a desena un chenar.',
   editorHintText: 'Fă clic oriunde pe captură pentru a adăuga o notă.',
-  modalNotRunningTitle: 'Aplicația desktop PrintPilot nu a fost detectată',
+  modalNotRunningTitle: 'Conexiunea la componenta PrintPilot a eșuat',
   modalNotRunningBody:
     'Trimite PDF-urile direct prin Gmail, Microsoft 365, SMTP sau WhatsApp cu un singur clic — fără salvare sau atașare manuală.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const RO: Record<I18nKey, string> = {
     'Generează imediat PDF-ul și îl atașează în fereastra de trimitere PrintPilot.',
   optionsBridgeStatus: 'Conexiune desktop',
   optionsBridgeConnected: 'Conectat la PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Nedetectat la {url}',
+  optionsBridgeDisconnected: 'Componenta de conectare nu este disponibilă la {url}',
   optionsBridgeTest: 'Testează conexiunea',
   optionsBridgeChecking: 'Se verifică...',
   optionsBridgeUrl: 'URL punte locală',

@@ -61,7 +61,8 @@ export const FR: Record<I18nKey, string> = {
   paperOrientationLandscape: 'paysage',
   paperFullImage: 'Image complète (page PDF continue)',
   editorToggle: 'Modifier',
-  editorToolSelect: 'Main',
+  editorToolSelect: 'Afficher',
+  editorHintView: 'Faites défiler la capture. Les outils de modification sont en pause.',
   editorToolCrop: 'Rogner',
   editorToolBlur: 'Flouter',
   editorToolHighlight: 'Surligner',
@@ -90,7 +91,7 @@ export const FR: Record<I18nKey, string> = {
   editorHintArrow: 'Faites glisser du départ vers la cible pour tracer une flèche.',
   editorHintRect: 'Faites glisser pour dessiner un cadre.',
   editorHintText: 'Cliquez n’importe où sur la capture pour ajouter une note.',
-  modalNotRunningTitle: 'Application de bureau PrintPilot non détectée',
+  modalNotRunningTitle: 'Connexion à la passerelle PrintPilot impossible',
   modalNotRunningBody:
     'Envoyez vos PDF directement via Gmail, Microsoft 365, SMTP ou WhatsApp en un clic, sans enregistrer ni joindre manuellement.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const FR: Record<I18nKey, string> = {
     'Génère immédiatement le PDF et le joint dans la fenêtre d’envoi PrintPilot.',
   optionsBridgeStatus: 'Connexion bureau',
   optionsBridgeConnected: 'Connecté à PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Non détecté sur {url}',
+  optionsBridgeDisconnected: 'Passerelle inaccessible à l’adresse {url}',
   optionsBridgeTest: 'Tester la connexion',
   optionsBridgeChecking: 'Vérification...',
   optionsBridgeUrl: 'URL du pont local',

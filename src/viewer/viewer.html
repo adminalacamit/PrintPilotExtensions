@@ -194,6 +194,46 @@
         color: var(--primary);
       }
 
+      .btn.icon-btn,
+      .tool-btn.icon-btn {
+        width: 36px;
+        height: 34px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .icon-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .icon-btn[aria-busy="true"] svg {
+        display: none;
+      }
+
+      .icon-btn[aria-busy="true"]::after {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border: 2px solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 50%;
+        animation: icon-spin 800ms linear infinite;
+      }
+
+      @keyframes icon-spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .icon-btn[aria-busy="true"]::after {
+          animation: none;
+        }
+      }
+
       .toast-bar {
         position: fixed;
         bottom: 20px;
@@ -245,12 +285,12 @@
         overflow: hidden;
         max-width: 100%;
         user-select: none;
-        touch-action: none;
         direction: ltr;
       }
 
       .canvas-stack.tool-crosshair {
         cursor: crosshair;
+        touch-action: none;
       }
 
       .canvas-stack.tool-text {
@@ -405,7 +445,12 @@
 
         <div class="divider"></div>
 
-        <button id="sendPrintPilotBtn" class="btn btn-primary"></button>
+        <button id="sendPrintPilotBtn" type="button" class="btn btn-primary icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+        </button>
         <a id="macHintLink" class="mac-hint hidden" target="_blank" rel="noopener noreferrer"></a>
 
         <div class="divider"></div>
@@ -419,15 +464,52 @@
     <!-- Built-in 100% Free Editor Sub-Toolbar -->
     <div id="editorBar" class="editor-bar hidden">
       <div class="editor-group">
-        <button class="tool-btn active" data-tool="none" id="toolSelectBtn"></button>
-        <button class="tool-btn" data-tool="crop" id="toolCropBtn"></button>
-        <button class="tool-btn" data-tool="blur" id="toolBlurBtn"></button>
-        <button class="tool-btn" data-tool="redact" id="toolRedactBtn"></button>
-        <button class="tool-btn" data-tool="highlight" id="toolHighlightBtn"></button>
-        <button class="tool-btn" data-tool="arrow" id="toolArrowBtn"></button>
-        <button class="tool-btn" data-tool="rect" id="toolRectBtn"></button>
-        <button class="tool-btn" data-tool="text" id="toolTextBtn"></button>
-        <button type="button" class="tool-btn" data-tool="step" id="toolStepBtn"></button>
+        <button type="button" class="tool-btn icon-btn active" data-tool="none" id="toolSelectBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 3 14 10-7 1-4 6L5 3Z" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="crop" id="toolCropBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3v15h15M3 6h15v15" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="blur" id="toolBlurBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 4h5v5H4zm6 0h4v4h-4zm5 0h5v5h-5zM4 10h4v4H4zm5-1h6v6H9zm7 1h4v4h-4zM4 15h5v5H4zm6 1h4v4h-4zm5-1h5v5h-5z" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="redact" id="toolRedactBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="10" rx="2" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="highlight" id="toolHighlightBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m14 4 6 6-7 7-6-6 7-7Zm-7 7-2 5 3 3 5-2M3 21h8" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="arrow" id="toolArrowBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 19 19 5M10 5h9v9" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="rect" id="toolRectBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="6" width="16" height="12" rx="1" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="text" id="toolTextBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 7V5h14v2M12 5v14M9 19h6" />
+          </svg>
+        </button>
+        <button type="button" class="tool-btn icon-btn" data-tool="step" id="toolStepBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m10 10 2-2v8m-2 0h4" />
+          </svg>
+        </button>
 
         <div class="divider"></div>
 

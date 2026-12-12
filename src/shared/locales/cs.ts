@@ -61,7 +61,8 @@ export const CS: Record<I18nKey, string> = {
   paperOrientationLandscape: 'na šířku',
   paperFullImage: 'Celý obrázek (jedna souvislá stránka PDF)',
   editorToggle: 'Upravit',
-  editorToolSelect: 'Ruka',
+  editorToolSelect: 'Zobrazit',
+  editorHintView: 'Procházejte snímek s pozastavenými nástroji pro úpravy.',
   editorToolCrop: 'Oříznout',
   editorToolBlur: 'Rozmazat',
   editorToolHighlight: 'Zvýraznit',
@@ -90,7 +91,7 @@ export const CS: Record<I18nKey, string> = {
   editorHintArrow: 'Tažením od začátku k cíli nakreslete šipku.',
   editorHintRect: 'Tažením nakreslete rámeček.',
   editorHintText: 'Klikněte kamkoli na snímek pro přidání textové poznámky.',
-  modalNotRunningTitle: 'Desktopová aplikace PrintPilot nebyla zjištěna',
+  modalNotRunningTitle: 'Nelze se připojit k rozhraní PrintPilot',
   modalNotRunningBody:
     'Odesílejte PDF přímo přes Gmail, Microsoft 365, SMTP nebo WhatsApp jedním kliknutím — bez ručního ukládání.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const CS: Record<I18nKey, string> = {
     'Ihned vytvoří PDF a přiloží ho v okně odeslání aplikace PrintPilot.',
   optionsBridgeStatus: 'Připojení k aplikaci',
   optionsBridgeConnected: 'Připojeno k PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Nedetekováno na {url}',
+  optionsBridgeDisconnected: 'Rozhraní není dostupné na adrese {url}',
   optionsBridgeTest: 'Otestovat připojení',
   optionsBridgeChecking: 'Kontroluji...',
   optionsBridgeUrl: 'Lokální URL můstku',

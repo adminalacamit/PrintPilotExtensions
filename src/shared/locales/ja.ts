@@ -61,7 +61,8 @@ export const JA: Record<I18nKey, string> = {
   paperOrientationLandscape: '横向き',
   paperFullImage: '全体画像（1枚の連続 PDF ページ）',
   editorToggle: '編集',
-  editorToolSelect: '移動',
+  editorToolSelect: '表示',
+  editorHintView: '編集ツールを一時停止して、キャプチャをスクロールします。',
   editorToolCrop: 'トリミング',
   editorToolBlur: 'ぼかし',
   editorToolHighlight: 'マーカー',
@@ -90,7 +91,7 @@ export const JA: Record<I18nKey, string> = {
   editorHintArrow: '始点から終点へドラッグして矢印を描きます。',
   editorHintRect: 'ドラッグして強調枠を描きます。',
   editorHintText: 'スクリーンショット上の任意の場所をクリックしてテキストを追加します。',
-  modalNotRunningTitle: 'PrintPilot デスクトップアプリが見つかりません',
+  modalNotRunningTitle: 'PrintPilot ブリッジに接続できませんでした',
   modalNotRunningBody:
     '手動で保存・添付する手間なく、ワンクリックで Gmail、Microsoft 365、SMTP、WhatsApp から PDF を送信できます。',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const JA: Record<I18nKey, string> = {
     '有効にすると、キャプチャ直後に PDF を作成し PrintPilot 送信画面に添付します。',
   optionsBridgeStatus: 'デスクトップ接続',
   optionsBridgeConnected: 'PrintPilot v{version} に接続済み',
-  optionsBridgeDisconnected: '{url} で検出されませんでした',
+  optionsBridgeDisconnected: '{url} のブリッジに接続できません',
   optionsBridgeTest: '接続テスト',
   optionsBridgeChecking: '確認中...',
   optionsBridgeUrl: 'ローカルブリッジ URL',

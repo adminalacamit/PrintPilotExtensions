@@ -7,7 +7,8 @@ This document defines the local HTTP loopback protocol used by the **PrintPilot 
 ## Architecture & Security Model
 
 - **Bind address:** `127.0.0.1` ONLY (never `0.0.0.0` or LAN interfaces).
-- **Default port:** `47891` (configurable in extension Options if a port conflict occurs).
+- **Default port:** `5077` (configurable in extension Options).
+- **Compatibility:** The extension requires the two bridge routes below. The Desktop admin panel and its `/api/admin/health` route can be running on the same port even when the installed Desktop version does not implement the extension bridge.
 - **Privacy:** Documents never leave the user's machine.
 - **User control:** PrintPilot **must never auto-send an email** when receiving a PDF over the bridge. It must always open/focus the **Send / Compose** window with the PDF attached so the user can review recipients and click Send.
 - **CORS & Private Network Access:** Because the extension intentionally avoids requesting `<all_urls>` or `host_permissions` in Manifest V3, the local bridge must return CORS headers on `OPTIONS`, `GET`, and `POST`:
@@ -81,7 +82,7 @@ Receives a generated PDF and opens PrintPilot's Send window with the PDF pre-att
 ```csharp
 // Minimal Kestrel / HttpListener sketch for PrintPilot Windows app
 var builder = WebApplication.CreateBuilder();
-builder.WebHost.UseUrls("http://127.0.0.1:47891");
+builder.WebHost.UseUrls("http://127.0.0.1:5077");
 
 var app = builder.Build();
 
@@ -157,3 +158,4 @@ npm run mock:bridge
 ```
 
 Captured PDFs sent from the extension will be saved into `./.mock-printpilot-inbox/` and logged to the console.
+If PrintPilot is already using port 5077, set `PRINTPILOT_PORT` to another port before starting the mock and enter that same address in extension Options.

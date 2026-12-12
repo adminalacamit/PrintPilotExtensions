@@ -63,7 +63,8 @@ export const EN = {
   paperFullImage: 'Full image (single continuous PDF page)',
   // Editor
   editorToggle: 'Edit',
-  editorToolSelect: 'Hand',
+  editorToolSelect: 'View',
+  editorHintView: 'Scroll the capture with editing tools paused.',
   editorToolCrop: 'Crop',
   editorToolBlur: 'Blur',
   editorToolHighlight: 'Highlight',
@@ -93,7 +94,7 @@ export const EN = {
   editorHintRect: 'Drag to draw a callout box.',
   editorHintText: 'Click anywhere on the screenshot to add a text note.',
   // PrintPilot modal
-  modalNotRunningTitle: 'PrintPilot desktop app not detected',
+  modalNotRunningTitle: 'Could not connect to the PrintPilot bridge',
   modalNotRunningBody:
     'Send captured PDFs directly via Gmail, Microsoft 365, SMTP, or WhatsApp in one click — without saving or attaching files manually.',
   modalNotRunningAlreadyInstalled:
@@ -169,7 +170,7 @@ export const EN = {
     'When enabled, capturing a full page immediately builds the PDF and attaches it inside PrintPilot’s Send window.',
   optionsBridgeStatus: 'Desktop connection',
   optionsBridgeConnected: 'Connected to PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Not detected on {url}',
+  optionsBridgeDisconnected: 'Bridge unavailable at {url}',
   optionsBridgeTest: 'Test connection',
   optionsBridgeChecking: 'Checking...',
   optionsBridgeUrl: 'Local bridge URL',

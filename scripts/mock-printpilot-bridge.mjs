@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local mock PrintPilot Desktop Bridge server (127.0.0.1:47891).
+ * Local mock PrintPilot Desktop Bridge server (127.0.0.1:5077).
  * Use this to test the extension's "Send with PrintPilot" & auto-send workflow
  * before integrating the endpoint into the Windows desktop app.
  */
@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { basename, resolve } from 'node:path';
 
-const PORT = Number(process.env.PRINTPILOT_PORT || 47891);
+const PORT = Number(process.env.PRINTPILOT_PORT || 5077);
 const INBOX_DIR = resolve(process.cwd(), '.mock-printpilot-inbox');
 
 function setCorsHeaders(res) {

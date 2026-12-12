@@ -159,7 +159,7 @@ describe('filename & bridge URL sanitization', () => {
     expect(sanitizeBridgeUrl('http://127.0.0.1:47891/')).toBe('http://127.0.0.1:47891');
     expect(sanitizeBridgeUrl('http://localhost:50000')).toBe('http://localhost:50000');
     // Remote hosts must be rejected and reset to default loopback
-    expect(sanitizeBridgeUrl('https://evil.example.com')).toBe('http://127.0.0.1:47891');
-    expect(sanitizeBridgeUrl('not-a-url')).toBe('http://127.0.0.1:47891');
+    expect(sanitizeBridgeUrl('https://evil.example.com')).toBe('http://127.0.0.1:5077');
+    expect(sanitizeBridgeUrl('not-a-url')).toBe('http://127.0.0.1:5077');
   });
 });

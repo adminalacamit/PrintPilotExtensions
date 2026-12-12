@@ -61,7 +61,8 @@ export const SV: Record<I18nKey, string> = {
   paperOrientationLandscape: 'liggande',
   paperFullImage: 'Hel bild (en sammanhängande PDF-sida)',
   editorToggle: 'Redigera',
-  editorToolSelect: 'Hand',
+  editorToolSelect: 'Visa',
+  editorHintView: 'Rulla genom bilden medan redigeringsverktygen är pausade.',
   editorToolCrop: 'Beskär',
   editorToolBlur: 'Oskärpa',
   editorToolHighlight: 'Markera',
@@ -90,7 +91,7 @@ export const SV: Record<I18nKey, string> = {
   editorHintArrow: 'Dra från start till mål för att rita en pil.',
   editorHintRect: 'Dra för att rita en ruta.',
   editorHintText: 'Klicka var som helst på skärmdumpen för att lägga till text.',
-  modalNotRunningTitle: 'PrintPilot-skrivbordsappen hittades inte',
+  modalNotRunningTitle: 'Det gick inte att ansluta till PrintPilot-bryggan',
   modalNotRunningBody:
     'Skicka PDF-filer direkt via Gmail, Microsoft 365, SMTP eller WhatsApp med ett klick — utan att spara eller bifoga manuellt.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const SV: Record<I18nKey, string> = {
     'Skapar PDF direkt och bifogar den i PrintPilots skicka-fönster.',
   optionsBridgeStatus: 'Skrivbordsanslutning',
   optionsBridgeConnected: 'Ansluten till PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Hittades inte på {url}',
+  optionsBridgeDisconnected: 'Bryggan kan inte nås på {url}',
   optionsBridgeTest: 'Testa anslutning',
   optionsBridgeChecking: 'Kontrollerar...',
   optionsBridgeUrl: 'Lokal bridge-URL',

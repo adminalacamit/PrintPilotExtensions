@@ -17,13 +17,13 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
 - **Built-in Image & Redaction Editor (Free):** Crop, cover sensitive areas with an opaque **Redact** rectangle, or use **Blur** for a mosaic effect. Add highlights, arrows, boxes, text notes and automatically numbered steps with **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`). Edits are applied to PNG, JPG, PDF and PrintPilot exports. The browser keeps the original capture until you delete it in the viewer or capture history expires. Selected-area captures store only the selected pixels.
 - **Flexible exports:** Download as **PDF**, **PNG**, **JPG**, or copy straight to clipboard.
 - **Optional PrintPilot Desktop integration:**
-  - Click **Send with PrintPilot** in the preview toolbar — or enable **Auto-send to PrintPilot after capture** in Settings — to open PrintPilot's Send window with the PDF pre-attached for one-click Email or WhatsApp delivery.
+  - Use the envelope icon in the preview toolbar to open PrintPilot's Send window with the PDF attached. Automatic handoff is enabled by default and uses `http://127.0.0.1:5077` when the Desktop extension bridge is available. You can change both settings in Options.
   - Works completely standalone even without PrintPilot installed.
 - **Privacy-first by design:**
   - Captures are processed locally in your browser. Optional Sentry error reporting is off by default and can be enabled or disabled in Settings → Diagnostics.
   - If enabled, the extension sends the error type, operation, extension version, timestamp, and extension code location to Sentry. The report body excludes page URLs and titles, captures and PDFs, filenames, identifiers, and raw error messages. Sentry receives the connection IP as part of delivery.
   - Core Manifest V3 permissions are `activeTab`, `scripting`, `storage`, `downloads` and `offscreen`. Capturing inside cross-origin iframes requires optional all-site access that you can enable in Settings.
-- **Localized UI:** 19 languages, including English and Türkçe, with automatic browser detection and a manual switcher in Settings.
+- **Localized UI:** The 13 PrintPilot Desktop languages plus Japanese and Arabic, with automatic browser detection and a manual switcher in Settings.
 
 ---
 
@@ -46,7 +46,7 @@ Before adding the bridge endpoint to PrintPilot Desktop, start the included mock
 npm run mock:bridge
 ```
 
-Then capture any webpage in Chrome/Edge and click **Send with PrintPilot** (or toggle **Automatically open PrintPilot Send window after capture** in Options). Received PDFs are saved to `.mock-printpilot-inbox/`.
+Capture any webpage in Chrome or Edge, then use the envelope icon to retry the handoff if needed. Received PDFs are saved to `.mock-printpilot-inbox/`.
 
 See [docs/PRINTPILOT_BRIDGE_SPEC.md](./docs/PRINTPILOT_BRIDGE_SPEC.md) for the complete local HTTP bridge specification and C#/.NET reference implementation.
 
@@ -63,7 +63,7 @@ Opted-in reports appear in the PrintPilot Sentry project with the tag `component
 | `npm run dev` | Watch-mode Vite build into `dist/` |
 | `npm run build` | TypeScript check + production Vite build + MV3 post-build verification |
 | `npm test` | Run unit tests (paper sizes, smart page splitting, PDF generation, bridge client) |
-| `npm run mock:bridge` | Start mock local PrintPilot bridge on `http://127.0.0.1:47891` |
+| `npm run mock:bridge` | Start mock local PrintPilot bridge on `http://127.0.0.1:5077` |
 | `npm run pack` | Build and package a Chrome Web Store / Edge Add-ons `.zip` archive |
 
 ---

@@ -61,7 +61,8 @@ export const IT: Record<I18nKey, string> = {
   paperOrientationLandscape: 'orizzontale',
   paperFullImage: 'Immagine intera (pagina PDF continua)',
   editorToggle: 'Modifica',
-  editorToolSelect: 'Mano',
+  editorToolSelect: 'Visualizza',
+  editorHintView: 'Scorri la cattura con gli strumenti di modifica in pausa.',
   editorToolCrop: 'Ritaglia',
   editorToolBlur: 'Sfoca',
   editorToolHighlight: 'Evidenzia',
@@ -90,7 +91,7 @@ export const IT: Record<I18nKey, string> = {
   editorHintArrow: 'Trascina dall’inizio alla destinazione per disegnare una freccia.',
   editorHintRect: 'Trascina per disegnare un riquadro.',
   editorHintText: 'Clicca in un punto qualsiasi per aggiungere una nota.',
-  modalNotRunningTitle: 'App desktop PrintPilot non rilevata',
+  modalNotRunningTitle: 'Impossibile collegarsi al bridge di PrintPilot',
   modalNotRunningBody:
     'Invia i PDF catturati tramite Gmail, Microsoft 365, SMTP o WhatsApp con un clic, senza salvare o allegare manualmente.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const IT: Record<I18nKey, string> = {
     'Genera subito il PDF e lo allega nella finestra di invio di PrintPilot.',
   optionsBridgeStatus: 'Connessione desktop',
   optionsBridgeConnected: 'Connesso a PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Non rilevato su {url}',
+  optionsBridgeDisconnected: 'Bridge non disponibile su {url}',
   optionsBridgeTest: 'Testa connessione',
   optionsBridgeChecking: 'Verifica...',
   optionsBridgeUrl: 'URL bridge locale',

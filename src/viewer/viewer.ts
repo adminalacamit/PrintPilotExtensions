@@ -31,6 +31,7 @@ import { computeScaledDimensions, GOOGLE_DOCS_MAX_PIXELS } from '../shared/image
 import { PAPER_SIZES, type PaperSizeId } from '../shared/paper-sizes';
 import { buildPdfDocument, calculatePdfGeometry } from '../shared/pdf-generator';
 import {
+  checkPrintPilotHealth,
   isWindowsPlatform,
   PRINTPILOT_PRODUCT_URL,
   sendPdfToPrintPilot,
@@ -208,7 +209,9 @@ function updateEditorControlsState(): void {
   clearCropBtn.classList.toggle('hidden', history.state.crop === null || hasDraftCrop);
 
   for (const btn of toolButtons) {
-    btn.classList.toggle('active', btn.dataset.tool === activeTool);
+    const active = btn.dataset.tool === activeTool;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
   }
 
   canvasStack.classList.toggle(
@@ -226,7 +229,8 @@ function updateEditorControlsState(): void {
     ? t(lang, 'viewerTrimSidesOn')
     : t(lang, 'viewerTrimSidesOff');
 
-  const hintKeyMap: Partial<Record<EditorTool, Parameters<typeof t>[1]>> = {
+  const hintKeyMap: Record<EditorTool, Parameters<typeof t>[1]> = {
+    none: 'editorHintView',
     crop: 'editorHintCrop',
     blur: 'editorHintBlur',
     redact: 'editorHintRedact',
@@ -236,8 +240,7 @@ function updateEditorControlsState(): void {
     text: 'editorHintText',
     step: 'editorHintStep',
   };
-  const hintKey = hintKeyMap[activeTool];
-  editorHint.textContent = hintKey ? t(lang, hintKey) : '';
+  editorHint.textContent = t(lang, hintKeyMap[activeTool]);
 }
 
 /**
@@ -374,7 +377,7 @@ function openFloatingTextAt(e: PointerEvent): void {
   floatingTextInput.placeholder = t(lang, 'editorTextPlaceholder');
   floatingTextInput.value = '';
   floatingTextInput.classList.remove('hidden');
-  floatingTextInput.focus();
+  floatingTextInput.focus({ preventScroll: true });
 }
 
 function setActiveTool(tool: EditorTool): void {
@@ -513,12 +516,19 @@ async function handleDownloadPdf(): Promise<void> {
 }
 
 async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> {
-  if (!captureRecord || !getActiveCapture()) return;
+  if (!captureRecord || !getActiveCapture() || sendPrintPilotBtn.disabled) return;
   closeFloatingText(true);
   sendPrintPilotBtn.disabled = true;
-  sendPrintPilotBtn.textContent = t(lang, 'viewerSendingPrintPilot');
+  sendPrintPilotBtn.setAttribute('aria-busy', 'true');
+  labelIconButton(sendPrintPilotBtn, t(lang, 'viewerSendingPrintPilot'));
 
   try {
+    const health = await checkPrintPilotHealth(settings.printPilotBridgeUrl);
+    if (!health.connected) {
+      if (showModalOnFailure) ppModal.classList.remove('hidden');
+      return;
+    }
+
     const result = await generateCurrentPdf();
     const filename = buildCaptureFilename(
       captureRecord.url,
@@ -548,16 +558,20 @@ async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> 
       showToast(t(lang, 'viewerSentSuccess'), 'success');
     } else if (showModalOnFailure) {
       ppModal.classList.remove('hidden');
-    } else {
-      showToast(t(lang, 'modalNotRunningTitle'));
     }
   } catch (error) {
     reportPageError('bridge.compose', error);
     showToast(t(lang, 'viewerExportFailed'));
   } finally {
     sendPrintPilotBtn.disabled = false;
-    sendPrintPilotBtn.textContent = t(lang, 'viewerSendPrintPilot');
+    sendPrintPilotBtn.removeAttribute('aria-busy');
+    labelIconButton(sendPrintPilotBtn, t(lang, 'viewerSendPrintPilot'));
   }
+}
+
+function labelIconButton(button: HTMLButtonElement, label: string): void {
+  button.title = label;
+  button.setAttribute('aria-label', label);
 }
 
 function applyTranslations(): void {
@@ -567,7 +581,7 @@ function applyTranslations(): void {
   downloadPngBtn.textContent = t(lang, 'viewerDownloadPng');
   downloadJpgBtn.textContent = t(lang, 'viewerDownloadJpg');
   copyBtn.textContent = t(lang, 'viewerCopyImage');
-  sendPrintPilotBtn.textContent = t(lang, 'viewerSendPrintPilot');
+  labelIconButton(sendPrintPilotBtn, t(lang, 'viewerSendPrintPilot'));
   smartSplitPill.textContent = t(lang, 'viewerSmartSplitBadge');
   zoomBtn.textContent = fitWidthMode ? t(lang, 'viewerZoomActual') : t(lang, 'viewerZoomFit');
   settingsBtn.textContent = t(lang, 'viewerSettings');
@@ -575,15 +589,16 @@ function applyTranslations(): void {
   privacyNote.textContent = t(lang, 'viewerPrivacyNote');
 
   // Editor toolbar translations
-  $('toolSelectBtn').textContent = t(lang, 'editorToolSelect');
-  $('toolCropBtn').textContent = t(lang, 'editorToolCrop');
-  $('toolBlurBtn').textContent = t(lang, 'editorToolBlur');
-  $('toolRedactBtn').textContent = t(lang, 'editorToolRedact');
-  $('toolHighlightBtn').textContent = t(lang, 'editorToolHighlight');
-  $('toolArrowBtn').textContent = t(lang, 'editorToolArrow');
-  $('toolRectBtn').textContent = t(lang, 'editorToolRect');
-  $('toolTextBtn').textContent = t(lang, 'editorToolText');
-  $('toolStepBtn').textContent = t(lang, 'editorToolStep');
+  labelIconButton($('toolSelectBtn'), t(lang, 'editorToolSelect'));
+  labelIconButton($('toolCropBtn'), t(lang, 'editorToolCrop'));
+  labelIconButton($('toolBlurBtn'), t(lang, 'editorToolBlur'));
+  labelIconButton($('toolRedactBtn'), t(lang, 'editorToolRedact'));
+  labelIconButton($('toolHighlightBtn'), t(lang, 'editorToolHighlight'));
+  labelIconButton($('toolArrowBtn'), t(lang, 'editorToolArrow'));
+  labelIconButton($('toolRectBtn'), t(lang, 'editorToolRect'));
+  labelIconButton($('toolTextBtn'), t(lang, 'editorToolText'));
+  labelIconButton($('toolStepBtn'), t(lang, 'editorToolStep'));
+  floatingTextInput.setAttribute('aria-label', t(lang, 'editorToolText'));
   applyCropBtn.textContent = t(lang, 'editorApplyCrop');
   cancelCropBtn.textContent = t(lang, 'editorCancelCrop');
   clearCropBtn.textContent = t(lang, 'editorClearCrop');
@@ -701,6 +716,8 @@ function bindEvents(): void {
     if (!getActiveCapture()) return;
 
     if (activeTool === 'text') {
+      // Keep the pointer's default focus change from blurring the new input.
+      e.preventDefault();
       closeFloatingText(true);
       openFloatingTextAt(e);
       return;
@@ -776,11 +793,14 @@ function bindEvents(): void {
 
   // Floating text input events
   floatingTextInput.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
+      e.stopPropagation();
       closeFloatingText(true);
     } else if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       closeFloatingText(false);
     }
   });
@@ -983,7 +1003,7 @@ async function init(): Promise<void> {
   }
 
   if (settings.autoSendToPrintPilot && isWindowsPlatform()) {
-    void handleSendToPrintPilot(true);
+    void handleSendToPrintPilot(false);
   }
 }
 

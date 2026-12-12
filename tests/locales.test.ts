@@ -9,16 +9,12 @@ import esMessages from '../public/_locales/es/messages.json';
 import frMessages from '../public/_locales/fr/messages.json';
 import itMessages from '../public/_locales/it/messages.json';
 import jaMessages from '../public/_locales/ja/messages.json';
-import koMessages from '../public/_locales/ko/messages.json';
 import nlMessages from '../public/_locales/nl/messages.json';
 import plMessages from '../public/_locales/pl/messages.json';
 import ptBrMessages from '../public/_locales/pt_BR/messages.json';
 import roMessages from '../public/_locales/ro/messages.json';
-import ruMessages from '../public/_locales/ru/messages.json';
 import svMessages from '../public/_locales/sv/messages.json';
 import trMessages from '../public/_locales/tr/messages.json';
-import ukMessages from '../public/_locales/uk/messages.json';
-import zhCnMessages from '../public/_locales/zh_CN/messages.json';
 import {
   DICT,
   formatPaperSizeName,
@@ -48,10 +44,6 @@ const STORE_LOCALES: Record<ResolvedLanguage, StoreMessages> = {
   sv: svMessages,
   ja: jaMessages,
   ar: arMessages,
-  ru: ruMessages,
-  uk: ukMessages,
-  zh_CN: zhCnMessages,
-  ko: koMessages,
 };
 
 function extractPlaceholders(str: string): string[] {
@@ -60,19 +52,19 @@ function extractPlaceholders(str: string): string[] {
     .sort();
 }
 
-describe('19-language localization & store manifest validation', () => {
-  it('supports all 13 PrintPilot app languages plus Japanese, Arabic, and 4 bonus languages', () => {
+describe('15-language localization & store manifest validation', () => {
+  it('matches the 13 PrintPilot Desktop languages and adds Japanese and Arabic', () => {
     const codes = SUPPORTED_LANGUAGES.map((l) => l.code);
-    expect(codes).toHaveLength(19);
+    expect(codes).toHaveLength(15);
     expect(codes).toEqual([
       'en',
-      'tr',
       'de',
       'fr',
       'es',
       'pt_BR',
       'it',
       'nl',
+      'tr',
       'pl',
       'ro',
       'bg',
@@ -80,10 +72,6 @@ describe('19-language localization & store manifest validation', () => {
       'sv',
       'ja',
       'ar',
-      'ru',
-      'uk',
-      'zh_CN',
-      'ko',
     ]);
   });
 
@@ -132,7 +120,9 @@ describe('19-language localization & store manifest validation', () => {
     expect(resolveLanguage('auto', 'tr-TR')).toBe('tr');
     expect(resolveLanguage('auto', 'pt-PT')).toBe('pt_BR');
     expect(resolveLanguage('auto', 'pt-BR')).toBe('pt_BR');
-    expect(resolveLanguage('auto', 'zh-Hans-CN')).toBe('zh_CN');
+    expect(resolveLanguage('auto', 'zh-Hans-CN')).toBe('en');
+    expect(resolveLanguage('auto', 'uk-UA')).toBe('en');
+    expect(resolveLanguage('uk', 'tr-TR')).toBe('tr');
     expect(resolveLanguage('auto', 'ja-JP')).toBe('ja');
     expect(resolveLanguage('auto', 'ar-SA')).toBe('ar');
     expect(resolveLanguage('auto', 'ro-RO')).toBe('ro');

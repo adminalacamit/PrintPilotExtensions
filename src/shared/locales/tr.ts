@@ -61,7 +61,8 @@ export const TR: Record<I18nKey, string> = {
   paperOrientationLandscape: 'yatay',
   paperFullImage: 'Tam görüntü (tek parça uzun PDF)',
   editorToggle: 'Düzenle',
-  editorToolSelect: 'Seç',
+  editorToolSelect: 'Görüntüle',
+  editorHintView: 'Düzenleme araçları duraklatıldı. Görüntüyü kaydırarak inceleyin.',
   editorToolCrop: 'Kırp',
   editorToolBlur: 'Bulanıklaştır',
   editorToolHighlight: 'Vurgula',
@@ -90,7 +91,7 @@ export const TR: Record<I18nKey, string> = {
   editorHintArrow: 'Başlangıçtan hedefe doğru sürükleyerek ok çizin.',
   editorHintRect: 'İşaretlemek için dikdörtgen kutu çizin.',
   editorHintText: 'Metin notu eklemek için görüntüde herhangi bir yere tıklayın.',
-  modalNotRunningTitle: 'PrintPilot masaüstü uygulaması algılanamadı',
+  modalNotRunningTitle: 'PrintPilot gönderim köprüsüne bağlanılamadı',
   modalNotRunningBody:
     'Yakaladığınız PDF’leri dosya kaydedip eklemekle uğraşmadan tek tıkla Gmail, Microsoft 365, SMTP veya WhatsApp üzerinden gönderin.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const TR: Record<I18nKey, string> = {
     'Açık olduğunda, tam sayfa yakalanır yakalanmaz PDF oluşturulur ve PrintPilot Gönder ekranına eklenir.',
   optionsBridgeStatus: 'Masaüstü bağlantısı',
   optionsBridgeConnected: 'PrintPilot v{version} bağlı',
-  optionsBridgeDisconnected: '{url} adresinde algılanamadı',
+  optionsBridgeDisconnected: '{url} adresindeki gönderim köprüsüne bağlanılamadı',
   optionsBridgeTest: 'Bağlantıyı test et',
   optionsBridgeChecking: 'Kontrol ediliyor...',
   optionsBridgeUrl: 'Yerel köprü adresi',

@@ -61,7 +61,8 @@ export const BG: Record<I18nKey, string> = {
   paperOrientationLandscape: 'пейзаж',
   paperFullImage: 'Цяло изображение (една непрекъсната PDF страница)',
   editorToggle: 'Редактирай',
-  editorToolSelect: 'Ръка',
+  editorToolSelect: 'Преглед',
+  editorHintView: 'Превъртайте снимката с временно спрени инструменти за редактиране.',
   editorToolCrop: 'Изрежи',
   editorToolBlur: 'Размажи',
   editorToolHighlight: 'Маркирай',
@@ -90,7 +91,7 @@ export const BG: Record<I18nKey, string> = {
   editorHintArrow: 'Плъзнете от началото към целта, за да начертаете стрелка.',
   editorHintRect: 'Плъзнете, за да начертаете рамка.',
   editorHintText: 'Кликнете някъде върху снимката, за да добавите текстова бележка.',
-  modalNotRunningTitle: 'Настолното приложение PrintPilot не е открито',
+  modalNotRunningTitle: 'Няма връзка с моста на PrintPilot',
   modalNotRunningBody:
     'Изпращайте PDF директно през Gmail, Microsoft 365, SMTP или WhatsApp с един клик — без ръчно запазване.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const BG: Record<I18nKey, string> = {
     'Веднага генерира PDF и го прикачва в прозореца за изпращане на PrintPilot.',
   optionsBridgeStatus: 'Връзка с приложението',
   optionsBridgeConnected: 'Свързано с PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Не е открито на {url}',
+  optionsBridgeDisconnected: 'Мостът не е достъпен на {url}',
   optionsBridgeTest: 'Тест на връзката',
   optionsBridgeChecking: 'Проверка...',
   optionsBridgeUrl: 'Локален bridge URL',

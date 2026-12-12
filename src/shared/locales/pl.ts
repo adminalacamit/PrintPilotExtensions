@@ -61,7 +61,8 @@ export const PL: Record<I18nKey, string> = {
   paperOrientationLandscape: 'poziomo',
   paperFullImage: 'Pełny obraz (jedna ciągła strona PDF)',
   editorToggle: 'Edytuj',
-  editorToolSelect: 'Rączka',
+  editorToolSelect: 'Wyświetl',
+  editorHintView: 'Przewijaj zrzut z wstrzymanymi narzędziami edycji.',
   editorToolCrop: 'Przytnij',
   editorToolBlur: 'Rozmyj',
   editorToolHighlight: 'Zakreśl',
@@ -90,7 +91,7 @@ export const PL: Record<I18nKey, string> = {
   editorHintArrow: 'Przeciągnij od początku do celu, aby narysować strzałkę.',
   editorHintRect: 'Przeciągnij, aby narysować ramkę.',
   editorHintText: 'Kliknij w dowolnym miejscu zrzutu, aby dodać tekst.',
-  modalNotRunningTitle: 'Nie wykryto aplikacji PrintPilot',
+  modalNotRunningTitle: 'Nie można połączyć się z mostem PrintPilot',
   modalNotRunningBody:
     'Wysyłaj pliki PDF przez Gmail, Microsoft 365, SMTP lub WhatsApp jednym kliknięciem — bez ręcznego zapisywania.',
   modalNotRunningAlreadyInstalled:
@@ -165,7 +166,7 @@ export const PL: Record<I18nKey, string> = {
     'Natychmiast generuje PDF i załącza go w oknie wysyłania PrintPilot.',
   optionsBridgeStatus: 'Połączenie z aplikacją',
   optionsBridgeConnected: 'Połączono z PrintPilot v{version}',
-  optionsBridgeDisconnected: 'Nie wykryto pod {url}',
+  optionsBridgeDisconnected: 'Most jest niedostępny pod adresem {url}',
   optionsBridgeTest: 'Testuj połączenie',
   optionsBridgeChecking: 'Sprawdzanie...',
   optionsBridgeUrl: 'Lokalny adres mostka',
