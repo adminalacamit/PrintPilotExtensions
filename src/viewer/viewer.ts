@@ -88,6 +88,7 @@ const modalNote = $<HTMLParagraphElement>('modalNote');
 const modalDownloadAppBtn = $<HTMLAnchorElement>('modalDownloadAppBtn');
 const modalRetryBtn = $<HTMLButtonElement>('modalRetryBtn');
 const modalPdfFallbackBtn = $<HTMLButtonElement>('modalPdfFallbackBtn');
+const modalReportProblemLink = $<HTMLAnchorElement>('modalReportProblemLink');
 const modalCloseBtn = $<HTMLButtonElement>('modalCloseBtn');
 
 type SizePreset = 's' | 'm' | 'l';
@@ -623,6 +624,7 @@ function applyTranslations(): void {
   modalDownloadAppBtn.textContent = t(lang, 'modalDownloadPrintPilot');
   modalRetryBtn.textContent = t(lang, 'modalRetrySend');
   modalPdfFallbackBtn.textContent = t(lang, 'modalDownloadPdfInstead');
+  modalReportProblemLink.textContent = t(lang, 'reportProblem');
   modalCloseBtn.textContent = t(lang, 'modalClose');
 
   populatePaperSizes();

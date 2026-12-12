@@ -34,6 +34,7 @@ export const IT: Record<I18nKey, string> = {
   popupAutoSendOff: 'Invio auto a PrintPilot: DISATTIVO',
   popupAutoDownloadOn: 'Download automatico: {format}',
   popupOpenOptions: 'Impostazioni',
+  reportProblem: 'Segnala un problema',
   viewerLoading: 'Unione screenshot a pagina intera...',
   viewerNotFound: 'Cattura non trovata o scaduta. Esegui una nuova cattura.',
   viewerDownloadPng: 'PNG',

@@ -34,6 +34,7 @@ export const TR: Record<I18nKey, string> = {
   popupAutoSendOff: 'PrintPilot’a otomatik gönder: KAPALI',
   popupAutoDownloadOn: 'Otomatik indirme: {format}',
   popupOpenOptions: 'Ayarlar',
+  reportProblem: 'Sorun bildir',
   viewerLoading: 'Tam sayfa görüntüsü birleştiriliyor...',
   viewerNotFound: 'Yakalama bulunamadı veya süresi doldu. Yeni bir tam sayfa görüntüsü yakalayın.',
   viewerDownloadPng: 'PNG',

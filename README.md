@@ -17,7 +17,7 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
 - **Built-in Image & Redaction Editor (Free):** Crop, cover sensitive areas with an opaque **Redact** rectangle, or use **Blur** for a mosaic effect. Add highlights, arrows, boxes, text notes and automatically numbered steps with **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`). Edits are applied to PNG, JPG, PDF and PrintPilot exports. The browser keeps the original capture until you delete it in the viewer or capture history expires. Selected-area captures store only the selected pixels.
 - **Flexible exports:** Download as **PDF**, **PNG**, **JPG**, or copy straight to clipboard.
 - **Optional PrintPilot Desktop integration:**
-  - Use the envelope icon in the preview toolbar to open PrintPilot's Send window with the PDF attached. Automatic handoff is enabled by default and uses `http://127.0.0.1:5077` when the Desktop extension bridge is available. You can change both settings in Options.
+  - Use the envelope icon in the preview toolbar to open PrintPilot's Send window with the PDF attached. Enable automatic handoff in Options if you want it after capture. The Desktop extension bridge uses `http://127.0.0.1:5077` by default.
   - Works completely standalone even without PrintPilot installed.
 - **Privacy-first by design:**
   - Captures are processed locally in your browser. Optional Sentry error reporting is off by default and can be enabled or disabled in Settings → Diagnostics.

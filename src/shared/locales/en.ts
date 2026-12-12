@@ -33,6 +33,7 @@ export const EN = {
   popupAutoSendOff: 'Auto-send to PrintPilot: OFF',
   popupAutoDownloadOn: 'Auto-download: {format}',
   popupOpenOptions: 'Settings',
+  reportProblem: 'Report a problem',
   // Viewer
   viewerLoading: 'Stitching full page screenshot...',
   viewerNotFound: 'Capture not found or expired. Take a new full-page screenshot to preview it here.',

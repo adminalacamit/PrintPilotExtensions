@@ -34,6 +34,7 @@ export const RO: Record<I18nKey, string> = {
   popupAutoSendOff: 'Trimitere automată la PrintPilot: OPRIT',
   popupAutoDownloadOn: 'Descărcare automată: {format}',
   popupOpenOptions: 'Setări',
+  reportProblem: 'Raportează o problemă',
   viewerLoading: 'Se combină captura întregii pagini...',
   viewerNotFound: 'Captura nu a fost găsită sau a expirat. Fă o captură nouă.',
   viewerDownloadPng: 'PNG',

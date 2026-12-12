@@ -8,6 +8,7 @@ import { loadSettings, type ExtensionSettings } from '../shared/settings';
 const brandTitle = document.getElementById('brandTitle') as HTMLDivElement;
 const brandSub = document.getElementById('brandSub') as HTMLDivElement;
 const optionsBtn = document.getElementById('optionsBtn') as HTMLButtonElement;
+const reportProblemLink = document.getElementById('reportProblemLink') as HTMLAnchorElement;
 const captureView = document.getElementById('captureView') as HTMLDivElement;
 const captureButtons = Array.from(captureView.querySelectorAll<HTMLButtonElement>('[data-capture-mode]'));
 const progressView = document.getElementById('progressView') as HTMLDivElement;
@@ -247,6 +248,7 @@ async function init(): Promise<void> {
   brandTitle.textContent = t(lang, 'appName');
   brandSub.textContent = t(lang, 'appSubtitle');
   optionsBtn.textContent = t(lang, 'popupOpenOptions');
+  reportProblemLink.textContent = t(lang, 'reportProblem');
   cancelBtn.textContent = t(lang, 'popupCancel');
   retryBtn.textContent = t(lang, 'popupRetry');
   backBtn.textContent = t(lang, 'popupCaptureModes');

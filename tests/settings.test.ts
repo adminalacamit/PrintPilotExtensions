@@ -21,17 +21,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('PrintPilot integration settings', () => {
-  it('defaults to automatic handoff on port 5077', async () => {
+  it('defaults to manual handoff on port 5077', async () => {
     await expect(loadSettings()).resolves.toMatchObject({
-      autoSendToPrintPilot: true,
+      autoSendToPrintPilot: false,
       printPilotBridgeUrl: 'http://127.0.0.1:5077',
     });
   });
 
-  it('updates the old default port and enables the new default after upgrading', async () => {
+  it('updates the old default port and keeps automatic handoff off after upgrading', async () => {
     storage[settingsKey] = { printPilotBridgeUrl: 'http://127.0.0.1:47891', autoSendToPrintPilot: false };
     await expect(loadSettings()).resolves.toMatchObject({
-      autoSendToPrintPilot: true,
+      autoSendToPrintPilot: false,
       printPilotBridgeUrl: 'http://127.0.0.1:5077',
     });
     await saveSettings({ printPilotBridgeUrl: 'http://127.0.0.1:47891' });
@@ -48,13 +48,16 @@ describe('PrintPilot integration settings', () => {
     });
   });
 
-  it('remembers an explicit opt-out when a different setting is saved', async () => {
-    storage[settingsKey] = { printPilotBridgeUrl: 'http://127.0.0.1:5077', autoSendToPrintPilot: false };
-    await expect(loadSettings()).resolves.toMatchObject({ autoSendToPrintPilot: true });
-    await saveSettings({ autoSendToPrintPilot: false });
+  it('defaults to manual handoff when an older build stored automatic handoff as the default', async () => {
+    storage[settingsKey] = { printPilotBridgeUrl: 'http://127.0.0.1:5077', autoSendToPrintPilot: true };
+    await expect(loadSettings()).resolves.toMatchObject({ autoSendToPrintPilot: false });
+  });
+
+  it('remembers an explicit opt-in when a different setting is saved', async () => {
+    await saveSettings({ autoSendToPrintPilot: true });
     await saveSettings({ trimSideMargins: false });
     await expect(loadSettings()).resolves.toMatchObject({
-      autoSendToPrintPilot: false,
+      autoSendToPrintPilot: true,
       trimSideMargins: false,
     });
   });

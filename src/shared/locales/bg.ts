@@ -34,6 +34,7 @@ export const BG: Record<I18nKey, string> = {
   popupAutoSendOff: 'Автоматично изпращане към PrintPilot: ИЗКЛ.',
   popupAutoDownloadOn: 'Автоматично изтегляне: {format}',
   popupOpenOptions: 'Настройки',
+  reportProblem: 'Докладване на проблем',
   viewerLoading: 'Обединяване на снимката на цялата страница...',
   viewerNotFound: 'Снимката не е намерена или е изтекла. Направете нова снимка.',
   viewerDownloadPng: 'PNG',

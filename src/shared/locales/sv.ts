@@ -34,6 +34,7 @@ export const SV: Record<I18nKey, string> = {
   popupAutoSendOff: 'Skicka automatiskt till PrintPilot: AV',
   popupAutoDownloadOn: 'Automatisk nedladdning: {format}',
   popupOpenOptions: 'Inställningar',
+  reportProblem: 'Rapportera ett problem',
   viewerLoading: 'Fog samman helsideskärmdump...',
   viewerNotFound: 'Skärmdumpen hittades inte eller har gått ut. Ta en ny skärmdump.',
   viewerDownloadPng: 'PNG',

@@ -34,6 +34,7 @@ export const PL: Record<I18nKey, string> = {
   popupAutoSendOff: 'Auto-wysyłanie do PrintPilot: WYŁ.',
   popupAutoDownloadOn: 'Auto-pobieranie: {format}',
   popupOpenOptions: 'Ustawienia',
+  reportProblem: 'Zgłoś problem',
   viewerLoading: 'Łączenie zrzutu całej strony...',
   viewerNotFound: 'Nie znaleziono zrzutu lub wygasł. Wykonaj nowy zrzut.',
   viewerDownloadPng: 'PNG',

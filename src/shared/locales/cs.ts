@@ -34,6 +34,7 @@ export const CS: Record<I18nKey, string> = {
   popupAutoSendOff: 'Auto-odesílání do PrintPilot: VYP',
   popupAutoDownloadOn: 'Automatické stažení: {format}',
   popupOpenOptions: 'Nastavení',
+  reportProblem: 'Nahlásit problém',
   viewerLoading: 'Spojování snímku celé stránky...',
   viewerNotFound: 'Snímek nenalezen nebo vypršel. Pořiďte nový snímek.',
   viewerDownloadPng: 'PNG',

@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   autoDownloadFormat: 'image',
   fitClipboardToGoogleDocs: true,
   enableIframeScrolling: false,
-  autoSendToPrintPilot: true,
+  autoSendToPrintPilot: false,
   printPilotBridgeUrl: DEFAULT_BRIDGE_URL,
   captureDelayMs: 550,
   language: 'auto',

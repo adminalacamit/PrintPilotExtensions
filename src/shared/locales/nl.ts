@@ -34,6 +34,7 @@ export const NL: Record<I18nKey, string> = {
   popupAutoSendOff: 'Auto-verzenden naar PrintPilot: UIT',
   popupAutoDownloadOn: 'Auto-download: {format}',
   popupOpenOptions: 'Instellingen',
+  reportProblem: 'Een probleem melden',
   viewerLoading: 'Volledige schermafbeelding samenvoegen...',
   viewerNotFound: 'Opname niet gevonden of verlopen. Maak een nieuwe opname.',
   viewerDownloadPng: 'PNG',

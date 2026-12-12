@@ -34,6 +34,7 @@ export const JA: Record<I18nKey, string> = {
   popupAutoSendOff: 'PrintPilot 自動送信: オフ',
   popupAutoDownloadOn: '自動ダウンロード: {format}',
   popupOpenOptions: '設定',
+  reportProblem: '問題を報告',
   viewerLoading: 'フルページスクリーンショットを結合中...',
   viewerNotFound: 'キャプチャが見つからないか期限切れです。新しくキャプチャしてください。',
   viewerDownloadPng: 'PNG',

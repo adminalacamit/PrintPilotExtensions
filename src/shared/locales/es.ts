@@ -34,6 +34,7 @@ export const ES: Record<I18nKey, string> = {
   popupAutoSendOff: 'Envío automático a PrintPilot: NO',
   popupAutoDownloadOn: 'Descarga automática: {format}',
   popupOpenOptions: 'Ajustes',
+  reportProblem: 'Informar de un problema',
   viewerLoading: 'Uniendo captura de página completa...',
   viewerNotFound: 'Captura no encontrada o expirada. Realiza una nueva captura.',
   viewerDownloadPng: 'PNG',

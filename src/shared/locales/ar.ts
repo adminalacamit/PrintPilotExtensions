@@ -34,6 +34,7 @@ export const AR: Record<I18nKey, string> = {
   popupAutoSendOff: 'الإرسال التلقائي إلى PrintPilot: متوقف',
   popupAutoDownloadOn: 'التنزيل التلقائي: {format}',
   popupOpenOptions: 'الإعدادات',
+  reportProblem: 'الإبلاغ عن مشكلة',
   viewerLoading: 'جارٍ دمج لقطة الصفحة كاملة...',
   viewerNotFound: 'اللقطة غير موجودة أو انتهت صلاحيتها. التقط صورة جديدة للمعاينة هنا.',
   viewerDownloadPng: 'PNG',
