@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const AR: Record<I18nKey, string> = {
+  popupModeElement: 'التقاط عنصر',
+  popupElementHint: 'انقر على عنصر · Esc للإلغاء',
+  popupTimer: 'المؤقت',
+  popupRecent: 'آخر اللقطات الأصلية دون تعديلات',
+  editorToolPen: 'قلم',
+  editorToolEllipse: 'شكل بيضاوي',
   popupModeFull: 'التقاط الصفحة كاملة',
   popupModeVisible: 'التقاط الجزء الظاهر',
   popupModeRegion: 'التقاط منطقة محددة',

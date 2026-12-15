@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PrintPilot Full Page Capture</title>
     <style>
-      body {
-        width: 320px;
+      html body {
+        width: 360px;
         background: var(--surface);
         padding: 16px;
       }
@@ -52,6 +52,22 @@
         display: grid;
         gap: 8px;
       }
+
+      .timer, .recent-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .timer select { padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; }
+      details { border-top: 1px solid var(--border); padding-top: 10px; font-size: 12px; }
+      summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+      #recentList { max-height: 155px; overflow-y: auto; margin-top: 6px; }
+      .recent-row a { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text); }
+      .recent-row small { display: block; color: var(--text-muted); }
+      .recent-row { padding-block: 5px; }
+      .recent-row button { color: var(--danger); padding: 6px; }
 
       .status-row {
         display: flex;
@@ -181,6 +197,14 @@
       <button type="button" class="btn btn-primary" data-capture-mode="full"></button>
       <button type="button" class="btn" data-capture-mode="visible"></button>
       <button type="button" class="btn" data-capture-mode="region"></button>
+      <button type="button" class="btn" data-capture-mode="element"></button>
+      <label class="timer"><span id="timerLabel"></span>
+        <select id="timer">
+          <option value="0">0 s</option><option value="3">3 s</option>
+          <option value="5">5 s</option><option value="10">10 s</option>
+        </select>
+      </label>
+      <details id="recent"><summary id="recentLabel"></summary><div id="recentList"></div></details>
     </div>
 
     <div id="progressView" class="card hidden" role="status">

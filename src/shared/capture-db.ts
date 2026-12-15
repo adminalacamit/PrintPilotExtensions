@@ -96,3 +96,25 @@ export async function deleteCaptureRecord(id: string): Promise<void> {
     db.close();
   }
 }
+
+export async function listRecentCaptures(): Promise<Pick<CaptureRecord, 'id' | 'title' | 'capturedAtIso'>[]> {
+  const db = await openDb();
+  try {
+    return await new Promise((resolve, reject) => {
+      const rows: Pick<CaptureRecord, 'id' | 'title' | 'capturedAtIso'>[] = [];
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).index('capturedAtIso').openCursor(null, 'prev');
+      tx.onabort = () => reject(tx.error);
+      req.onsuccess = () => {
+        const cursor = req.result;
+        if (!cursor) return resolve(rows);
+        const { id, title, capturedAtIso, recent } = cursor.value as CaptureRecord;
+        // Legacy records have no private-browsing marker.
+        if (recent) rows.push({ id, title, capturedAtIso });
+        cursor.continue();
+      };
+    });
+  } finally {
+    db.close();
+  }
+}

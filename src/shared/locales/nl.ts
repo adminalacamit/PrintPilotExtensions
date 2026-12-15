@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const NL: Record<I18nKey, string> = {
+  popupModeElement: 'Element vastleggen',
+  popupElementHint: 'Klik op een element · Esc om te annuleren',
+  popupTimer: 'Timer',
+  popupRecent: 'Recente originelen · onbewerkt',
+  editorToolPen: 'Pen',
+  editorToolEllipse: 'Ellips',
   popupModeFull: 'Volledige pagina vastleggen',
   popupModeVisible: 'Zichtbaar gebied vastleggen',
   popupModeRegion: 'Geselecteerd gebied vastleggen',

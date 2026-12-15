@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const TR: Record<I18nKey, string> = {
+  popupModeElement: 'Sayfadaki bir öğeyi yakala',
+  popupElementHint: 'Öğeye tıklayın · İptal için Esc',
+  popupTimer: 'Zamanlayıcı',
+  popupRecent: 'Son görüntüler · düzenlenmemiş',
+  editorToolPen: 'Kalem',
+  editorToolEllipse: 'Elips',
   popupModeFull: 'Tam sayfayı yakala',
   popupModeVisible: 'Görünür alanı yakala',
   popupModeRegion: 'Seçili alanı yakala',

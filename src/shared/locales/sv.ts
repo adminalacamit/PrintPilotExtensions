@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const SV: Record<I18nKey, string> = {
+  popupModeElement: 'Fånga ett element',
+  popupElementHint: 'Klicka på ett element · Esc för att avbryta',
+  popupTimer: 'Timer',
+  popupRecent: 'Senaste original · oredigerade',
+  editorToolPen: 'Penna',
+  editorToolEllipse: 'Ellips',
   popupModeFull: 'Fånga hela sidan',
   popupModeVisible: 'Fånga det synliga området',
   popupModeRegion: 'Fånga ett markerat område',

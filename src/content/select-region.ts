@@ -6,7 +6,7 @@ export interface ViewportRegion extends CropRect {
 }
 
 // Chrome serializes this function when injecting it, so it must be self-contained.
-export function selectRegion(hint: string): Promise<ViewportRegion | null> {
+export function selectRegion(hint: string, elementMode = false): Promise<ViewportRegion | null> {
   return new Promise((resolve) => {
     const host = document.createElement('div');
     host.style.setProperty('display', 'contents', 'important');
@@ -66,14 +66,34 @@ export function selectRegion(hint: string): Promise<ViewportRegion | null> {
       };
     }
 
+    function elementBounds(event: PointerEvent): ViewportRegion | null {
+      // A modal makes the underlying page inert. Use a non-modal overlay for hit testing.
+      dialog.style.pointerEvents = 'none';
+      const node = document.elementFromPoint(event.clientX, event.clientY);
+      dialog.style.pointerEvents = 'auto';
+      if (!node || node === document.documentElement) return null;
+      const rect = node.getBoundingClientRect();
+      const x = Math.max(0, rect.left);
+      const y = Math.max(0, rect.top);
+      const width = Math.min(innerWidth, rect.right) - x;
+      const height = Math.min(innerHeight, rect.bottom) - y;
+      if (width < 4 || height < 4) return null;
+      return { x, y, width, height, viewportWidth: innerWidth, viewportHeight: innerHeight };
+    }
+
     dialog.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || drag) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
       dialog.setPointerCapture(event.pointerId);
     });
     dialog.addEventListener('pointermove', (event) => {
-      if (drag?.id !== event.pointerId) return;
-      const { x, y, width, height } = bounds(event, drag);
+      const region = elementMode ? elementBounds(event)
+        : drag?.id === event.pointerId ? bounds(event, drag) : null;
+      box.hidden = !region;
+      if (!region) return;
+      const { x, y, width, height } = region;
+      label.textContent = Math.round(width) + ' × ' + Math.round(height) + ' px · ' + hint;
+      label.style.inset = y < 60 ? 'auto 16px 16px' : '16px 16px auto';
       Object.assign(box.style, {
         left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px`,
       });
@@ -81,9 +101,9 @@ export function selectRegion(hint: string): Promise<ViewportRegion | null> {
     });
     dialog.addEventListener('pointerup', (event) => {
       if (drag?.id !== event.pointerId) return;
-      const region = bounds(event, drag);
+      const region = elementMode ? elementBounds(event) : bounds(event, drag);
       drag = undefined;
-      if (region.width < 4 || region.height < 4) {
+      if (!region || region.width < 4 || region.height < 4) {
         box.hidden = true;
         return;
       }
@@ -98,7 +118,19 @@ export function selectRegion(hint: string): Promise<ViewportRegion | null> {
     window.addEventListener('resize', cancel);
     chrome.runtime.onMessage.addListener(onMessage);
     document.documentElement.append(host);
-    dialog.showModal();
+    if (elementMode) {
+      dialog.style.zIndex = '2147483647';
+      dialog.show();
+      dialog.tabIndex = -1;
+      dialog.focus({ preventScroll: true });
+      dialog.addEventListener('keydown', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === 'Escape') cancel();
+      });
+    } else {
+      dialog.showModal();
+    }
     timeout = window.setTimeout(cancel, 25_000);
   });
 }

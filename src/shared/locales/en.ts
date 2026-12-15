@@ -1,4 +1,10 @@
 export const EN = {
+  popupModeElement: 'Capture an element',
+  popupElementHint: 'Click an element · Esc to cancel',
+  popupTimer: 'Timer',
+  popupRecent: 'Recent originals · no edits',
+  editorToolPen: 'Pen',
+  editorToolEllipse: 'Ellipse',
   popupModeFull: 'Capture full page',
   popupModeVisible: 'Capture visible area',
   popupModeRegion: 'Capture selected area',

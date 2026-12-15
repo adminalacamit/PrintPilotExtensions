@@ -385,7 +385,7 @@ async function viewportRecord(
   };
 }
 
-async function runCapture(tabId: number, mode: CaptureMode): Promise<void> {
+async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): Promise<void> {
   if (isCapturing) return;
   isCapturing = true;
   activeCaptureCancelled = false;
@@ -410,6 +410,7 @@ async function runCapture(tabId: number, mode: CaptureMode): Promise<void> {
     const count = { current: tiles.length, total: tiles.length };
     broadcastProgress({ phase: 'saving', ...count });
     operation = 'capture.save';
+    record.recent = !tab.incognito;
     await saveCaptureRecord(record);
 
     let downloadFailed = false;
@@ -495,15 +496,35 @@ async function runCapture(tabId: number, mode: CaptureMode): Promise<void> {
 
     await assertTargetTab();
 
+    if ([3, 5, 10].includes(delaySeconds)) {
+      try {
+        for (let remaining = delaySeconds; remaining > 0; remaining--) {
+          broadcastProgress({ phase: 'preparing', current: 0, total: 1, remainingSeconds: remaining });
+          await chrome.action.setBadgeText({ tabId, text: String(remaining) });
+          await sleep(1000);
+          if (activeCaptureCancelled) {
+            broadcastProgress({ phase: 'cancelled', current: 0, total: 1 });
+            return;
+          }
+          await assertTargetTab();
+        }
+      } finally {
+        await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
+      }
+    }
+
     if (mode !== 'full') {
       let region: ViewportRegion | null = null;
-      if (mode === 'region') {
+      if (mode === 'region' || mode === 'element') {
         regionTabId = tabId;
         try {
           const [selection] = await chrome.scripting.executeScript({
             target: { tabId },
             func: selectRegion,
-            args: [t(resolveLanguage(settings.language), 'popupRegionHint')],
+            args: [
+              t(resolveLanguage(settings.language), mode === 'element' ? 'popupElementHint' : 'popupRegionHint'),
+              mode === 'element',
+            ],
           });
           region = selection?.result ?? null;
         } finally {
@@ -781,7 +802,7 @@ chrome.runtime.onMessage.addListener((message: BackgroundMessage, sender, sendRe
   }
 
   if (message.type === 'START_CAPTURE') {
-    void runCapture(message.tabId, message.mode ?? 'full');
+    void runCapture(message.tabId, message.mode ?? 'full', message.delaySeconds);
     sendResponse({ ok: true });
     return false;
   }

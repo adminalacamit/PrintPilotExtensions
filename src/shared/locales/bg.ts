@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const BG: Record<I18nKey, string> = {
+  popupModeElement: 'Заснеми елемент',
+  popupElementHint: 'Щракнете върху елемент · Esc за отказ',
+  popupTimer: 'Таймер',
+  popupRecent: 'Последни оригинали · без редакции',
+  editorToolPen: 'Писалка',
+  editorToolEllipse: 'Елипса',
   popupModeFull: 'Заснемане на цялата страница',
   popupModeVisible: 'Заснемане на видимата област',
   popupModeRegion: 'Заснемане на избрана област',

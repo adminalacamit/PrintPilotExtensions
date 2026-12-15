@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const CS: Record<I18nKey, string> = {
+  popupModeElement: 'Zachytit prvek',
+  popupElementHint: 'Klikněte na prvek · Esc pro zrušení',
+  popupTimer: 'Časovač',
+  popupRecent: 'Poslední originály · bez úprav',
+  editorToolPen: 'Pero',
+  editorToolEllipse: 'Elipsa',
   popupModeFull: 'Zachytit celou stránku',
   popupModeVisible: 'Zachytit viditelnou oblast',
   popupModeRegion: 'Zachytit vybranou oblast',

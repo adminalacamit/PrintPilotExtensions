@@ -61,6 +61,7 @@ async function setup(pageHeight = 600) {
         return undefined;
       }),
     },
+    action: { setBadgeText: vi.fn().mockResolvedValue(undefined) },
     scripting: { executeScript },
     tabs: {
       get: vi.fn().mockResolvedValue(tab),
@@ -81,8 +82,8 @@ async function setup(pageHeight = 600) {
   await import('../src/background/service-worker');
   return {
     progress, createTab, download, search, captureVisibleTab, executeScript, onActivated, sendToTab, tab,
-    start(mode: CaptureMode = 'full') {
-      const message = { type: 'START_CAPTURE', tabId: tab.id, mode } as const;
+    start(mode: CaptureMode = 'full', delaySeconds = 0) {
+      const message = { type: 'START_CAPTURE', tabId: tab.id, mode, delaySeconds } as const;
       runtimeMessage.emit(message, undefined, vi.fn());
     },
   };
@@ -100,6 +101,32 @@ afterEach(() => {
 });
 
 describe('capture workflow', () => {
+  it('aborts a countdown when the user switches tabs and clears the badge', async () => {
+    const browser = await setup();
+    browser.start('visible', 3);
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(browser.progress.at(-1)?.remainingSeconds).toBe(2);
+    browser.onActivated.emit({ windowId: browser.tab.windowId, tabId: 99 });
+    await vi.runAllTimersAsync();
+    expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ tabId: 3, text: '' });
+    expect(browser.progress.at(-1)?.phase).toBe('error');
+    expect(browser.captureVisibleTab).not.toHaveBeenCalled();
+  });
+
+  it('waits before activating element selection and respects Esc', async () => {
+    const browser = await setup();
+    browser.executeScript.mockResolvedValueOnce([{ result: null }]);
+    browser.start('element', 3);
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(browser.executeScript).not.toHaveBeenCalled();
+    await vi.runAllTimersAsync();
+    expect(browser.executeScript).toHaveBeenCalledWith(expect.objectContaining({
+      args: [expect.any(String), true],
+    }));
+    expect(browser.progress.at(-1)?.phase).toBe('cancelled');
+    expect(browser.captureVisibleTab).not.toHaveBeenCalled();
+  });
+
   it('captures the visible area as one tile without touching page scroll', async () => {
     const browser = await setup(2000);
     const close = vi.fn();

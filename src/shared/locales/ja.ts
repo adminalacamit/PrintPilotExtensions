@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const JA: Record<I18nKey, string> = {
+  popupModeElement: '要素をキャプチャ',
+  popupElementHint: '要素をクリック · Esc でキャンセル',
+  popupTimer: 'タイマー',
+  popupRecent: '最近の画像（未編集）',
+  editorToolPen: 'ペン',
+  editorToolEllipse: '楕円',
   popupModeFull: 'ページ全体をキャプチャ',
   popupModeVisible: '表示範囲をキャプチャ',
   popupModeRegion: '選択範囲をキャプチャ',

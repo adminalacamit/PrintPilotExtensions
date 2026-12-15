@@ -223,7 +223,16 @@ export function renderAnnotationsOnCanvas(
       ctx.fillStyle = ann.color;
       ctx.fillRect(lx, ly, ann.width, ann.height);
       ctx.restore();
-    } else if (ann.type === 'rect') {
+    } else if (ann.type === 'pen') {
+      ctx.save();
+      ctx.strokeStyle = ann.color;
+      ctx.lineWidth = ann.strokeWidth;
+      ctx.lineJoin = ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const point of ann.points) ctx.lineTo(point.x - offsetX, point.y - offsetY);
+      ctx.stroke();
+      ctx.restore();
+    } else if (ann.type === 'rect' || ann.type === 'ellipse') {
       const lx = ann.x - offsetX;
       const ly = ann.y - offsetY;
       if (lx + ann.width + ann.strokeWidth < 0 || ly + ann.height + ann.strokeWidth < 0) continue;
@@ -233,7 +242,11 @@ export function renderAnnotationsOnCanvas(
       ctx.lineWidth = ann.strokeWidth;
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.roundRect(lx, ly, ann.width, ann.height, Math.min(8, ann.strokeWidth * 1.5));
+      if (ann.type === 'ellipse') {
+        ctx.ellipse(lx + ann.width / 2, ly + ann.height / 2, ann.width / 2, ann.height / 2, 0, 0, Math.PI * 2);
+      } else {
+        ctx.roundRect(lx, ly, ann.width, ann.height, Math.min(8, ann.strokeWidth * 1.5));
+      }
       ctx.stroke();
       ctx.restore();
     } else if (ann.type === 'arrow') {

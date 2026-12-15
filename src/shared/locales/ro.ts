@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const RO: Record<I18nKey, string> = {
+  popupModeElement: 'Capturează un element',
+  popupElementHint: 'Clic pe un element · Esc pentru anulare',
+  popupTimer: 'Temporizator',
+  popupRecent: 'Originale recente · fără editări',
+  editorToolPen: 'Creion',
+  editorToolEllipse: 'Elipsă',
   popupModeFull: 'Capturează pagina întreagă',
   popupModeVisible: 'Capturează zona vizibilă',
   popupModeRegion: 'Capturează o zonă selectată',

@@ -20,6 +20,7 @@ export interface CaptureRecord {
   id: string;
   /** Older records without a mode are full-page captures. */
   mode?: CaptureMode;
+  recent?: boolean;
   url: string;
   title: string;
   capturedAtIso: string;
@@ -36,12 +37,13 @@ export interface CaptureRecord {
 }
 
 export type CapturePhase = 'idle' | 'preparing' | 'capturing' | 'saving' | 'done' | 'error' | 'cancelled';
-export type CaptureMode = 'full' | 'visible' | 'region';
+export type CaptureMode = 'full' | 'visible' | 'region' | 'element';
 
 export interface CaptureProgress {
   phase: CapturePhase;
   current: number;
   total: number;
+  remainingSeconds?: number;
   error?: string;
   captureId?: string;
   partialHeightCss?: { captured: number; total: number };
@@ -53,7 +55,7 @@ export interface CaptureProgress {
 }
 
 export type BackgroundMessage =
-  | { type: 'START_CAPTURE'; tabId: number; mode: CaptureMode }
+  | { type: 'START_CAPTURE'; tabId: number; mode: CaptureMode; delaySeconds?: number }
   | { type: 'CANCEL_CAPTURE' }
   | { type: 'GET_CAPTURE_PROGRESS' }
   | { type: 'REPORT_APP_ERROR'; diagnostic: unknown }

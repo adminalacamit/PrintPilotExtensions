@@ -1,4 +1,4 @@
-export type EditorTool = 'none' | 'crop' | 'redact' | 'blur' | 'highlight' | 'arrow' | 'rect' | 'text' | 'step';
+export type EditorTool = 'pen' | 'ellipse' | 'none' | 'crop' | 'redact' | 'blur' | 'highlight' | 'arrow' | 'rect' | 'text' | 'step';
 
 export interface CropRect {
   x: number;
@@ -36,7 +36,7 @@ export interface HighlightAnnotation {
 
 export interface RectAnnotation {
   id: string;
-  type: 'rect';
+  type: 'rect' | 'ellipse';
   x: number;
   y: number;
   width: number;
@@ -77,7 +77,16 @@ export interface StepAnnotation {
   fontSize: number;
 }
 
+export interface PenAnnotation {
+  id: string;
+  type: 'pen';
+  points: { x: number; y: number }[];
+  color: string;
+  strokeWidth: number;
+}
+
 export type Annotation =
+  | PenAnnotation
   | RedactAnnotation
   | BlurAnnotation
   | HighlightAnnotation
@@ -101,7 +110,9 @@ export function createEmptyEditorState(): EditorState {
 export function cloneEditorState(state: EditorState): EditorState {
   return {
     crop: state.crop ? { ...state.crop } : null,
-    annotations: state.annotations.map((ann) => ({ ...ann })),
+    annotations: state.annotations.map((ann) => ann.type === 'pen'
+      ? { ...ann, points: ann.points.map(point => ({ ...point })) }
+      : { ...ann }),
   };
 }
 

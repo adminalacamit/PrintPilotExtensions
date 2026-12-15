@@ -237,6 +237,8 @@ function updateEditorControlsState(): void {
     redact: 'editorHintRedact',
     highlight: 'editorHintHighlight',
     arrow: 'editorHintArrow',
+    pen: 'editorToolPen',
+    ellipse: 'editorToolEllipse',
     rect: 'editorHintRect',
     text: 'editorHintText',
     step: 'editorHintStep',
@@ -425,6 +427,17 @@ function buildDraftFromDrag(startView: { x: number; y: number }, endView: { x: n
   }
 
   draftCrop = null;
+  if (activeTool === 'pen') {
+    if (draftAnnotation?.type !== 'pen') {
+      draftAnnotation = {
+        type: 'pen', id: 'draft', points: [p1], color: activeColor, strokeWidth: STROKE_SIZES[activeSize],
+      };
+    }
+    const points = draftAnnotation.points;
+    const last = points[points.length - 1];
+    if (Math.hypot(p2.x - last.x, p2.y - last.y) >= 1) points.push(p2);
+    return;
+  }
   if (activeTool === 'arrow') {
     draftAnnotation = {
       id: 'draft',
@@ -457,10 +470,10 @@ function buildDraftFromDrag(startView: { x: number; y: number }, endView: { x: n
       color: activeColor,
       opacity: 0.45,
     };
-  } else if (activeTool === 'rect') {
+  } else if (activeTool === 'rect' || activeTool === 'ellipse') {
     draftAnnotation = {
       id: 'draft',
-      type: 'rect',
+      type: activeTool,
       ...box,
       color: activeColor,
       strokeWidth: STROKE_SIZES[activeSize],
@@ -596,6 +609,8 @@ function applyTranslations(): void {
   labelIconButton($('toolRedactBtn'), t(lang, 'editorToolRedact'));
   labelIconButton($('toolHighlightBtn'), t(lang, 'editorToolHighlight'));
   labelIconButton($('toolArrowBtn'), t(lang, 'editorToolArrow'));
+  labelIconButton($('toolPenBtn'), t(lang, 'editorToolPen'));
+  labelIconButton($('toolEllipseBtn'), t(lang, 'editorToolEllipse'));
   labelIconButton($('toolRectBtn'), t(lang, 'editorToolRect'));
   labelIconButton($('toolTextBtn'), t(lang, 'editorToolText'));
   labelIconButton($('toolStepBtn'), t(lang, 'editorToolStep'));
@@ -632,6 +647,11 @@ function applyTranslations(): void {
 }
 
 function bindEvents(): void {
+  const toolbar = document.querySelector<HTMLElement>('.toolbar')!;
+  new ResizeObserver(() => {
+    editorBar.style.setProperty('--toolbar-height', toolbar.offsetHeight + 'px');
+  }).observe(toolbar);
+
   editToggleBtn.addEventListener('click', () => {
     editorOpen = !editorOpen;
     editorBar.classList.toggle('hidden', !editorOpen);
@@ -714,7 +734,7 @@ function bindEvents(): void {
 
   // Canvas pointer interactions
   canvasStack.addEventListener('pointerdown', (e) => {
-    if (!editorOpen || activeTool === 'none' || e.button !== 0) return;
+    if (!e.isPrimary || !editorOpen || activeTool === 'none' || e.button !== 0) return;
     if (!getActiveCapture()) return;
 
     if (activeTool === 'text') {
@@ -745,14 +765,14 @@ function bindEvents(): void {
   });
 
   canvasStack.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
+    if (!isDragging || !e.isPrimary) return;
     const currentView = pointerEventToViewCoords(e);
     buildDraftFromDrag(dragStartView, currentView);
     scheduleDisplayRepaint();
   });
 
   const finishDrag = (e: PointerEvent) => {
-    if (!isDragging) return;
+    if (!isDragging || !e.isPrimary) return;
     isDragging = false;
     if (canvasStack.hasPointerCapture(e.pointerId)) {
       canvasStack.releasePointerCapture(e.pointerId);
@@ -775,7 +795,7 @@ function bindEvents(): void {
       draftAnnotation = null;
 
       const isLargeEnough =
-        ann.type === 'arrow'
+        ann.type === 'pen' ? ann.points.length > 1 : ann.type === 'arrow'
           ? Math.hypot(ann.x2 - ann.x1, ann.y2 - ann.y1) >= 10
           : ann.type === 'text' || ann.type === 'step'
             ? true
@@ -1004,7 +1024,7 @@ async function init(): Promise<void> {
     return;
   }
 
-  if (settings.autoSendToPrintPilot && isWindowsPlatform()) {
+  if (!params.has('recent') && settings.autoSendToPrintPilot && isWindowsPlatform()) {
     void handleSendToPrintPilot(false);
   }
 }

@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const PL: Record<I18nKey, string> = {
+  popupModeElement: 'Przechwyć element',
+  popupElementHint: 'Kliknij element · Esc anuluje',
+  popupTimer: 'Samowyzwalacz',
+  popupRecent: 'Ostatnie oryginały · bez zmian',
+  editorToolPen: 'Pióro',
+  editorToolEllipse: 'Elipsa',
   popupModeFull: 'Przechwyć całą stronę',
   popupModeVisible: 'Przechwyć widoczny obszar',
   popupModeRegion: 'Przechwyć wybrany obszar',

@@ -8,6 +8,18 @@ import {
 } from '../src/shared/editor-model';
 
 describe('editor-model', () => {
+  it('keeps pen strokes independent from the live draft across undo and redo', () => {
+    const history = new EditorHistory();
+    const points = [{ x: 5, y: 10 }, { x: 12, y: 20 }];
+    history.addAnnotation({ type: 'pen', id: '1', points, strokeWidth: 3, color: '#123456' });
+    points[0].x = 100;
+    history.addAnnotation({
+      type: 'ellipse', id: '2', x: 1, y: 1, width: 15, height: 20, color: '#123456', strokeWidth: 3,
+    });
+    expect(history.undo().annotations[0]).toMatchObject({ points: [{ x: 5, y: 10 }, { x: 12, y: 20 }] });
+    expect(history.redo().annotations[1].type).toBe('ellipse');
+  });
+
   it('normalizes dragged rectangles regardless of drag direction and clamps to bounds', () => {
     const r = normalizeRect(300, 400, 100, 50, 500, 500);
     expect(r).toEqual({ x: 100, y: 50, width: 200, height: 350 });

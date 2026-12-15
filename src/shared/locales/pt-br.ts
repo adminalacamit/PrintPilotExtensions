@@ -1,6 +1,12 @@
 import type { I18nKey } from './en';
 
 export const PT_BR: Record<I18nKey, string> = {
+  popupModeElement: 'Capturar elemento',
+  popupElementHint: 'Clique em um elemento · Esc para cancelar',
+  popupTimer: 'Temporizador',
+  popupRecent: 'Originais recentes · sem edições',
+  editorToolPen: 'Caneta',
+  editorToolEllipse: 'Elipse',
   popupModeFull: 'Capturar a página inteira',
   popupModeVisible: 'Capturar a área visível',
   popupModeRegion: 'Capturar uma área selecionada',

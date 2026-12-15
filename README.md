@@ -1,4 +1,6 @@
-# PrintPilot Full Page Capture (Chrome & Edge Extension)
+# PrintPilot Capture
+
+[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/ahaopollhmdmckmhfckpmmlhkbgdkimg)
 
 A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifest V3) extension for capturing full-page screenshots and generating clean multi-page PDFs — with optional one-click handoff to **[PrintPilot for Windows](https://alacam.it/products/printpilot)**.
 
@@ -6,7 +8,9 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
 
 ## Features (All 100% Free — No Paywalls)
 
-- **Three capture modes** — open the extension from its icon or with `Alt+Shift+P`. **Full page** scrolls, suppresses repeating sticky/fixed headers, and stitches frames at native resolution. **Visible area** saves the current viewport without scrolling. **Selected area** saves the rectangle you drag on the page. Press `Esc` to cancel the selection.
+- **Four capture modes** — open the extension from its icon or with `Alt+Shift+P`. **Full page** scrolls, suppresses repeating sticky/fixed headers, and stitches frames at native resolution. **Visible area** saves the current viewport without scrolling. **Selected area** saves the rectangle you drag on the page. **Element** captures the visible bounding box of a page element in one click. Press `Esc` to cancel selection.
+- **Timer** — choose 3, 5 or 10 seconds before starting a capture. Use Visible area to capture hover menus. Switching tabs cancels the countdown.
+- **Recent originals** — reopen or delete up to eight locally stored originals from the popup. Edits, including redactions, are not saved in this list. Previous versions and incognito captures are excluded. A successful auto-download removes its record. Reopening never triggers automatic desktop handoff.
 - **All common paper sizes (Portrait & Landscape + Continuous)**:
   - **Most Common:** A4, US Letter, US Legal (Portrait & Landscape)
   - **ISO Standard:** A3, A5, B5 (Portrait & Landscape)
@@ -14,7 +18,7 @@ A **100% free, open-source (MIT), local-first** Chrome & Microsoft Edge (Manifes
   - **Continuous:** Full image (single continuous PDF page)
 - **Smart page splitting (Free):** Analyzes horizontal pixel rows near page breaks to find clean whitespace gaps instead of slicing lines of text in half.
 - **Optional URL, timestamp & page numbers (Free):** Stamp source URL, capture date/time, and page numbers (`1 / 4`) onto exported PDFs.
-- **Built-in Image & Redaction Editor (Free):** Crop, cover sensitive areas with an opaque **Redact** rectangle, or use **Blur** for a mosaic effect. Add highlights, arrows, boxes, text notes and automatically numbered steps with **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`). Edits are applied to PNG, JPG, PDF and PrintPilot exports. The browser keeps the original capture until you delete it in the viewer or capture history expires. Selected-area captures store only the selected pixels.
+- **Built-in Image & Redaction Editor (Free):** Crop, cover sensitive areas with an opaque **Redact** rectangle, or use **Blur** for a mosaic effect. Add freehand drawings, ellipses, highlights, arrows, boxes, text notes and automatically numbered steps with **Undo/Redo** (`Ctrl+Z` / `Ctrl+Y`). Edits are applied to PNG, JPG, PDF and PrintPilot exports. The browser keeps the original capture until you delete it in the viewer or capture history expires. Selected-area captures store only the selected pixels.
 - **Flexible exports:** Download as **PDF**, **PNG**, **JPG**, or copy straight to clipboard.
 - **Optional PrintPilot Desktop integration:**
   - Use the envelope icon in the preview toolbar to open PrintPilot's Send window with the PDF attached. Enable automatic handoff in Options if you want it after capture. The Desktop extension bridge uses `http://127.0.0.1:5077` by default.

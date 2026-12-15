@@ -1,4 +1,49 @@
 import '../styles/theme.css';
+import { listRecentCaptures, deleteCaptureRecord } from '../shared/capture-db';
+
+const timer = document.getElementById('timer') as HTMLSelectElement;
+const recent = document.getElementById('recent') as HTMLDetailsElement;
+const recentList = document.getElementById('recentList')!;
+
+async function refreshRecent(): Promise<void> {
+  try {
+    const items = await listRecentCaptures();
+    recentList.replaceChildren();
+    if (!items.length) recentList.textContent = '—';
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'recent-row';
+      const link = document.createElement('a');
+      link.href = chrome.runtime.getURL('src/viewer/viewer.html?recent=1&id=' + encodeURIComponent(item.id));
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = item.title || t(lang, 'appName');
+      const date = document.createElement('small');
+      date.textContent = new Date(item.capturedAtIso).toLocaleString();
+      link.append(date);
+      const remove = document.createElement('button');
+      remove.className = 'btn';
+      remove.textContent = t(lang, 'viewerDelete');
+      remove.onclick = async () => {
+        if (!confirm(remove.textContent + ' · ' + date.textContent + '?')) return;
+        try {
+          await deleteCaptureRecord(item.id);
+          await refreshRecent();
+        } catch {
+          recentList.textContent = t(lang, 'viewerExportFailed');
+        }
+      };
+      row.append(link, remove);
+      recentList.append(row);
+    }
+  } catch {
+    recentList.textContent = t(lang, 'viewerExportFailed');
+  }
+}
+
+recent.ontoggle = () => {
+  if (recent.open) void refreshRecent();
+};
 import { observePageErrors, reportPageError } from '../shared/error-reporting';
 import type { CaptureMode, CaptureProgress, ProgressBroadcast } from '../shared/capture-types';
 import { applyDocumentLanguage, resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
@@ -101,7 +146,7 @@ function renderProgress(progress: CaptureProgress): void {
   progressView.classList.remove('hidden');
 
   if (progress.phase === 'preparing' || progress.phase === 'idle') {
-    statusText.textContent = t(lang, 'popupPreparing');
+    statusText.textContent = progress.remainingSeconds ? t(lang, 'popupTimer') + ' · ' + progress.remainingSeconds + ' s' : t(lang, 'popupPreparing');
     statusPct.textContent = '5%';
     progressFill.style.width = '5%';
   } else if (progress.phase === 'capturing') {
@@ -144,8 +189,8 @@ async function startCaptureOnActiveTab(mode: CaptureMode): Promise<void> {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id === undefined) throw new Error('No active tab found.');
     currentTabId = tab.id;
-    await chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: tab.id, mode });
-    if (mode === 'region' && errorView.classList.contains('hidden')) window.close();
+    await chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: tab.id, mode, delaySeconds: Number(timer.value) });
+    if ((mode === 'region' || mode === 'element' || Number(timer.value)) && errorView.classList.contains('hidden')) window.close();
   } catch (error) {
     reportPageError('popup.unhandled', error);
     showError(t(lang, 'popupErrorTitle'), t(lang, 'viewerExportFailed'), true);
@@ -252,7 +297,11 @@ async function init(): Promise<void> {
   cancelBtn.textContent = t(lang, 'popupCancel');
   retryBtn.textContent = t(lang, 'popupRetry');
   backBtn.textContent = t(lang, 'popupCaptureModes');
-  const modeLabels = { full: 'popupModeFull', visible: 'popupModeVisible', region: 'popupModeRegion' } as const;
+  document.getElementById('timerLabel')!.textContent = t(lang, 'popupTimer');
+  document.getElementById('recentLabel')!.textContent = t(lang, 'popupRecent');
+  const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  recent.hidden = !!activeTab?.incognito;
+  const modeLabels = { element: 'popupModeElement', full: 'popupModeFull', visible: 'popupModeVisible', region: 'popupModeRegion' } as const;
   for (const button of captureButtons) {
     button.textContent = t(lang, modeLabels[button.dataset.captureMode as CaptureMode]);
   }
@@ -290,10 +339,10 @@ async function init(): Promise<void> {
     renderProgress(state.progress);
     return;
   }
-  if (state?.progress.phase === 'error' && state.request?.mode === 'region') {
+  if (state?.progress.phase === 'error' && (state.request?.mode === 'region' || state.request?.mode === 'element')) {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id === state.request.tabId) {
-      currentMode = 'region';
+      currentMode = state.request.mode;
       currentTabId = tab.id;
       renderProgress(state.progress);
       return;
