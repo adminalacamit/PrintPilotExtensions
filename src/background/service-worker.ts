@@ -27,6 +27,7 @@ import {
   sendPdfToPrintPilot,
 } from '../shared/printpilot-bridge';
 import { loadSettings, type ExtensionSettings } from '../shared/settings';
+import { registerUninstallFeedbackUrl } from '../shared/uninstall-url';
 
 const MAX_CAPTURE_HEIGHT_CSS = 45000;
 const MAX_CAPTURE_FRAMES = 80;
@@ -55,6 +56,16 @@ function reportWorkerError(operation: Parameters<typeof makeDiagnostic>[0], erro
 if (typeof self !== 'undefined') {
   self.addEventListener('error', (event) => reportWorkerError('worker.unhandled', event.error));
   self.addEventListener('unhandledrejection', (event) => reportWorkerError('worker.unhandled', event.reason));
+}
+
+if (typeof chrome !== 'undefined' && chrome.runtime) {
+  chrome.runtime.onInstalled?.addListener(() => {
+    registerUninstallFeedbackUrl();
+  });
+  chrome.runtime.onStartup?.addListener(() => {
+    registerUninstallFeedbackUrl();
+  });
+  registerUninstallFeedbackUrl();
 }
 
 function broadcastProgress(progress: CaptureProgress): void {
