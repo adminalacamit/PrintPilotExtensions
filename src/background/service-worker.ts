@@ -8,6 +8,7 @@ import type {
   CaptureTile,
   FrameClipRect,
 } from '../shared/capture-types';
+import { narrowClipToContent } from '../shared/clip-narrow';
 import { waitForDownload } from '../shared/download';
 import { makeDiagnostic, sendErrorDiagnostic } from '../shared/error-reporting';
 import { buildDownloadPath } from '../shared/filename';
@@ -228,6 +229,8 @@ interface ScrollResponse {
   actualScrollX: number;
   actualScrollY: number;
   totalHeightCss: number;
+  /** Horizontal extent of visible content when an inner scroll container is captured. */
+  contentBounds?: { leftCss: number; rightCss: number } | null;
 }
 
 interface FrameRectResponse {
@@ -635,9 +638,12 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
 
     const { metrics } = prep;
     // Page scrolls an inner container (e.g. chat apps): crop tiles to that container.
-    if (!frameClip && targetFrameId === 0 && metrics.scrollerClip) {
+    const scrollerMode = !frameClip && targetFrameId === 0 && Boolean(metrics.scrollerClip);
+    if (scrollerMode && metrics.scrollerClip) {
       frameClip = metrics.scrollerClip;
     }
+    let contentLeft = Infinity;
+    let contentRight = -Infinity;
     const viewportHeight = Math.max(100, frameClip ? frameClip.heightCss : metrics.viewportHeightCss);
     let pageHeight = Math.max(viewportHeight, metrics.totalHeightCss);
     let totalHeight = Math.min(MAX_CAPTURE_HEIGHT_CSS, pageHeight);
@@ -667,7 +673,8 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
         {
           type: 'PP_SCROLL_TO',
           y: nextY,
-          hideFixed: frameIndex > 0,
+          // In scroll-container mode overlays (title bar, floating buttons) would repeat in every tile.
+          hideFixed: frameIndex > 0 || scrollerMode,
         },
         { frameId: targetFrameId },
       )) as ScrollResponse;
@@ -703,6 +710,10 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
           actualScrollY = settled.actualScrollY;
           pageHeight = Math.max(viewportHeight, settled.totalHeightCss);
           totalHeight = Math.min(MAX_CAPTURE_HEIGHT_CSS, pageHeight);
+          if (settled.contentBounds) {
+            contentLeft = Math.min(contentLeft, settled.contentBounds.leftCss);
+            contentRight = Math.max(contentRight, settled.contentBounds.rightCss);
+          }
         }
       } catch {
         // Keep scrollRes coordinates if frame did not respond
@@ -759,6 +770,11 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     if (activeCaptureCancelled) {
       broadcastProgress({ phase: 'cancelled', current: tiles.length, total: tiles.length });
       return;
+    }
+
+    // Wide panes often center a narrow column: crop empty side margins to the measured content.
+    if (scrollerMode && frameClip) {
+      frameClip = narrowClipToContent(frameClip, contentLeft, contentRight);
     }
 
     // Determine exact stitched height from last tile bottom

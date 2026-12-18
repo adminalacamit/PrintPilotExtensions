@@ -101,6 +101,82 @@
     };
   }
 
+  /**
+   * Elements that stay put while the scroller moves (fixed/sticky, or absolutely positioned
+   * with a containing block outside the scroller, e.g. a chat title bar or a floating button).
+   */
+  function isOverlayElement(el: HTMLElement, position: string): boolean {
+    if (position === 'fixed' || position === 'sticky') return true;
+    if (position === 'absolute' && scroller) {
+      const containingBlock = el.offsetParent;
+      return !(containingBlock && scroller.contains(containingBlock));
+    }
+    return false;
+  }
+
+  /**
+   * Horizontal extent of the real content (text, media, tables) currently visible in the scroller.
+   * Used to crop empty side margins of wide panes that center a narrow column.
+   */
+  function measureContentBounds(): { leftCss: number; rightCss: number } | null {
+    if (!scroller) return null;
+    const area = scroller.getBoundingClientRect();
+    const viewTop = Math.max(0, area.top);
+    const viewBottom = Math.min(window.innerHeight, area.bottom);
+    let left = Infinity;
+    let right = -Infinity;
+    let visited = 0;
+    const range = document.createRange();
+
+    const include = (r: DOMRect) => {
+      if (r.width <= 0 || r.height <= 0) return;
+      if (r.bottom < viewTop || r.top > viewBottom) return;
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    };
+
+    const walk = (el: HTMLElement) => {
+      if (++visited > 4000) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < viewTop || rect.top > viewBottom) return;
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') return;
+      if (el !== scroller && isOverlayElement(el, style.position)) return;
+
+      const tag = el.tagName.toLowerCase();
+      if (
+        el instanceof SVGElement ||
+        tag === 'img' ||
+        tag === 'picture' ||
+        tag === 'video' ||
+        tag === 'canvas' ||
+        tag === 'table' ||
+        tag === 'textarea' ||
+        tag === 'input'
+      ) {
+        include(rect);
+        return;
+      }
+
+      for (const node of Array.from(el.childNodes)) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (!node.textContent || !node.textContent.trim()) continue;
+          range.selectNodeContents(node);
+          include(range.getBoundingClientRect());
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          walk(node as HTMLElement);
+        }
+      }
+    };
+
+    walk(scroller);
+    if (!Number.isFinite(left) || !Number.isFinite(right)) return null;
+    return {
+      leftCss: Math.max(area.left, left),
+      rightCss: Math.min(area.right, right),
+    };
+  }
+
   function getScrollY(): number {
     return scroller ? scroller.scrollTop : window.scrollY;
   }
@@ -141,7 +217,7 @@
     scrollbarStyleEl.textContent = `
       html, body { scroll-behavior: auto !important; scrollbar-width: none !important; }
       html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-      [data-printpilot-scroller] { scrollbar-width: none !important; }
+      [data-printpilot-scroller] { scrollbar-width: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
       [data-printpilot-scroller]::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
     `;
     scroller?.setAttribute('data-printpilot-scroller', '');
@@ -177,7 +253,7 @@
       const el = all[i];
       if (el === document.documentElement || el === document.body) continue;
       const style = window.getComputedStyle(el);
-      if (style.position === 'fixed' || style.position === 'sticky') {
+      if (isOverlayElement(el, style.position)) {
         // Never hide the scroll container itself or one of its ancestors.
         if (scroller && el.contains(scroller)) continue;
         // Avoid hiding full-screen modal containers that hold the page content itself
@@ -185,6 +261,18 @@
         const coversMostOfViewport =
           rect.width >= window.innerWidth * 0.9 && rect.height >= window.innerHeight * 0.85;
         if (coversMostOfViewport) continue;
+        // Absolute overlays only matter when they sit on top of the captured scroll area.
+        if (scroller && style.position === 'absolute') {
+          const area = scroller.getBoundingClientRect();
+          const overlaps =
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.right > area.left &&
+            rect.left < area.right &&
+            rect.bottom > area.top &&
+            rect.top < area.bottom;
+          if (!overlaps) continue;
+        }
 
         hiddenFixedElements.push({
           el,
@@ -360,6 +448,7 @@
         actualScrollX: scroller ? 0 : window.scrollX,
         actualScrollY: getScrollY(),
         totalHeightCss: metrics.totalHeightCss,
+        contentBounds: measureContentBounds(),
       });
       return false;
     }
