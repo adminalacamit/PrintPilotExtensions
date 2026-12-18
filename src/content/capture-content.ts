@@ -22,6 +22,88 @@
   let scrollbarStyleEl: HTMLStyleElement | null = null;
   let hiddenFixedElements: SavedStyle[] = [];
   let fixedHidden = false;
+  /** Inner scroll container used when the page itself does not scroll (chat apps, dashboards). */
+  let scroller: HTMLElement | null = null;
+  let savedScrollerTop = 0;
+
+  function getDocumentHeight(): number {
+    const docEl = document.documentElement;
+    const body = document.body;
+    return Math.max(
+      docEl?.scrollHeight ?? 0,
+      body?.scrollHeight ?? 0,
+      docEl?.offsetHeight ?? 0,
+      body?.offsetHeight ?? 0,
+      window.innerHeight,
+    );
+  }
+
+  function isScrollableOverflow(value: string): boolean {
+    return value === 'auto' || value === 'scroll' || value === 'overlay';
+  }
+
+  /**
+   * Finds the main inner scroll container when the document itself cannot scroll.
+   * Many web apps (Lovable, ChatGPT, Slack, Notion...) keep `html/body` at viewport height
+   * and scroll a nested element, so window.scrollTo() would capture a single viewport.
+   */
+  function findInnerScroller(): HTMLElement | null {
+    if (window !== window.top) return null;
+    // Page scrolls normally: keep the classic window-based capture.
+    if (getDocumentHeight() > window.innerHeight + 8) return null;
+
+    const viewportArea = Math.max(1, window.innerWidth * window.innerHeight);
+    let best: HTMLElement | null = null;
+    let bestScore = 0;
+
+    const all = document.querySelectorAll<HTMLElement>('body *');
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i];
+      if (el.scrollHeight <= el.clientHeight + 50 || el.clientHeight < 150) continue;
+
+      const style = window.getComputedStyle(el);
+      if (!isScrollableOverflow(style.overflowY)) continue;
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const rect = el.getBoundingClientRect();
+      const visW = Math.min(window.innerWidth, rect.right) - Math.max(0, rect.left);
+      const visH = Math.min(window.innerHeight, rect.bottom) - Math.max(0, rect.top);
+      if (visW < 200 || visH < 150) continue;
+
+      const area = visW * visH;
+      // Ignore small widgets (dropdowns, code blocks, textareas).
+      if (area < viewportArea * 0.25) continue;
+
+      const score = area + Math.min(el.scrollHeight - el.clientHeight, 50_000);
+      if (score > bestScore) {
+        bestScore = score;
+        best = el;
+      }
+    }
+    return best;
+  }
+
+  function getScrollerClip(el: HTMLElement) {
+    const outerW = Math.max(1, window.innerWidth);
+    const outerH = Math.max(1, window.innerHeight);
+    const rect = el.getBoundingClientRect();
+    const leftCss = Math.max(0, Math.round(rect.left));
+    const topCss = Math.max(0, Math.round(rect.top));
+    const rightCss = Math.min(outerW, Math.round(rect.right));
+    const bottomCss = Math.min(outerH, Math.round(rect.bottom));
+    return {
+      leftCss,
+      topCss,
+      widthCss: Math.max(1, rightCss - leftCss),
+      heightCss: Math.max(1, bottomCss - topCss),
+      outerViewportWidthCss: outerW,
+      outerViewportHeightCss: outerH,
+    };
+  }
+
+  function getScrollY(): number {
+    return scroller ? scroller.scrollTop : window.scrollY;
+  }
 
   function getDocumentMetrics() {
     const docEl = document.documentElement;
@@ -33,17 +115,14 @@
       docEl?.clientWidth ?? 0,
       window.innerWidth,
     );
-    const totalHeight = Math.max(
-      docEl?.scrollHeight ?? 0,
-      body?.scrollHeight ?? 0,
-      docEl?.offsetHeight ?? 0,
-      body?.offsetHeight ?? 0,
-      window.innerHeight,
-    );
+    const totalHeight = scroller
+      ? Math.max(scroller.scrollHeight, scroller.clientHeight)
+      : getDocumentHeight();
 
     return {
       totalWidthCss: totalWidth,
       totalHeightCss: totalHeight,
+      scrollerClip: scroller ? getScrollerClip(scroller) : undefined,
       viewportWidthCss: window.innerWidth,
       viewportHeightCss: window.innerHeight,
       devicePixelRatio: window.devicePixelRatio || 1,
@@ -62,11 +141,18 @@
     scrollbarStyleEl.textContent = `
       html, body { scroll-behavior: auto !important; scrollbar-width: none !important; }
       html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+      [data-printpilot-scroller] { scrollbar-width: none !important; }
+      [data-printpilot-scroller]::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
     `;
+    scroller?.setAttribute('data-printpilot-scroller', '');
     (document.head || document.documentElement).appendChild(scrollbarStyleEl);
   }
 
   function instantScrollTo(x: number, y: number) {
+    if (scroller) {
+      scroller.scrollTop = y;
+      return;
+    }
     try {
       window.scrollTo({ left: x, top: y, behavior: 'instant' as ScrollBehavior });
     } catch {
@@ -92,6 +178,8 @@
       if (el === document.documentElement || el === document.body) continue;
       const style = window.getComputedStyle(el);
       if (style.position === 'fixed' || style.position === 'sticky') {
+        // Never hide the scroll container itself or one of its ancestors.
+        if (scroller && el.contains(scroller)) continue;
         // Avoid hiding full-screen modal containers that hold the page content itself
         const rect = el.getBoundingClientRect();
         const coversMostOfViewport =
@@ -225,9 +313,12 @@
         savedScrollX = window.scrollX;
         savedScrollY = window.scrollY;
         savedScrollBehavior = document.documentElement.style.scrollBehavior;
+        scroller = findInnerScroller();
+        savedScrollerTop = scroller ? scroller.scrollTop : 0;
         prepared = true;
       }
       document.documentElement.style.scrollBehavior = 'auto';
+      if (scroller) scroller.style.setProperty('scroll-behavior', 'auto', 'important');
 
       hideScrollbars();
       instantScrollTo(0, 0);
@@ -254,8 +345,8 @@
         const metrics = getDocumentMetrics();
         sendResponse({
           ok: true,
-          actualScrollX: window.scrollX,
-          actualScrollY: window.scrollY,
+          actualScrollX: scroller ? 0 : window.scrollX,
+          actualScrollY: getScrollY(),
           totalHeightCss: metrics.totalHeightCss,
         });
       });
@@ -266,8 +357,8 @@
       const metrics = getDocumentMetrics();
       sendResponse({
         ok: true,
-        actualScrollX: window.scrollX,
-        actualScrollY: window.scrollY,
+        actualScrollX: scroller ? 0 : window.scrollX,
+        actualScrollY: getScrollY(),
         totalHeightCss: metrics.totalHeightCss,
       });
       return false;
@@ -279,6 +370,12 @@
         restoreFixedAndStickyElements();
         restoreScrollbars();
         document.documentElement.style.scrollBehavior = savedScrollBehavior;
+        if (scroller) {
+          scroller.style.removeProperty('scroll-behavior');
+          scroller.removeAttribute('data-printpilot-scroller');
+          scroller.scrollTop = savedScrollerTop;
+          scroller = null;
+        }
         instantScrollTo(savedScrollX, savedScrollY);
       }
       sendResponse({ ok: true });

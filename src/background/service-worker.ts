@@ -218,6 +218,8 @@ interface PrepareResponse {
     title: string;
     url: string;
     isPdfViewer?: boolean;
+    /** Set when the page scrolls an inner container instead of the window. */
+    scrollerClip?: FrameClipRect;
   };
 }
 
@@ -632,6 +634,10 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     }
 
     const { metrics } = prep;
+    // Page scrolls an inner container (e.g. chat apps): crop tiles to that container.
+    if (!frameClip && targetFrameId === 0 && metrics.scrollerClip) {
+      frameClip = metrics.scrollerClip;
+    }
     const viewportHeight = Math.max(100, frameClip ? frameClip.heightCss : metrics.viewportHeightCss);
     let pageHeight = Math.max(viewportHeight, metrics.totalHeightCss);
     let totalHeight = Math.min(MAX_CAPTURE_HEIGHT_CSS, pageHeight);
