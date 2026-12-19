@@ -27,6 +27,8 @@ export const TR: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Bu sayfa yakalanamıyor',
   popupRestrictedBody:
     'Chrome ve Edge, tarayıcı iç sayfalarında (chrome://, edge://) ve eklenti mağazasında eklentileri kısıtlar. Normal bir web sitesi açıp tekrar deneyin.',
+  popupUrlUnreadableBody:
+    'Bu sayfanın adresi okunamadı. Yerel bir PDF ise eklenti ayrıntılarında "Dosya URL’lerine erişime izin ver" ayarını açıp tekrar deneyin.',
   popupPdfTabTitle: 'Bu sekme zaten bir PDF belgesi',
   popupPdfTabBody:
     'Tarayıcının yerleşik PDF görüntüleyicisi ekran görüntüsü eklentileriyle kaydırılamaz. Orijinal PDF dosyasını doğrudan indirip kullanabilirsiniz.',

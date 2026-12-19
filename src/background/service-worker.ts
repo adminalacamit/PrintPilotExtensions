@@ -462,6 +462,10 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     const settleDelayMs = Math.max(MIN_CAPTURE_INTERVAL_MS, settings.captureDelayMs);
     const tab = await chrome.tabs.get(tabId);
     tabUrlForError = tab.url;
+    if (!tab.url) {
+      // Chrome hides the address of file:// tabs (e.g. local PDFs) until file access is allowed.
+      throw new Error('URL_UNREADABLE');
+    }
     if (isRestrictedUrl(tab.url)) {
       throw new Error('RESTRICTED_URL');
     }
@@ -805,7 +809,7 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const isPdfErr = message === 'PDF_VIEWER_TAB';
-    if (!isPdfErr && message !== 'RESTRICTED_URL' && message !== 'CAPTURE_TAB_CHANGED') {
+    if (!isPdfErr && message !== 'RESTRICTED_URL' && message !== 'URL_UNREADABLE' && message !== 'CAPTURE_TAB_CHANGED') {
       reportWorkerError(operation, err);
     }
     broadcastProgress({

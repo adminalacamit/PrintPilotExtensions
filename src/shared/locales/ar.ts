@@ -27,6 +27,8 @@ export const AR: Record<I18nKey, string> = {
   popupRestrictedTitle: 'لا يمكن التقاط هذه الصفحة',
   popupRestrictedBody:
     'يقيّد Chrome وEdge عمل الإضافات في صفحات المتصفح الداخلية (chrome://, edge://) ومتجر الإضافات. افتح موقع ويب عادياً وحاول مجدداً.',
+  popupUrlUnreadableBody:
+    'تعذّرت قراءة عنوان هذه الصفحة. إذا كان ملف PDF محليًا، فعّل «السماح بالوصول إلى عناوين URL للملفات» في صفحة تفاصيل الإضافة ثم حاول مجددًا.',
   popupPdfTabTitle: 'علامة التبويب هذه هي ملف PDF بالفعل',
   popupPdfTabBody:
     'لا يمكن لإضافات لقطات الشاشة تمرير عارض PDF المدمج في المتصفح. نزّل ملف PDF الأصلي مباشرة.',

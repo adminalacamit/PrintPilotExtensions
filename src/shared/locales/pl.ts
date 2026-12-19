@@ -27,6 +27,8 @@ export const PL: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Nie można przechwycić tej strony',
   popupRestrictedBody:
     'Chrome i Edge ograniczają rozszerzenia na stronach wewnętrznych (chrome://, edge://) oraz w sklepie z rozszerzeniami. Otwórz zwykłą stronę i spróbuj ponownie.',
+  popupUrlUnreadableBody:
+    'Nie można odczytać adresu tej strony. Jeśli to lokalny plik PDF, włącz „Zezwalaj na dostęp do adresów URL plików” w szczegółach rozszerzenia i spróbuj ponownie.',
   popupPdfTabTitle: 'Ta karta jest już plikiem PDF',
   popupPdfTabBody:
     'Wbudowana przeglądarka PDF nie może być przewijana przez rozszerzenia zrzutów ekranu. Pobierz oryginalny plik PDF bezpośrednio.',

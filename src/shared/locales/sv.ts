@@ -27,6 +27,8 @@ export const SV: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Kan inte fånga den här sidan',
   popupRestrictedBody:
     'Chrome och Edge begränsar tillägg på interna sidor (chrome://, edge://) och i tilläggsbutiken. Öppna en vanlig webbplats och försök igen.',
+  popupUrlUnreadableBody:
+    'Sidans adress kan inte läsas. Om det är en lokal PDF, aktivera "Tillåt åtkomst till fil-URL:er" på tilläggets informationssida och försök igen.',
   popupPdfTabTitle: 'Den här fliken är redan en PDF',
   popupPdfTabBody:
     'Webbläsarens inbyggda PDF-visare kan inte skrollas av skärmdumpstillägg. Ladda ner den ursprungliga PDF-filen direkt.',

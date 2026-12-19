@@ -120,6 +120,8 @@ function renderProgress(progress: CaptureProgress): void {
   if (progress.phase === 'error') {
     if (progress.error === 'RESTRICTED_URL') {
       showError(t(lang, 'popupRestrictedTitle'), t(lang, 'popupRestrictedBody'), false);
+    } else if (progress.error === 'URL_UNREADABLE') {
+      showError(t(lang, 'popupErrorTitle'), t(lang, 'popupUrlUnreadableBody'), false);
     } else if (progress.error === 'CAPTURE_TAB_CHANGED') {
       showError(t(lang, 'popupErrorTitle'), t(lang, 'popupCaptureTabChanged'), false);
     } else if (progress.error === 'CAPTURE_SCROLL_START') {

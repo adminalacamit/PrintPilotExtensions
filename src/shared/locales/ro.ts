@@ -27,6 +27,8 @@ export const RO: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Această pagină nu poate fi capturată',
   popupRestrictedBody:
     'Chrome și Edge restricționează extensiile pe paginile interne (chrome://, edge://) și în magazinul de extensii. Deschide un site obișnuit și încearcă din nou.',
+  popupUrlUnreadableBody:
+    'Adresa acestei pagini nu poate fi citită. Dacă este un PDF local, activați „Permite accesul la adresele URL ale fișierelor” în detaliile extensiei și încercați din nou.',
   popupPdfTabTitle: 'Această filă este deja un PDF',
   popupPdfTabBody:
     'Vizualizatorul PDF integrat al browserului nu poate fi derulat de extensii. Descarcă direct fișierul PDF original.',

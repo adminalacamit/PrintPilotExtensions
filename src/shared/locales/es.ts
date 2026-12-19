@@ -27,6 +27,8 @@ export const ES: Record<I18nKey, string> = {
   popupRestrictedTitle: 'No se puede capturar esta página',
   popupRestrictedBody:
     'Chrome y Edge restringen las extensiones en páginas internas (chrome://, edge://) y la tienda de extensiones. Abre cualquier sitio web normal e inténtalo de nuevo.',
+  popupUrlUnreadableBody:
+    'No se puede leer la dirección de esta página. Si es un PDF local, activa «Permitir el acceso a URL de archivos» en los detalles de la extensión y vuelve a intentarlo.',
   popupPdfTabTitle: 'Esta pestaña ya es un PDF',
   popupPdfTabBody:
     'El visor PDF integrado del navegador no puede desplazarse con extensiones de captura. Descarga directamente el PDF original.',

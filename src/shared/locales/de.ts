@@ -27,6 +27,8 @@ export const DE: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Diese Seite kann nicht aufgenommen werden',
   popupRestrictedBody:
     'Chrome und Edge schränken Erweiterungen auf internen Browserseiten (chrome://, edge://) und im Web Store ein. Öffne eine reguläre Website und versuche es erneut.',
+  popupUrlUnreadableBody:
+    'Die Adresse dieser Seite kann nicht gelesen werden. Bei einer lokalen PDF aktivieren Sie auf der Detailseite der Erweiterung „Zugriff auf Datei-URLs zulassen“ und versuchen es erneut.',
   popupPdfTabTitle: 'Dieser Tab ist bereits ein PDF',
   popupPdfTabBody:
     'Der integrierte PDF-Viewer kann nicht von Screenshot-Erweiterungen gescrollt werden. Lade das Original-PDF direkt herunter.',

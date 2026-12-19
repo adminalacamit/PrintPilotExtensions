@@ -27,6 +27,8 @@ export const CS: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Tuto stránku nelze zachytit',
   popupRestrictedBody:
     'Chrome a Edge omezují rozšíření na interních stránkách prohlížeče (chrome://, edge://) a v obchodě s rozšířeními. Otevřete běžnou webovou stránku a zkuste to znovu.',
+  popupUrlUnreadableBody:
+    'Adresu této stránky nelze přečíst. Pokud jde o místní PDF, zapněte v podrobnostech rozšíření „Povolit přístup k adresám URL souborů“ a zkuste to znovu.',
   popupPdfTabTitle: 'Tato karta už je PDF dokument',
   popupPdfTabBody:
     'Vestavěný prohlížeč PDF nelze posouvat rozšířeními pro snímky obrazovky. Stáhněte původní PDF přímo.',

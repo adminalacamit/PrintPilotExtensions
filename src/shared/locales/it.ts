@@ -27,6 +27,8 @@ export const IT: Record<I18nKey, string> = {
   popupRestrictedTitle: 'Impossibile catturare questa pagina',
   popupRestrictedBody:
     'Chrome ed Edge limitano le estensioni sulle pagine interne (chrome://, edge://) e sul Web Store. Apri un normale sito web e riprova.',
+  popupUrlUnreadableBody:
+    'Impossibile leggere l’indirizzo di questa pagina. Se è un PDF locale, attiva "Consenti l’accesso agli URL di file" nei dettagli dell’estensione e riprova.',
   popupPdfTabTitle: 'Questa scheda è già un PDF',
   popupPdfTabBody:
     'Il visualizzatore PDF integrato del browser non può essere scorso dalle estensioni. Scarica direttamente il PDF originale.',

@@ -26,6 +26,8 @@ export const EN = {
   popupRestrictedTitle: 'Cannot capture this page',
   popupRestrictedBody:
     'Chrome and Edge restrict extensions on internal browser pages (chrome://, edge://) and the Extension Web Store. Open any regular website and try again.',
+  popupUrlUnreadableBody:
+    'This page\'s address can\'t be read. If it\'s a local PDF, open the extension\'s details page and enable "Allow access to file URLs", then try again.',
   popupPdfTabTitle: 'This tab is already a PDF',
   popupPdfTabBody:
     'Built-in browser PDF viewers cannot be scrolled by screenshot extensions. Use the viewer’s Download button or download the original PDF directly.',
