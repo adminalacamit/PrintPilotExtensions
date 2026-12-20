@@ -1,3 +1,4 @@
+import { MAX_PDF_BYTES } from './image-limits';
 import type { PaperSizeId } from './paper-sizes';
 import { DEFAULT_BRIDGE_URL, sanitizeBridgeUrl } from './settings';
 
@@ -26,7 +27,7 @@ export interface SendToPrintPilotPayload {
 export interface SendToPrintPilotResult {
   ok: boolean;
   jobId?: string;
-  errorCode?: 'NOT_RUNNING' | 'REJECTED' | 'NETWORK_ERROR';
+  errorCode?: 'TOO_LARGE' | 'REJECTED' | 'UNCONFIRMED';
   message?: string;
 }
 
@@ -106,6 +107,7 @@ export async function sendPdfToPrintPilot(
 ): Promise<SendToPrintPilotResult> {
   const safeBase = sanitizeBridgeUrl(bridgeUrl);
 
+  if (payload.pdfBytes.byteLength > MAX_PDF_BYTES) return { ok: false, errorCode: 'TOO_LARGE' };
   const form = new FormData();
   const pdfCopy = new Uint8Array(payload.pdfBytes.byteLength);
   pdfCopy.set(payload.pdfBytes);
@@ -124,38 +126,22 @@ export async function sendPdfToPrintPilot(
         method: 'POST',
         headers: {
           'X-PrintPilot-Source': 'chrome-extension',
-          'X-PrintPilot-Client-Version': '1.0.0',
+          'X-PrintPilot-Client-Version': chrome.runtime.getManifest().version,
         },
         body: form,
       },
-      10000,
+      30000,
     );
+    if (res.status === 413) return { ok: false, errorCode: 'TOO_LARGE' };
+    if (!res.ok) return { ok: false, errorCode: res.status >= 500 ? 'UNCONFIRMED' : 'REJECTED' };
 
-    if (!res.ok) {
-      let errText = `HTTP ${res.status}`;
-      try {
-        const body = (await res.json()) as { error?: string };
-        if (body.error) errText = body.error;
-      } catch {
-        // ignore JSON parse error
-      }
-      return {
-        ok: false,
-        errorCode: 'REJECTED',
-        message: errText,
-      };
+    const data = (await res.json()) as { ok?: unknown; jobId?: unknown } | null;
+    if (data?.ok === true && typeof data.jobId === 'string' &&
+        /^[a-z0-9][a-z0-9_-]{0,127}$/i.test(data.jobId)) {
+      return { ok: true, jobId: data.jobId };
     }
-
-    const data = (await res.json()) as { ok?: boolean; jobId?: string };
-    return {
-      ok: data.ok !== false,
-      jobId: data.jobId,
-    };
   } catch {
-    return {
-      ok: false,
-      errorCode: 'NOT_RUNNING',
-      message: 'PrintPilot local bridge is unreachable.',
-    };
+    // The desktop may have accepted a job before the request timed out.
   }
+  return { ok: false, errorCode: 'UNCONFIRMED' };
 }

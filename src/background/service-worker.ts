@@ -108,7 +108,7 @@ function isDownloadableHttpUrl(url: string | undefined): boolean {
 export interface DirectPdfSendResult {
   ok: boolean;
   filename?: string;
-  errorCode?: 'NOT_RUNNING' | 'FILE_ACCESS_REQUIRED' | 'FETCH_FAILED' | 'NOT_A_PDF' | 'TOO_LARGE' | 'REJECTED' | 'NETWORK_ERROR';
+  errorCode?: 'NOT_RUNNING' | 'FILE_ACCESS_REQUIRED' | 'FETCH_FAILED' | 'NOT_A_PDF' | 'TOO_LARGE' | 'REJECTED' | 'NETWORK_ERROR' | 'UNCONFIRMED';
   message?: string;
 }
 
@@ -196,7 +196,7 @@ async function handleSendOriginalPdfToPrintPilot(
     },
     settings.printPilotBridgeUrl,
   );
-  if (sendRes.errorCode === 'REJECTED' || sendRes.errorCode === 'NETWORK_ERROR') {
+  if (sendRes.errorCode === 'REJECTED' || sendRes.errorCode === 'UNCONFIRMED') {
     reportWorkerError('bridge.original_pdf', new Error());
   }
 
@@ -473,6 +473,9 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     if (mode === 'full' && isPdfUrl(tab.url)) {
       if (settings.autoSendToPrintPilot && isWindowsPlatform() && tab.url) {
         const directRes = await handleSendOriginalPdfToPrintPilot(tabId, tab.url);
+        if (directRes.errorCode === 'UNCONFIRMED' || directRes.errorCode === 'TOO_LARGE') {
+          throw new Error(directRes.errorCode);
+        }
         if (directRes.ok) {
           broadcastProgress({
             phase: 'done',
@@ -627,6 +630,9 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     if (prep.metrics.isPdfViewer) {
       if (settings.autoSendToPrintPilot && isWindowsPlatform() && tab.url) {
         const directRes = await handleSendOriginalPdfToPrintPilot(tabId, tab.url);
+        if (directRes.errorCode === 'UNCONFIRMED' || directRes.errorCode === 'TOO_LARGE') {
+          throw new Error(directRes.errorCode);
+        }
         if (directRes.ok) {
           broadcastProgress({
             phase: 'done',
@@ -808,7 +814,7 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     await saveAndOpen(record, settings, tab);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    const isPdfErr = message === 'PDF_VIEWER_TAB';
+    const isPdfErr = ['PDF_VIEWER_TAB', 'UNCONFIRMED', 'TOO_LARGE'].includes(message);
     if (!isPdfErr && message !== 'RESTRICTED_URL' && message !== 'URL_UNREADABLE' && message !== 'CAPTURE_TAB_CHANGED') {
       reportWorkerError(operation, err);
     }

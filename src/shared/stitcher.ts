@@ -1,9 +1,36 @@
 import type { CaptureRecord } from './capture-types';
-import { computeScaledDimensions, MAX_SINGLE_CANVAS_HEIGHT } from './image-limits';
+import { computeScaledDimensions, MAX_SINGLE_CANVAS_HEIGHT, MAX_STITCH_PIXELS } from './image-limits';
 import type { EncodedSlice } from './pdf-generator';
 import type { PageSlice, PixelRowProvider } from './smart-split';
 
-const MAX_CHUNK_HEIGHT_PX = 8192;
+export const MAX_CHUNK_HEIGHT_PX = 8192;
+
+// Both original and edited captures share a single bounded read-ahead buffer per reader.
+export function createPixelRows(chunks: StitchedChunk[], width: number, height: number): PixelRowProvider {
+  const bandRows = Math.max(1, Math.min(32, Math.floor(1_048_576 / (width * 4))));
+  let start = 0;
+  let end = 0;
+  let data: Uint8ClampedArray;
+  return {
+    width, height,
+    getRow(y: number) {
+      const row = Math.max(0, Math.min(height - 1, Math.floor(y)));
+      if (row < start || row >= end) {
+        const chunk = chunks[Math.floor(row / MAX_CHUNK_HEIGHT_PX)];
+        const ctx = chunk.canvas.getContext('2d', { willReadFrequently: true });
+        const localY = Math.floor((row - chunk.startY) / bandRows) * bandRows;
+        const count = Math.min(bandRows, chunk.height - localY);
+        data = ctx
+          ? ctx.getImageData(0, localY, width, count).data
+          : new Uint8ClampedArray(width * count * 4);
+        start = chunk.startY + localY;
+        end = start + count;
+      }
+      const offset = (row - start) * width * 4;
+      return data.subarray(offset, offset + width * 4);
+    },
+  };
+}
 
 export interface StitchedChunk {
   startY: number;
@@ -17,6 +44,7 @@ export interface FullImageExportOptions {
 }
 
 export interface StitchedCapture {
+  resized?: boolean;
   width: number;
   height: number;
   chunks: StitchedChunk[];
@@ -131,11 +159,15 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
     ? Math.max(1, Math.min(firstImg.naturalHeight - srcClipY, Math.round(clip.heightCss * scaleY)))
     : firstImg.naturalHeight;
 
-  const totalWidth = srcClipW;
-  const totalHeight = Math.max(
+  const nativeHeight = Math.max(
     srcClipH,
     Math.round(record.totalHeightCss * scaleY),
   );
+
+  const { width: totalWidth, height: totalHeight, resized } = computeScaledDimensions(
+    srcClipW, nativeHeight, { maxPixels: MAX_STITCH_PIXELS },
+  );
+  const ratio = totalHeight / nativeHeight;
 
   // Create vertical canvas chunks
   const chunks: StitchedChunk[] = [];
@@ -156,9 +188,10 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
   for (let i = 0; i < record.tiles.length; i++) {
     const tile = record.tiles[i];
     const img = i === 0 ? firstImg : await loadImage(tile.dataUrl);
-    const tileY = Math.round(tile.scrollY * scaleY);
+    const nativeY = Math.round(tile.scrollY * scaleY);
+    const tileY = Math.round(nativeY * ratio);
     const tileVisibleH = Math.min(srcClipH, Math.max(0, img.naturalHeight - srcClipY));
-    const tileBottom = tileY + tileVisibleH;
+    const tileBottom = Math.round((nativeY + tileVisibleH) * ratio);
 
     for (const chunk of chunks) {
       const chunkBottom = chunk.startY + chunk.height;
@@ -169,13 +202,14 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
 
       const overlapTop = Math.max(tileY, chunk.startY);
       const overlapBottom = Math.min(tileBottom, chunkBottom);
-      const srcY = srcClipY + (overlapTop - tileY);
+      const sourceRatio = tileVisibleH / (tileBottom - tileY);
+      const srcY = srcClipY + (overlapTop - tileY) * sourceRatio;
       const drawH = overlapBottom - overlapTop;
       const dstY = overlapTop - chunk.startY;
       const drawW = Math.min(srcClipW, Math.max(0, img.naturalWidth - srcClipX));
 
       if (drawH > 0 && drawW > 0) {
-        ctx.drawImage(img, srcClipX, srcY, drawW, drawH, 0, dstY, drawW, drawH);
+        ctx.drawImage(img, srcClipX, srcY, drawW, drawH * sourceRatio, 0, dstY, drawW * totalWidth / srcClipW, drawH);
       }
     }
   }
@@ -213,33 +247,8 @@ export async function stitchCaptureRecord(record: CaptureRecord): Promise<Stitch
     width: totalWidth,
     height: totalHeight,
     chunks,
-    createRowProvider(): PixelRowProvider {
-      // Cache ImageData per chunk lazily for fast smart-split scanning
-      const chunkDataCache = new Map<number, Uint8ClampedArray>();
-      return {
-        width: totalWidth,
-        height: totalHeight,
-        getRow(y: number): Uint8ClampedArray {
-          const clampedY = Math.max(0, Math.min(totalHeight - 1, y));
-          const chunkIdx = Math.min(
-            chunks.length - 1,
-            Math.floor(clampedY / MAX_CHUNK_HEIGHT_PX),
-          );
-          const chunk = chunks[chunkIdx];
-          let data = chunkDataCache.get(chunkIdx);
-          if (!data) {
-            const ctx = chunk.canvas.getContext('2d', { willReadFrequently: true });
-            data = ctx
-              ? ctx.getImageData(0, 0, chunk.canvas.width, chunk.canvas.height).data
-              : new Uint8ClampedArray(chunk.canvas.width * chunk.canvas.height * 4);
-            chunkDataCache.set(chunkIdx, data);
-          }
-          const localY = Math.max(0, Math.min(chunk.height - 1, clampedY - chunk.startY));
-          const offset = localY * totalWidth * 4;
-          return data.subarray(offset, offset + totalWidth * 4);
-        },
-      };
-    },
+    resized,
+    createRowProvider: () => createPixelRows(chunks, totalWidth, totalHeight),
     async encodeSlice(
       slice: PageSlice,
       format: 'jpeg' | 'png' = 'jpeg',

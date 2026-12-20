@@ -1,5 +1,6 @@
 import '../styles/theme.css';
-import { deleteCaptureRecord, getCaptureRecord } from '../shared/capture-db';
+import { handoffMessages } from '../shared/handoff-messages';
+import { deleteCaptureRecord, getCaptureRecord, handoffAttempts } from '../shared/capture-db';
 import { observePageErrors, reportPageError } from '../shared/error-reporting';
 import type { CaptureRecord } from '../shared/capture-types';
 import {
@@ -27,7 +28,7 @@ import {
   t,
   type ResolvedLanguage,
 } from '../shared/i18n';
-import { computeScaledDimensions, GOOGLE_DOCS_MAX_PIXELS } from '../shared/image-limits';
+import { computeScaledDimensions, GOOGLE_DOCS_MAX_PIXELS, MAX_PDF_BYTES } from '../shared/image-limits';
 import { PAPER_SIZES, type PaperSizeId } from '../shared/paper-sizes';
 import { buildPdfDocument, calculatePdfGeometry } from '../shared/pdf-generator';
 import {
@@ -60,6 +61,8 @@ const zoomBtn = $<HTMLButtonElement>('zoomBtn');
 const settingsBtn = $<HTMLButtonElement>('settingsBtn');
 const deleteBtn = $<HTMLButtonElement>('deleteBtn');
 const emptyState = $<HTMLDivElement>('emptyState');
+const handoffNotice = $<HTMLParagraphElement>('handoffNotice');
+const resizeNotice = $<HTMLParagraphElement>('resizeNotice');
 const captureNotice = $<HTMLParagraphElement>('captureNotice');
 const canvasContainer = $<HTMLDivElement>('canvasContainer');
 const canvasStack = $<HTMLDivElement>('canvasStack');
@@ -104,6 +107,26 @@ let rawStitched: StitchedCapture | null = null;
 let committedCapture: StitchedCapture | null = null;
 let detectedTrimCrop: CropRect | null = null;
 let trimApplied = false;
+let trimChecked = false;
+let revision = 0;
+let attempts = 0;
+let handedOffRevision: number | null = null;
+
+function notifyHandoff(message: string): void {
+  handoffNotice.textContent = message;
+  handoffNotice.classList.toggle('hidden', !message);
+}
+
+function contentChanged(): void {
+  revision++;
+  if (attempts > 0) notifyHandoff(handoffMessages(lang).stale);
+}
+
+function detectTrim(): void {
+  if (!rawStitched || trimChecked) return;
+  detectedTrimCrop = detectHorizontalContentBounds(rawStitched.createRowProvider());
+  trimChecked = true;
+}
 let displayCanvases: HTMLCanvasElement[] = [];
 
 const history = new EditorHistory();
@@ -223,7 +246,7 @@ function updateEditorControlsState(): void {
 
   editToggleBtn.classList.toggle('btn-edit-active', editorOpen || hasEdits(history.state));
 
-  const showTrimBtn = detectedTrimCrop !== null && history.state.crop === null;
+  const showTrimBtn = (!trimChecked || detectedTrimCrop !== null) && history.state.crop === null;
   trimSidesBtn.classList.toggle('hidden', !showTrimBtn);
   trimSidesBtn.classList.toggle('btn-edit-active', trimApplied);
   trimSidesBtn.textContent = trimApplied
@@ -253,6 +276,7 @@ function updateEditorControlsState(): void {
 function rebuildCommittedDisplay(): void {
   if (!rawStitched) return;
 
+  contentChanged();
   const effectiveCrop = getEffectiveCrop();
   const effectiveState = {
     crop: effectiveCrop,
@@ -532,6 +556,18 @@ async function handleDownloadPdf(): Promise<void> {
 async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> {
   if (!captureRecord || !getActiveCapture() || sendPrintPilotBtn.disabled) return;
   closeFloatingText(true);
+  if (draftCrop || isDragging) {
+    showToast(t(lang, 'editorApplyCrop'));
+    return;
+  }
+  const messages = handoffMessages(lang);
+  const sendingRevision = revision;
+  const changed = () => sendingRevision !== revision || isDragging || draftCrop !== null || pendingTextSourcePoint !== null;
+  if (handedOffRevision === revision) {
+    showToast(t(lang, 'viewerSentSuccess'), 'success');
+    return;
+  }
+  if (attempts && (!showModalOnFailure || !window.confirm(messages.confirm))) return;
   sendPrintPilotBtn.disabled = true;
   sendPrintPilotBtn.setAttribute('aria-busy', 'true');
   labelIconButton(sendPrintPilotBtn, t(lang, 'viewerSendingPrintPilot'));
@@ -543,14 +579,34 @@ async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> 
       return;
     }
 
+    if (changed()) return;
     const result = await generateCurrentPdf();
+    if (changed()) return;
+    if (result.bytes.byteLength > MAX_PDF_BYTES) {
+      notifyHandoff(attempts ? messages.stale + ' ' + messages.large : messages.large);
+      return;
+    }
     const filename = buildCaptureFilename(
       captureRecord.url,
       captureRecord.title,
       captureRecord.capturedAtIso,
       'pdf',
     );
-
+    if (captureRecord.recent !== false) {
+      const claimed = await handoffAttempts(captureRecord.id, attempts);
+      if (claimed === null) {
+        attempts = (await handoffAttempts(captureRecord.id)) ?? 1;
+        notifyHandoff(messages.unknown);
+        return;
+      }
+      attempts = claimed;
+    } else {
+      attempts++;
+    }
+    if (changed()) {
+      notifyHandoff(messages.stale);
+      return;
+    }
     const response = await sendPdfToPrintPilot(
       {
         pdfBytes: result.bytes,
@@ -564,14 +620,16 @@ async function handleSendToPrintPilot(showModalOnFailure = true): Promise<void> 
       settings.printPilotBridgeUrl,
     );
 
-    if (response.errorCode === 'REJECTED' || response.errorCode === 'NETWORK_ERROR') {
-      reportPageError('bridge.compose', new Error());
-    }
+    ppModal.classList.add('hidden');
     if (response.ok) {
-      ppModal.classList.add('hidden');
-      showToast(t(lang, 'viewerSentSuccess'), 'success');
-    } else if (showModalOnFailure) {
-      ppModal.classList.remove('hidden');
+      handedOffRevision = sendingRevision;
+      notifyHandoff(changed() ? messages.stale : '');
+      if (!changed()) showToast(t(lang, 'viewerSentSuccess'), 'success');
+    } else {
+      const reason = response.errorCode === 'TOO_LARGE' ? messages.large :
+        response.errorCode === 'REJECTED' ? t(lang, 'viewerExportFailed') : messages.unknown;
+      notifyHandoff(attempts > 1 || changed() ? messages.stale + ' ' + reason : reason);
+      reportPageError('bridge.compose', new Error());
     }
   } catch (error) {
     reportPageError('bridge.compose', error);
@@ -664,7 +722,11 @@ function bindEvents(): void {
   });
 
   trimSidesBtn.addEventListener('click', () => {
-    if (!detectedTrimCrop) return;
+    detectTrim();
+    if (!detectedTrimCrop) {
+      updateEditorControlsState();
+      return;
+    }
     trimApplied = !trimApplied;
     rebuildCommittedDisplay();
   });
@@ -860,7 +922,9 @@ function bindEvents(): void {
   });
 
   paperSizeSelect.addEventListener('change', async () => {
-    settings = await saveSettings({ paperSize: paperSizeSelect.value as PaperSizeId });
+    contentChanged();
+    settings.paperSize = paperSizeSelect.value as PaperSizeId;
+    await saveSettings({ paperSize: settings.paperSize });
     updateMetadataBadges();
   });
 
@@ -1000,9 +1064,20 @@ async function init(): Promise<void> {
   pageTitleEl.textContent = captureRecord.title || captureRecord.url;
   document.title = `${captureRecord.title || 'Capture'} — ${t(lang, 'appName')}`;
 
+  if (captureRecord.recent === false) {
+    // Once this private viewer owns the pixels, retain no disk history.
+    await deleteCaptureRecord(captureId);
+  } else {
+    attempts = (await handoffAttempts(captureId)) ?? 1;
+  }
   rawStitched = await stitchCaptureRecord(captureRecord);
-  detectedTrimCrop = detectHorizontalContentBounds(rawStitched.createRowProvider());
-  trimApplied = Boolean(settings.trimSideMargins && detectedTrimCrop && (captureRecord.mode ?? 'full') === 'full');
+  captureRecord.tiles = [];
+  if (rawStitched.resized) {
+    resizeNotice.textContent = handoffMessages(lang).scaled;
+    resizeNotice.classList.remove('hidden');
+  }
+  if (settings.trimSideMargins && (captureRecord.mode ?? 'full') === 'full') detectTrim();
+  trimApplied = Boolean(detectedTrimCrop);
 
   emptyState.classList.add('hidden');
   canvasContainer.classList.remove('hidden');
@@ -1024,6 +1099,10 @@ async function init(): Promise<void> {
     return;
   }
 
+  if (attempts) {
+    notifyHandoff(handoffMessages(lang).unknown);
+    return;
+  }
   if (!params.has('recent') && settings.autoSendToPrintPilot && isWindowsPlatform()) {
     void handleSendToPrintPilot(false);
   }

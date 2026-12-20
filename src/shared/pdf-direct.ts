@@ -1,6 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 
-export const MAX_DIRECT_PDF_BYTES = 50 * 1024 * 1024; // 50 MB (PrintPilot bridge spec limit)
+import { MAX_PDF_BYTES } from './image-limits';
+export const MAX_DIRECT_PDF_BYTES = MAX_PDF_BYTES;
 
 type PdfFetchResult =
   | { bytes: Uint8Array }
