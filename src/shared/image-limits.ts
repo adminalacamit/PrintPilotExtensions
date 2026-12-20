@@ -1,3 +1,5 @@
+export const MAX_PDF_BYTES = 50 * 1024 * 1024;
+export const MAX_STITCH_PIXELS = 64_000_000;
 export const GOOGLE_DOCS_MAX_PIXELS = 25_000_000;
 export const MAX_SINGLE_CANVAS_HEIGHT = 16_384;
 

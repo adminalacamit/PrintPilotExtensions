@@ -1,120 +1,145 @@
 import type { CaptureRecord } from './capture-types';
 
 const DB_NAME = 'printpilot_captures_db';
-const DB_VERSION = 1;
-const STORE_NAME = 'captures';
+const STORE = 'captures';
+const SUMMARY = 'captureSummaries';
 const MAX_STORED_CAPTURES = 8;
+const PRIVATE_TTL_MS = 15 * 60_000;
+
+type Summary = Pick<CaptureRecord, 'id' | 'title' | 'capturedAtIso' | 'recent'> & { attempts: number };
+
+function summary({ id, title, capturedAtIso, recent }: CaptureRecord): Summary {
+  return { id, title: recent ? title : '', capturedAtIso, recent, attempts: 0 };
+}
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    const req = indexedDB.open(DB_NAME, 2);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        store.createIndex('capturedAtIso', 'capturedAtIso', { unique: false });
+      const summaries = db.createObjectStore(SUMMARY, { keyPath: 'id' });
+      summaries.createIndex('capturedAtIso', 'capturedAtIso');
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, { keyPath: 'id' });
+        return;
       }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('Failed to open IndexedDB'));
-  });
-}
-
-export async function saveCaptureRecord(record: CaptureRecord): Promise<void> {
-  const db = await openDb();
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(record);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to save capture'));
-    });
-
-    // Prune oldest captures beyond MAX_STORED_CAPTURES to keep disk usage modest
-    await pruneOldCaptures(db);
-  } finally {
-    db.close();
-  }
-}
-
-async function pruneOldCaptures(db: IDBDatabase): Promise<void> {
-  const allKeys = await new Promise<Array<{ id: string; capturedAtIso: string }>>(
-    (resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).getAll();
-      req.onsuccess = () => {
-        const records = (req.result as CaptureRecord[]).map((r) => ({
-          id: r.id,
-          capturedAtIso: r.capturedAtIso,
-        }));
-        resolve(records);
-      };
-      req.onerror = () => reject(req.error);
-    },
-  );
-
-  if (allKeys.length <= MAX_STORED_CAPTURES) return;
-
-  allKeys.sort((a, b) => b.capturedAtIso.localeCompare(a.capturedAtIso));
-  const toDelete = allKeys.slice(MAX_STORED_CAPTURES);
-
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    for (const item of toDelete) {
-      store.delete(item.id);
-    }
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-}
-
-export async function getCaptureRecord(id: string): Promise<CaptureRecord | null> {
-  const db = await openDb();
-  try {
-    return await new Promise<CaptureRecord | null>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).get(id);
-      req.onsuccess = () => resolve((req.result as CaptureRecord | undefined) ?? null);
-      req.onerror = () => reject(req.error ?? new Error('Failed to read capture'));
-    });
-  } finally {
-    db.close();
-  }
-}
-
-export async function deleteCaptureRecord(id: string): Promise<void> {
-  const db = await openDb();
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(id);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to delete capture'));
-    });
-  } finally {
-    db.close();
-  }
-}
-
-export async function listRecentCaptures(): Promise<Pick<CaptureRecord, 'id' | 'title' | 'capturedAtIso'>[]> {
-  const db = await openDb();
-  try {
-    return await new Promise((resolve, reject) => {
-      const rows: Pick<CaptureRecord, 'id' | 'title' | 'capturedAtIso'>[] = [];
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).index('capturedAtIso').openCursor(null, 'prev');
-      tx.onabort = () => reject(tx.error);
-      req.onsuccess = () => {
-        const cursor = req.result;
-        if (!cursor) return resolve(rows);
-        const { id, title, capturedAtIso, recent } = cursor.value as CaptureRecord;
-        // Legacy records have no private-browsing marker.
-        if (recent) rows.push({ id, title, capturedAtIso });
+      // Upgrade v1 once, one record at a time. Normal history reads never deserialize PNGs.
+      const scan = req.transaction!.objectStore(STORE).openCursor();
+      scan.onsuccess = () => {
+        const cursor = scan.result;
+        if (!cursor) return;
+        summaries.put(summary(cursor.value));
         cursor.continue();
       };
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function transaction<T>(
+  mode: IDBTransactionMode,
+  start: (tx: IDBTransaction) => () => T,
+): Promise<T> {
+  const db = await openDb();
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const tx = db.transaction([STORE, SUMMARY], mode);
+      tx.onabort = () => reject(tx.error);
+      try {
+        const result = start(tx);
+        tx.oncomplete = () => resolve(result());
+      } catch (error) {
+        tx.abort();
+        reject(error);
+      }
     });
   } finally {
     db.close();
   }
+}
+
+function remove(tx: IDBTransaction, id: string): void {
+  tx.objectStore(STORE).delete(id);
+  tx.objectStore(SUMMARY).delete(id);
+}
+
+function expired(row: Summary): boolean {
+  return row.recent === false && Date.parse(row.capturedAtIso) < Date.now() - PRIVATE_TTL_MS;
+}
+
+export function saveCaptureRecord(record: CaptureRecord): Promise<void> {
+  return transaction('readwrite', (tx) => {
+    tx.objectStore(STORE).add(record);
+    const summaries = tx.objectStore(SUMMARY);
+    summaries.add(summary(record));
+    const scan = summaries.index('capturedAtIso').openCursor(null, 'prev');
+    let count = 0;
+    scan.onsuccess = () => {
+      const cursor = scan.result;
+      if (!cursor) return;
+      const row: Summary = cursor.value;
+      if (expired(row) || ++count > MAX_STORED_CAPTURES) remove(tx, row.id);
+      cursor.continue();
+    };
+    return () => undefined;
+  });
+}
+
+export function getCaptureRecord(id: string): Promise<CaptureRecord | null> {
+  return transaction('readwrite', (tx) => {
+    let capture: CaptureRecord | null = null;
+    const meta = tx.objectStore(SUMMARY).get(id);
+    meta.onsuccess = () => {
+      if (!meta.result) return;
+      if (expired(meta.result)) return remove(tx, id);
+      const req = tx.objectStore(STORE).get(id);
+      req.onsuccess = () => { capture = req.result ?? null; };
+    };
+    return () => capture;
+  });
+}
+
+export function deleteCaptureRecord(id: string): Promise<void> {
+  return transaction('readwrite', (tx) => {
+    remove(tx, id);
+    return () => undefined;
+  });
+}
+
+export function listRecentCaptures(): Promise<Pick<CaptureRecord, 'id' | 'title' | 'capturedAtIso'>[]> {
+  return transaction('readwrite', (tx) => {
+    const rows: Pick<CaptureRecord, 'id' | 'title' | 'capturedAtIso'>[] = [];
+    const req = tx.objectStore(SUMMARY).index('capturedAtIso').openCursor(null, 'prev');
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (!cursor) return;
+      const row: Summary = cursor.value;
+      if (expired(row)) remove(tx, row.id);
+      else if (row.recent) rows.push({ id: row.id, title: row.title, capturedAtIso: row.capturedAtIso });
+      cursor.continue();
+    };
+    return () => rows;
+  });
+}
+
+// Compare-and-set in one transaction. Reloads and other tabs cannot repeat a handoff
+// silently, including when the browser stopped before receiving the desktop response.
+export function handoffAttempts(id: string, expected?: number): Promise<number | null> {
+  return transaction(expected === undefined ? 'readonly' : 'readwrite', (tx) => {
+    const store = tx.objectStore(SUMMARY);
+    const req = store.get(id);
+    let result: number | null = null;
+    req.onsuccess = () => {
+      const row: Summary | undefined = req.result;
+      if (!row) return;
+      if (expected !== undefined) {
+        if (row.attempts !== expected) return;
+        row.attempts++;
+        store.put(row);
+      }
+      result = row.attempts;
+    };
+    return () => result;
+  });
 }

@@ -61,7 +61,7 @@ Receives a generated PDF and opens PrintPilot's Send window with the PDF pre-att
 **Validation recommended on PrintPilot Desktop:**
 
 1. Verify remote endpoint is loopback (`IPAddress.IsLoopback`).
-2. Reject bodies larger than `50 MB` (`413 Payload Too Large`).
+2. Reject PDFs larger than `50 MiB` (`413 Payload Too Large`).
 3. Verify the uploaded `file` starts with `%PDF-` magic bytes (`400 Bad Request` otherwise).
 4. Sanitize `filename` (strip path separators) and save into PrintPilot's temp spool folder.
 5. Open/bring PrintPilot's Send window to the foreground with that PDF attached.
@@ -76,6 +76,10 @@ Receives a generated PDF and opens PrintPilot's Send window with the PDF pre-att
 ```
 
 ---
+
+The extension reads the client version from the active browser manifest. It checks for a positive `ok` and a job identifier containing 1–128 ASCII letters, digits, underscores or hyphens, starting with a letter or digit. An invalid success response, timeout (30 seconds), network failure or server error leaves the result unconfirmed. Do not retry automatically.
+
+Editing a capture does not update a previously opened draft. The viewer tracks attempted transfers, blocks automatic repeats, and asks the user to close the previous draft without sending before explicitly handing off the updated PDF.
 
 ## Reference Windows (.NET / C#) Listener Sketch
 

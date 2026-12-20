@@ -1,4 +1,5 @@
 import '../styles/theme.css';
+import { handoffMessages } from '../shared/handoff-messages';
 import { listRecentCaptures, deleteCaptureRecord } from '../shared/capture-db';
 
 const timer = document.getElementById('timer') as HTMLSelectElement;
@@ -116,6 +117,7 @@ async function checkAndEnableDirectPdfSend(): Promise<void> {
   }
 }
 
+let uncertainPdf = false;
 function renderProgress(progress: CaptureProgress): void {
   if (progress.phase === 'error') {
     if (progress.error === 'RESTRICTED_URL') {
@@ -126,6 +128,13 @@ function renderProgress(progress: CaptureProgress): void {
       showError(t(lang, 'popupErrorTitle'), t(lang, 'popupCaptureTabChanged'), false);
     } else if (progress.error === 'CAPTURE_SCROLL_START') {
       showError(t(lang, 'popupErrorTitle'), t(lang, 'popupCaptureScrollStart'), true);
+    } else if (progress.error === 'UNCONFIRMED' || progress.error === 'TOO_LARGE') {
+      uncertainPdf = progress.error === 'UNCONFIRMED';
+      const messages = handoffMessages(lang);
+      showError(t(lang, 'popupPdfTabTitle'), uncertainPdf ? messages.unknown : messages.large, false, {
+        pdfUrl: progress.pdfUrl,
+        pdfDownloadable: progress.pdfDownloadable,
+      });
     } else if (progress.error === 'PDF_VIEWER_TAB') {
       showError(t(lang, 'popupPdfTabTitle'), t(lang, 'popupPdfTabBody'), false, {
         variant: 'info',
@@ -231,6 +240,7 @@ cancelBtn.addEventListener('click', async () => {
 
 sendOrigPdfBtn.addEventListener('click', async () => {
   if (!detectedPdfUrl || currentTabId === null) return;
+  if (uncertainPdf && !window.confirm(handoffMessages(lang).confirm)) return;
   sendOrigPdfBtn.disabled = true;
   sendOrigPdfBtn.textContent = t(lang, 'viewerSendingPrintPilot');
   errorNote.classList.add('hidden');
@@ -253,7 +263,12 @@ sendOrigPdfBtn.addEventListener('click', async () => {
     }
 
     errorNote.classList.remove('hidden');
-    if (res?.errorCode === 'FILE_ACCESS_REQUIRED') {
+    if (res?.errorCode === 'UNCONFIRMED') {
+      uncertainPdf = true;
+      errorNote.textContent = handoffMessages(lang).unknown;
+    } else if (res?.errorCode === 'TOO_LARGE') {
+      errorNote.textContent = handoffMessages(lang).large;
+    } else if (res?.errorCode === 'FILE_ACCESS_REQUIRED') {
       errorNote.textContent = t(lang, 'popupPdfTabFileAccessNote');
     } else if (res?.errorCode === 'NOT_RUNNING') {
       errorNote.textContent = t(lang, 'modalNotRunningTitle');
@@ -263,7 +278,8 @@ sendOrigPdfBtn.addEventListener('click', async () => {
   } catch (error) {
     reportPageError('bridge.original_pdf', error);
     errorNote.classList.remove('hidden');
-    errorNote.textContent = t(lang, 'popupPdfTabSendFailed');
+    uncertainPdf = true;
+    errorNote.textContent = handoffMessages(lang).unknown;
   } finally {
     sendOrigPdfBtn.disabled = false;
     sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');

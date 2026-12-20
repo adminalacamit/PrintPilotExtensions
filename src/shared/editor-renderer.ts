@@ -1,14 +1,15 @@
 import type { Annotation, CropRect, EditorState } from './editor-model';
 import type { EncodedSlice } from './pdf-generator';
-import type { PageSlice, PixelRowProvider } from './smart-split';
+import type { PageSlice } from './smart-split';
 import {
   exportChunksToBlob,
+  createPixelRows,
+  MAX_CHUNK_HEIGHT_PX,
   type FullImageExportOptions,
   type StitchedCapture,
   type StitchedChunk,
 } from './stitcher';
 
-const MAX_CHUNK_HEIGHT_PX = 8192;
 
 function canvasToBlob(
   canvas: HTMLCanvasElement,
@@ -442,32 +443,7 @@ export function buildEditedCapture(
     width: outWidth,
     height: outHeight,
     chunks,
-    createRowProvider(): PixelRowProvider {
-      const chunkDataCache = new Map<number, Uint8ClampedArray>();
-      return {
-        width: outWidth,
-        height: outHeight,
-        getRow(y: number): Uint8ClampedArray {
-          const clampedY = Math.max(0, Math.min(outHeight - 1, y));
-          const chunkIdx = Math.min(
-            chunks.length - 1,
-            Math.floor(clampedY / MAX_CHUNK_HEIGHT_PX),
-          );
-          const chunk = chunks[chunkIdx];
-          let data = chunkDataCache.get(chunkIdx);
-          if (!data) {
-            const ctx = chunk.canvas.getContext('2d', { willReadFrequently: true });
-            data = ctx
-              ? ctx.getImageData(0, 0, chunk.canvas.width, chunk.canvas.height).data
-              : new Uint8ClampedArray(chunk.canvas.width * chunk.canvas.height * 4);
-            chunkDataCache.set(chunkIdx, data);
-          }
-          const localY = Math.max(0, Math.min(chunk.height - 1, clampedY - chunk.startY));
-          const offset = localY * outWidth * 4;
-          return data.subarray(offset, offset + outWidth * 4);
-        },
-      };
-    },
+    createRowProvider: () => createPixelRows(chunks, outWidth, outHeight),
     async encodeSlice(
       slice: PageSlice,
       format: 'jpeg' | 'png' = 'jpeg',
