@@ -29,6 +29,10 @@ export const IT: Record<I18nKey, string> = {
     'Chrome ed Edge limitano le estensioni sulle pagine interne (chrome://, edge://) e sul Web Store. Apri un normale sito web e riprova.',
   popupUrlUnreadableBody:
     'Impossibile leggere l’indirizzo di questa pagina. Se è un PDF locale, attiva "Consenti l’accesso agli URL di file" nei dettagli dell’estensione e riprova.',
+  popupPdfInstallBody: 'Per inviare questo PDF, ti consigliamo di installare PrintPilot o di aprirlo se è già installato.',
+  popupPdfInstall: 'Scarica PrintPilot',
+  popupPdfConsentBody: 'Per inviare questo PDF, attiva «Invio automatico a PrintPilot». L’impostazione varrà anche per le prossime acquisizioni.',
+  popupPdfConsent: 'Attiva e invia',
   popupPdfTabTitle: 'Questa scheda è già un PDF',
   popupPdfTabBody:
     'Il visualizzatore PDF integrato del browser non può essere scorso dalle estensioni. Scarica direttamente il PDF originale.',

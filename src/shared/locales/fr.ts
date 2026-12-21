@@ -29,6 +29,10 @@ export const FR: Record<I18nKey, string> = {
     'Chrome et Edge restreignent les extensions sur les pages internes (chrome://, edge://) et le Web Store. Ouvrez un site web normal et réessayez.',
   popupUrlUnreadableBody:
     'L’adresse de cette page est illisible. S’il s’agit d’un PDF local, activez « Autoriser l’accès aux URL de fichier » dans les détails de l’extension, puis réessayez.',
+  popupPdfInstallBody: 'Pour envoyer ce PDF, nous vous recommandons d’installer PrintPilot ou de l’ouvrir si vous l’avez déjà installé.',
+  popupPdfInstall: 'Obtenir PrintPilot',
+  popupPdfConsentBody: 'Pour envoyer ce PDF, activez « Envoi automatique à PrintPilot ». Ce réglage s’appliquera aussi aux prochaines captures.',
+  popupPdfConsent: 'Activer et envoyer',
   popupPdfTabTitle: 'Cet onglet est déjà un PDF',
   popupPdfTabBody:
     'La visionneuse PDF intégrée ne peut pas être défilée par les extensions de capture. Téléchargez directement le PDF d’origine.',

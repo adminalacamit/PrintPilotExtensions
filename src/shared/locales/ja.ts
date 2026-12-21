@@ -29,6 +29,10 @@ export const JA: Record<I18nKey, string> = {
     'Chrome および Edge では、ブラウザ内部ページ (chrome://、edge://) や拡張機能ストアでの動作が制限されています。通常のウェブサイトで再度お試しください。',
   popupUrlUnreadableBody:
     'このページのアドレスを読み取れません。ローカルの PDF の場合は、拡張機能の詳細ページで「ファイルの URL へのアクセスを許可する」を有効にして、もう一度お試しください。',
+  popupPdfInstallBody: 'この PDF を送信するには、PrintPilot のインストールをおすすめします。インストール済みの場合は起動してください。',
+  popupPdfInstall: 'PrintPilot を入手',
+  popupPdfConsentBody: 'この PDF を送信するには「PrintPilot に自動送信」をオンにしてください。今後のキャプチャにも適用されます。',
+  popupPdfConsent: 'オンにして送信',
   popupPdfTabTitle: 'このタブはすでに PDF です',
   popupPdfTabBody:
     'ブラウザ内蔵の PDF ビューアーはスクリーンショット拡張機能でスクロールできません。元の PDF を直接ダウンロードしてください。',

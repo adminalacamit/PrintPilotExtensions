@@ -1,3 +1,4 @@
+import { isDownloadableHttpUrl, isPdfUrl } from '../shared/pdf-gate';
 import { selectRegion, type ViewportRegion } from '../content/select-region';
 import { deleteCaptureRecord, saveCaptureRecord } from '../shared/capture-db';
 import type {
@@ -90,25 +91,10 @@ function isRestrictedUrl(url: string | undefined): boolean {
   );
 }
 
-function isPdfUrl(url: string | undefined): boolean {
-  if (!url) return false;
-  try {
-    const parsed = new URL(url);
-    return parsed.pathname.toLowerCase().endsWith('.pdf');
-  } catch {
-    return /\.pdf($|[?#])/i.test(url);
-  }
-}
-
-function isDownloadableHttpUrl(url: string | undefined): boolean {
-  if (!url) return false;
-  return url.startsWith('http://') || url.startsWith('https://');
-}
-
 export interface DirectPdfSendResult {
   ok: boolean;
   filename?: string;
-  errorCode?: 'NOT_RUNNING' | 'FILE_ACCESS_REQUIRED' | 'FETCH_FAILED' | 'NOT_A_PDF' | 'TOO_LARGE' | 'REJECTED' | 'NETWORK_ERROR' | 'UNCONFIRMED';
+  errorCode?: 'AUTO_SEND_DISABLED' | 'NOT_RUNNING' | 'FILE_ACCESS_REQUIRED' | 'FETCH_FAILED' | 'NOT_A_PDF' | 'TOO_LARGE' | 'REJECTED' | 'NETWORK_ERROR' | 'UNCONFIRMED';
   message?: string;
 }
 
@@ -161,6 +147,7 @@ async function handleSendOriginalPdfToPrintPilot(
     return { ok: false, errorCode: 'FETCH_FAILED' };
   }
   const settings = await loadSettings();
+  if (!settings.autoSendToPrintPilot) return { ok: false, errorCode: 'AUTO_SEND_DISABLED' };
   const health = await checkPrintPilotHealth(settings.printPilotBridgeUrl);
   if (!health.connected) {
     return { ok: false, errorCode: 'NOT_RUNNING' };
@@ -470,7 +457,7 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
       throw new Error('RESTRICTED_URL');
     }
 
-    if (mode === 'full' && isPdfUrl(tab.url)) {
+    if (isPdfUrl(tab.url) && (mode === 'full' || isWindowsPlatform())) {
       if (settings.autoSendToPrintPilot && isWindowsPlatform() && tab.url) {
         const directRes = await handleSendOriginalPdfToPrintPilot(tabId, tab.url);
         if (directRes.errorCode === 'UNCONFIRMED' || directRes.errorCode === 'TOO_LARGE') {

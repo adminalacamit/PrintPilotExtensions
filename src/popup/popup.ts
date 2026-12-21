@@ -48,8 +48,9 @@ recent.ontoggle = () => {
 import { observePageErrors, reportPageError } from '../shared/error-reporting';
 import type { CaptureMode, CaptureProgress, ProgressBroadcast } from '../shared/capture-types';
 import { applyDocumentLanguage, resolveLanguage, t, type ResolvedLanguage } from '../shared/i18n';
-import { checkPrintPilotHealth, isWindowsPlatform } from '../shared/printpilot-bridge';
-import { loadSettings, type ExtensionSettings } from '../shared/settings';
+import { checkPrintPilotHealth, isWindowsPlatform, PRINTPILOT_PRODUCT_URL } from '../shared/printpilot-bridge';
+import { isPdfUrl, isDownloadableHttpUrl, pdfAction } from '../shared/pdf-gate';
+import { loadSettings, saveSettings, type ExtensionSettings } from '../shared/settings';
 
 const brandTitle = document.getElementById('brandTitle') as HTMLDivElement;
 const brandSub = document.getElementById('brandSub') as HTMLDivElement;
@@ -75,14 +76,33 @@ const autoSendPill = document.getElementById('autoSendPill') as HTMLSpanElement;
 let lang: ResolvedLanguage = 'en';
 let currentTabId: number | null = null;
 let currentMode: CaptureMode = 'full';
-let currentSettings: ExtensionSettings | null = null;
+function updatePill(settings: ExtensionSettings): void {
+  if (settings.autoDownload) {
+    const fmtLabel =
+      settings.autoDownloadFormat === 'pdf'
+        ? 'PDF'
+        : settings.imageFormat === 'jpeg'
+          ? 'JPG'
+          : 'PNG';
+    autoSendPill.textContent = t(lang, 'popupAutoDownloadOn', { format: fmtLabel });
+    autoSendPill.classList.add('on');
+  } else {
+    autoSendPill.textContent = settings.autoSendToPrintPilot
+      ? t(lang, 'popupAutoSendOn')
+      : t(lang, 'popupAutoSendOff');
+    autoSendPill.classList.toggle('on', settings.autoSendToPrintPilot);
+  }
+}
+
+let action: ReturnType<typeof pdfAction> = 'send';
+let gateId = 0;
 let detectedPdfUrl: string | null = null;
 
 function showError(
   title: string,
   body: string,
   allowRetry: boolean,
-  options?: { variant?: 'danger' | 'info' | 'success'; pdfUrl?: string; pdfDownloadable?: boolean },
+  options?: { variant?: 'danger' | 'info' | 'success'; pdfUrl?: string; pdfDownloadable?: boolean; sendImmediately?: boolean },
 ): void {
   captureView.classList.add('hidden');
   progressView.classList.add('hidden');
@@ -101,20 +121,30 @@ function showError(
   sendOrigPdfBtn.disabled = false;
   sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
 
+  backBtn.textContent = t(lang, 'popupCaptureModes');
+  downloadOrigPdfBtn.classList.add('btn-primary');
+  const id = ++gateId;
   if (detectedPdfUrl && isWindowsPlatform()) {
-    void checkAndEnableDirectPdfSend();
+    void checkPdfAction(id, options?.sendImmediately);
   }
 }
 
-async function checkAndEnableDirectPdfSend(): Promise<void> {
-  const settings = currentSettings ?? (await loadSettings());
+async function checkPdfAction(id: number, sendImmediately = false): Promise<void> {
+  const settings = await loadSettings();
   const health = await checkPrintPilotHealth(settings.printPilotBridgeUrl);
-  if (health.connected && detectedPdfUrl) {
-    sendOrigPdfBtn.classList.remove('hidden');
-    downloadOrigPdfBtn.classList.remove('btn-primary');
-  } else if (detectedPdfUrl && !downloadOrigPdfBtn.classList.contains('hidden')) {
-    downloadOrigPdfBtn.classList.add('btn-primary');
+  if (id !== gateId || !detectedPdfUrl) return;
+  action = pdfAction(health.connected, settings.autoSendToPrintPilot);
+  if (action === 'install') {
+    errorBody.textContent = t(lang, 'popupPdfInstallBody');
+    sendOrigPdfBtn.textContent = t(lang, 'popupPdfInstall');
+  } else if (action === 'consent') {
+    errorBody.textContent = t(lang, 'popupPdfConsentBody');
+    sendOrigPdfBtn.textContent = t(lang, 'popupPdfConsent');
+    backBtn.textContent = t(lang, 'popupCancel');
   }
+  sendOrigPdfBtn.classList.remove('hidden');
+  downloadOrigPdfBtn.classList.remove('btn-primary');
+  if (sendImmediately && action === 'send') await sendOriginalPdf();
 }
 
 let uncertainPdf = false;
@@ -194,12 +224,28 @@ function renderProgress(progress: CaptureProgress): void {
 }
 
 async function startCaptureOnActiveTab(mode: CaptureMode): Promise<void> {
+  uncertainPdf = false;
   currentMode = mode;
   renderProgress({ phase: 'preparing', current: 0, total: 1 });
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id === undefined) throw new Error('No active tab found.');
     currentTabId = tab.id;
+    if (isWindowsPlatform() && tab.url && /^(https?|file|blob):/.test(tab.url)) {
+      // Selection and timer flows close the popup before worker errors arrive.
+      const probe = mode !== 'full' || Number(timer.value) > 0;
+      const pdf = isPdfUrl(tab.url) || (probe && await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => document.contentType === 'application/pdf' ||
+          Boolean(document.querySelector('embed[type="application/pdf"]')),
+      }).then(([frame]) => frame?.result).catch(() => false));
+      if (pdf) {
+        showError(t(lang, 'popupPdfTabTitle'), t(lang, 'popupPdfTabBody'), false, {
+          variant: 'info', pdfUrl: tab.url, pdfDownloadable: isDownloadableHttpUrl(tab.url), sendImmediately: true,
+        });
+        return;
+      }
+    }
     await chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: tab.id, mode, delaySeconds: Number(timer.value) });
     if ((mode === 'region' || mode === 'element' || Number(timer.value)) && errorView.classList.contains('hidden')) window.close();
   } catch (error) {
@@ -238,10 +284,31 @@ cancelBtn.addEventListener('click', async () => {
   window.close();
 });
 
-sendOrigPdfBtn.addEventListener('click', async () => {
+sendOrigPdfBtn.addEventListener('click', () => void sendOriginalPdf());
+
+async function sendOriginalPdf(): Promise<void> {
+  if (action === 'install') {
+    await chrome.tabs.create({ url: PRINTPILOT_PRODUCT_URL });
+    return;
+  }
   if (!detectedPdfUrl || currentTabId === null) return;
   if (uncertainPdf && !window.confirm(handoffMessages(lang).confirm)) return;
+  backBtn.disabled = true;
   sendOrigPdfBtn.disabled = true;
+  if (action === 'consent') {
+    try {
+      updatePill(await saveSettings({ autoSendToPrintPilot: true }));
+      action = 'send';
+      backBtn.textContent = t(lang, 'popupCaptureModes');
+      errorBody.textContent = t(lang, 'popupPdfTabBody');
+    } catch (error) {
+      reportPageError('popup.unhandled', error);
+      errorNote.textContent = t(lang, 'popupPdfTabSendFailed');
+      errorNote.classList.remove('hidden');
+      backBtn.disabled = sendOrigPdfBtn.disabled = false;
+      return;
+    }
+  }
   sendOrigPdfBtn.textContent = t(lang, 'viewerSendingPrintPilot');
   errorNote.classList.add('hidden');
 
@@ -281,10 +348,11 @@ sendOrigPdfBtn.addEventListener('click', async () => {
     uncertainPdf = true;
     errorNote.textContent = handoffMessages(lang).unknown;
   } finally {
+    backBtn.disabled = false;
     sendOrigPdfBtn.disabled = false;
     sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
   }
-});
+}
 
 downloadOrigPdfBtn.addEventListener('click', async () => {
   if (!detectedPdfUrl) return;
@@ -304,7 +372,6 @@ retryBtn.addEventListener('click', () => {
 
 async function init(): Promise<void> {
   const settings = await loadSettings();
-  currentSettings = settings;
   lang = resolveLanguage(settings.language);
   applyDocumentLanguage(lang);
 
@@ -326,21 +393,7 @@ async function init(): Promise<void> {
   sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
   downloadOrigPdfBtn.textContent = t(lang, 'popupPdfTabDownload');
 
-  if (settings.autoDownload) {
-    const fmtLabel =
-      settings.autoDownloadFormat === 'pdf'
-        ? 'PDF'
-        : settings.imageFormat === 'jpeg'
-          ? 'JPG'
-          : 'PNG';
-    autoSendPill.textContent = t(lang, 'popupAutoDownloadOn', { format: fmtLabel });
-    autoSendPill.classList.add('on');
-  } else {
-    autoSendPill.textContent = settings.autoSendToPrintPilot
-      ? t(lang, 'popupAutoSendOn')
-      : t(lang, 'popupAutoSendOff');
-    autoSendPill.classList.toggle('on', settings.autoSendToPrintPilot);
-  }
+  updatePill(settings);
 
   // Reconnect to a capture that continued after the popup closed.
   const state = (await chrome.runtime.sendMessage({

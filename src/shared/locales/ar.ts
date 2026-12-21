@@ -29,6 +29,10 @@ export const AR: Record<I18nKey, string> = {
     'يقيّد Chrome وEdge عمل الإضافات في صفحات المتصفح الداخلية (chrome://, edge://) ومتجر الإضافات. افتح موقع ويب عادياً وحاول مجدداً.',
   popupUrlUnreadableBody:
     'تعذّرت قراءة عنوان هذه الصفحة. إذا كان ملف PDF محليًا، فعّل «السماح بالوصول إلى عناوين URL للملفات» في صفحة تفاصيل الإضافة ثم حاول مجددًا.',
+  popupPdfInstallBody: 'لإرسال ملف PDF هذا، نوصي بتثبيت PrintPilot أو فتحه إذا كان مثبتًا بالفعل.',
+  popupPdfInstall: 'تنزيل PrintPilot',
+  popupPdfConsentBody: 'لإرسال ملف PDF هذا، فعّل «الإرسال التلقائي إلى PrintPilot». يسري هذا الإعداد أيضًا على لقطات الشاشة القادمة.',
+  popupPdfConsent: 'تفعيل وإرسال',
   popupPdfTabTitle: 'علامة التبويب هذه هي ملف PDF بالفعل',
   popupPdfTabBody:
     'لا يمكن لإضافات لقطات الشاشة تمرير عارض PDF المدمج في المتصفح. نزّل ملف PDF الأصلي مباشرة.',

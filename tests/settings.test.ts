@@ -21,17 +21,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('PrintPilot integration settings', () => {
-  it('defaults to automatic handoff on port 5077', async () => {
+  it('defaults to manual handoff on port 5077', async () => {
     await expect(loadSettings()).resolves.toMatchObject({
-      autoSendToPrintPilot: true,
+      autoSendToPrintPilot: false,
       printPilotBridgeUrl: 'http://127.0.0.1:5077',
     });
   });
 
-  it('updates the old default port and uses the automatic default after upgrading', async () => {
-    storage[settingsKey] = { printPilotBridgeUrl: 'http://127.0.0.1:47891', autoSendToPrintPilot: false };
+  it('updates the old default port and keeps auto-send off after upgrading', async () => {
+    storage[settingsKey] = { printPilotBridgeUrl: 'http://127.0.0.1:47891', autoSendToPrintPilot: true };
     await expect(loadSettings()).resolves.toMatchObject({
-      autoSendToPrintPilot: true,
+      autoSendToPrintPilot: false,
       printPilotBridgeUrl: 'http://127.0.0.1:5077',
     });
     await saveSettings({ printPilotBridgeUrl: 'http://127.0.0.1:47891' });
@@ -41,7 +41,7 @@ describe('PrintPilot integration settings', () => {
   });
 
   it('keeps an existing custom bridge address', async () => {
-    storage[settingsKey] = { printPilotBridgeUrl: 'http://localhost:50000', autoSendToPrintPilot: false };
+    storage[settingsKey] = { printPilotBridgeUrl: 'http://localhost:50000', autoSendToPrintPilot: true };
     await expect(loadSettings()).resolves.toMatchObject({
       printPilotBridgeUrl: 'http://localhost:50000',
       autoSendToPrintPilot: false,
@@ -49,15 +49,15 @@ describe('PrintPilot integration settings', () => {
   });
 
   it('uses the default when only an older build stored the auto-send flag', async () => {
-    storage[settingsKey] = { printPilotBridgeUrl: 'http://127.0.0.1:5077', autoSendToPrintPilot: false };
-    await expect(loadSettings()).resolves.toMatchObject({ autoSendToPrintPilot: true });
+    storage[settingsKey] = { printPilotBridgeUrl: 'http://127.0.0.1:5077', autoSendToPrintPilot: true };
+    await expect(loadSettings()).resolves.toMatchObject({ autoSendToPrintPilot: false });
   });
 
-  it('remembers an explicit opt-out when a different setting is saved', async () => {
-    await saveSettings({ autoSendToPrintPilot: false });
+  it.each([true, false])('keeps explicit auto-send %s across unrelated saves', async (autoSendToPrintPilot) => {
+    await saveSettings({ autoSendToPrintPilot });
     await saveSettings({ trimSideMargins: false });
     await expect(loadSettings()).resolves.toMatchObject({
-      autoSendToPrintPilot: false,
+      autoSendToPrintPilot,
       trimSideMargins: false,
     });
   });
