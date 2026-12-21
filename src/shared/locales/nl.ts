@@ -29,6 +29,10 @@ export const NL: Record<I18nKey, string> = {
     'Chrome en Edge blokkeren extensies op interne pagina’s (chrome://, edge://) en de Web Store. Open een gewone website en probeer het opnieuw.',
   popupUrlUnreadableBody:
     'Het adres van deze pagina kan niet worden gelezen. Als het een lokale pdf is, schakel dan "Toegang tot bestands-URL\'s toestaan" in op de detailpagina van de extensie en probeer opnieuw.',
+  popupPdfInstallBody: 'We raden je aan PrintPilot te installeren om deze pdf te verzenden. Open de app als die al is geïnstalleerd.',
+  popupPdfInstall: 'PrintPilot downloaden',
+  popupPdfConsentBody: 'Schakel ‘Automatisch naar PrintPilot verzenden’ in om deze pdf te verzenden. Dit geldt ook voor toekomstige opnamen.',
+  popupPdfConsent: 'Inschakelen en verzenden',
   popupPdfTabTitle: 'Dit tabblad is al een PDF',
   popupPdfTabBody:
     'De ingebouwde PDF-viewer van de browser kan niet door screenshot-extensies worden gescrold. Download het originele PDF-bestand direct.',

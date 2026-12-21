@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   autoDownloadFormat: 'image',
   fitClipboardToGoogleDocs: true,
   enableIframeScrolling: false,
-  autoSendToPrintPilot: true,
+  autoSendToPrintPilot: false,
   printPilotBridgeUrl: DEFAULT_BRIDGE_URL,
   captureDelayMs: 550,
   language: 'auto',
@@ -97,16 +97,13 @@ export async function loadSettings(): Promise<ExtensionSettings> {
     const { bridgePortMigrated, ...savedSettings } = stored;
     const bridgeUrl = sanitizeBridgeUrl(stored.printPilotBridgeUrl ?? DEFAULT_BRIDGE_URL);
     const autoSendPreference = result[AUTO_SEND_PREFERENCE_KEY];
-    const usesDefaultBridge = bridgeUrl === DEFAULT_BRIDGE_URL || bridgeUrl === LEGACY_DEFAULT_BRIDGE_URL;
     return {
       ...DEFAULT_SETTINGS,
       ...savedSettings,
       // Older builds saved the previous default even when the user never touched the toggle.
       autoSendToPrintPilot: typeof autoSendPreference === 'boolean'
         ? autoSendPreference
-        : !usesDefaultBridge && typeof stored.autoSendToPrintPilot === 'boolean'
-          ? stored.autoSendToPrintPilot
-          : DEFAULT_SETTINGS.autoSendToPrintPilot,
+        : DEFAULT_SETTINGS.autoSendToPrintPilot,
       imageFormat: normalizeImageFormat(stored.imageFormat),
       autoDownloadFormat: normalizeAutoDownloadFormat(stored.autoDownloadFormat),
       downloadDirectory: sanitizeDownloadDirectory(

@@ -28,6 +28,10 @@ export const EN = {
     'Chrome and Edge restrict extensions on internal browser pages (chrome://, edge://) and the Extension Web Store. Open any regular website and try again.',
   popupUrlUnreadableBody:
     'This page\'s address can\'t be read. If it\'s a local PDF, open the extension\'s details page and enable "Allow access to file URLs", then try again.',
+  popupPdfInstallBody: 'To send this PDF, we recommend installing PrintPilot or opening it if already installed.',
+  popupPdfInstall: 'Get PrintPilot',
+  popupPdfConsentBody: 'To send this PDF, turn on “Auto-send to PrintPilot”. This also applies to future captures.',
+  popupPdfConsent: 'Turn on and send',
   popupPdfTabTitle: 'This tab is already a PDF',
   popupPdfTabBody:
     'Built-in browser PDF viewers cannot be scrolled by screenshot extensions. Use the viewer’s Download button or download the original PDF directly.',

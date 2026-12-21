@@ -29,6 +29,10 @@ export const RO: Record<I18nKey, string> = {
     'Chrome și Edge restricționează extensiile pe paginile interne (chrome://, edge://) și în magazinul de extensii. Deschide un site obișnuit și încearcă din nou.',
   popupUrlUnreadableBody:
     'Adresa acestei pagini nu poate fi citită. Dacă este un PDF local, activați „Permite accesul la adresele URL ale fișierelor” în detaliile extensiei și încercați din nou.',
+  popupPdfInstallBody: 'Pentru a trimite acest PDF, vă recomandăm să instalați PrintPilot sau să îl deschideți dacă este deja instalat.',
+  popupPdfInstall: 'Descărcați PrintPilot',
+  popupPdfConsentBody: 'Pentru a trimite acest PDF, activați „Trimitere automată către PrintPilot”. Setarea se aplică și capturilor viitoare.',
+  popupPdfConsent: 'Activați și trimiteți',
   popupPdfTabTitle: 'Această filă este deja un PDF',
   popupPdfTabBody:
     'Vizualizatorul PDF integrat al browserului nu poate fi derulat de extensii. Descarcă direct fișierul PDF original.',

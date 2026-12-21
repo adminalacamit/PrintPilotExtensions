@@ -29,6 +29,10 @@ export const DE: Record<I18nKey, string> = {
     'Chrome und Edge schränken Erweiterungen auf internen Browserseiten (chrome://, edge://) und im Web Store ein. Öffne eine reguläre Website und versuche es erneut.',
   popupUrlUnreadableBody:
     'Die Adresse dieser Seite kann nicht gelesen werden. Bei einer lokalen PDF aktivieren Sie auf der Detailseite der Erweiterung „Zugriff auf Datei-URLs zulassen“ und versuchen es erneut.',
+  popupPdfInstallBody: 'Zum Senden dieser PDF empfehlen wir, PrintPilot zu installieren oder die installierte App zu öffnen.',
+  popupPdfInstall: 'PrintPilot herunterladen',
+  popupPdfConsentBody: 'Aktivieren Sie „Automatisch an PrintPilot senden“, um diese PDF zu senden. Dies gilt auch für künftige Aufnahmen.',
+  popupPdfConsent: 'Aktivieren und senden',
   popupPdfTabTitle: 'Dieser Tab ist bereits ein PDF',
   popupPdfTabBody:
     'Der integrierte PDF-Viewer kann nicht von Screenshot-Erweiterungen gescrollt werden. Lade das Original-PDF direkt herunter.',

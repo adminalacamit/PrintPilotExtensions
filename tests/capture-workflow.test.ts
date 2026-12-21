@@ -9,7 +9,7 @@ vi.mock('../src/shared/capture-db', () => database);
 vi.mock('../src/shared/settings', () => ({
   loadSettings: async () => ({ captureDelayMs: 550, autoDownload: true, downloadDirectory: '' }),
 }));
-vi.mock('../src/shared/printpilot-bridge', () => ({}));
+vi.mock('../src/shared/printpilot-bridge', () => ({ isWindowsPlatform: () => true }));
 vi.mock('../src/shared/pdf-direct', () => ({}));
 
 function event<T extends unknown[]>() {
@@ -214,4 +214,16 @@ describe('capture workflow', () => {
     expect(browser.progress.at(-1)).toMatchObject({ phase: 'error', error: 'CAPTURE_TAB_CHANGED' });
     expect(browser.sendToTab).toHaveBeenCalledWith(browser.tab.id, { type: 'PP_CLEANUP' }, { frameId: 0 });
   });
+});
+
+it.each(['full', 'visible', 'region', 'element'] as const)('gates Windows PDF tabs before %s capture', async (mode) => {
+  const browser = await setup();
+  browser.tab.url = 'https://example.test/document.PDF#page=2';
+  browser.start(mode);
+  await vi.runAllTimersAsync();
+  expect(browser.progress.at(-1)).toMatchObject({
+    error: 'PDF_VIEWER_TAB', pdfUrl: browser.tab.url, pdfDownloadable: true,
+  });
+  expect(browser.executeScript).not.toHaveBeenCalled();
+  expect(browser.captureVisibleTab).not.toHaveBeenCalled();
 });

@@ -29,6 +29,10 @@ export const TR: Record<I18nKey, string> = {
     'Chrome ve Edge, tarayıcı iç sayfalarında (chrome://, edge://) ve eklenti mağazasında eklentileri kısıtlar. Normal bir web sitesi açıp tekrar deneyin.',
   popupUrlUnreadableBody:
     'Bu sayfanın adresi okunamadı. Yerel bir PDF ise eklenti ayrıntılarında "Dosya URL’lerine erişime izin ver" ayarını açıp tekrar deneyin.',
+  popupPdfInstallBody: 'Bu PDF’yi göndermek için PrintPilot’u yüklemenizi öneririz. Zaten yüklüyse uygulamayı açın.',
+  popupPdfInstall: 'PrintPilot’u indir',
+  popupPdfConsentBody: 'Bu PDF’yi göndermek için “PrintPilot’a otomatik gönder” ayarını açmanız gerekiyor. Bu ayar sonraki yakalamalar için de geçerli olacak.',
+  popupPdfConsent: 'Aç ve gönder',
   popupPdfTabTitle: 'Bu sekme zaten bir PDF belgesi',
   popupPdfTabBody:
     'Tarayıcının yerleşik PDF görüntüleyicisi ekran görüntüsü eklentileriyle kaydırılamaz. Orijinal PDF dosyasını doğrudan indirip kullanabilirsiniz.',
