@@ -55,7 +55,7 @@ export interface CaptureProgress {
 }
 
 export type BackgroundMessage =
-  | { type: 'START_CAPTURE'; tabId: number; mode: CaptureMode; delaySeconds?: number }
+  | { type: 'START_CAPTURE'; tabId: number; mode: CaptureMode; delaySeconds?: number; copyText?: boolean }
   | { type: 'CANCEL_CAPTURE' }
   | { type: 'GET_CAPTURE_PROGRESS' }
   | { type: 'REPORT_APP_ERROR'; diagnostic: unknown }

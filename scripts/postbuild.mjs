@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const distDir = resolve(process.cwd(), 'dist');
@@ -17,6 +17,9 @@ const requiredFiles = [
   'content/capture-content.js',
   'src/viewer/viewer.html',
   'src/offscreen/offscreen.html',
+  'ocr/worker.min.js',
+  'ocr/tesseract-core-simd-lstm.wasm.js',
+  'ocr/eng.traineddata.gz',
   ...Object.values(manifest.icons ?? {}),
 ].filter(Boolean);
 
@@ -32,6 +35,14 @@ if (/^\s*import\s+/m.test(contentScript) || /^\s*export\s+/m.test(contentScript)
   throw new Error(
     'content/capture-content.js must be a self-contained classic script with no ES import/export statements.',
   );
+}
+
+// The stores reject packages that can load code from elsewhere. Only the address of the language data may stay.
+for (const entry of readdirSync(distDir, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
+  const code = readFileSync(resolve(entry.parentPath, entry.name), 'utf8');
+  const cdn = code.match(/https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)\/(?!npm\/@tesseract\.js-data\/\$\{model\}@)[^\s'"`]*/);
+  if (cdn) throw new Error(`Remote address in ${entry.name}: ${cdn[0]}`);
 }
 
 console.log('✓ Post-build validation passed: all MV3 assets verified.');

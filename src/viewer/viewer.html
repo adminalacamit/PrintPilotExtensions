@@ -417,6 +417,41 @@
         gap: 8px;
       }
 
+      dialog.modal-card {
+        max-width: min(680px, calc(100vw - 32px));
+        border: 0;
+        color: var(--text);
+      }
+
+      dialog.modal-card::backdrop {
+        background: rgba(15, 23, 42, 0.45);
+      }
+
+      .ocr-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-bottom: 10px;
+        font-size: 13px;
+      }
+
+      .ocr-status {
+        margin: 0;
+        color: var(--text-muted);
+      }
+
+      .ocr-text {
+        width: 100%;
+        height: min(44vh, 380px);
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        font: 13.5px/1.5 var(--font);
+        resize: vertical;
+      }
+
       .hidden {
         display: none !important;
       }
@@ -449,6 +484,7 @@
         <button id="downloadPngBtn" class="btn"></button>
         <button id="downloadJpgBtn" class="btn"></button>
         <button id="copyBtn" class="btn"></button>
+        <button id="copyTextBtn" class="btn"></button>
 
         <div class="divider"></div>
 
@@ -597,6 +633,21 @@
         </div>
       </div>
     </div>
+
+    <dialog id="ocrDialog" class="modal-card" aria-labelledby="ocrTitle">
+      <h2 id="ocrTitle" class="modal-title"></h2>
+      <div class="ocr-row">
+        <label id="ocrLanguageLabel" for="ocrLanguage"></label>
+        <select id="ocrLanguage" class="select" style="width: auto"></select>
+        <p id="ocrStatus" class="ocr-status" role="status"></p>
+      </div>
+      <textarea id="ocrText" class="ocr-text" dir="auto" spellcheck="false"></textarea>
+      <p id="ocrNote" class="modal-note"></p>
+      <div class="modal-actions">
+        <button id="ocrCopyBtn" type="button" class="btn btn-primary"></button>
+        <button id="ocrCloseBtn" type="button" class="btn btn-ghost" style="margin-inline-start: auto"></button>
+      </div>
+    </dialog>
 
     <div id="toast" class="toast-bar"></div>
 

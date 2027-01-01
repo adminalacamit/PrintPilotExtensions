@@ -29,6 +29,7 @@ import {
   type ResolvedLanguage,
 } from '../shared/i18n';
 import { computeScaledDimensions, GOOGLE_DOCS_MAX_PIXELS, MAX_PDF_BYTES } from '../shared/image-limits';
+import { ocrMessages } from '../shared/ocr-messages';
 import { PAPER_SIZES, type PaperSizeId } from '../shared/paper-sizes';
 import { buildPdfDocument, calculatePdfGeometry } from '../shared/pdf-generator';
 import {
@@ -41,6 +42,7 @@ import { loadSettings, saveSettings, type ExtensionSettings } from '../shared/se
 import { computePageSlices } from '../shared/smart-split';
 import { detectHorizontalContentBounds } from '../shared/smart-trim';
 import { stitchCaptureRecord, type StitchedCapture } from '../shared/stitcher';
+import { openOcrDialog, setupOcrDialog } from './ocr-dialog';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -55,6 +57,7 @@ const downloadPdfBtn = $<HTMLButtonElement>('downloadPdfBtn');
 const downloadPngBtn = $<HTMLButtonElement>('downloadPngBtn');
 const downloadJpgBtn = $<HTMLButtonElement>('downloadJpgBtn');
 const copyBtn = $<HTMLButtonElement>('copyBtn');
+const copyTextBtn = $<HTMLButtonElement>('copyTextBtn');
 const sendPrintPilotBtn = $<HTMLButtonElement>('sendPrintPilotBtn');
 const macHintLink = $<HTMLAnchorElement>('macHintLink');
 const zoomBtn = $<HTMLButtonElement>('zoomBtn');
@@ -653,6 +656,7 @@ function applyTranslations(): void {
   downloadPngBtn.textContent = t(lang, 'viewerDownloadPng');
   downloadJpgBtn.textContent = t(lang, 'viewerDownloadJpg');
   copyBtn.textContent = t(lang, 'viewerCopyImage');
+  copyTextBtn.textContent = ocrMessages(lang).button;
   labelIconButton(sendPrintPilotBtn, t(lang, 'viewerSendPrintPilot'));
   smartSplitPill.textContent = t(lang, 'viewerSmartSplitBadge');
   zoomBtn.textContent = fitWidthMode ? t(lang, 'viewerZoomActual') : t(lang, 'viewerZoomFit');
@@ -998,6 +1002,16 @@ function bindEvents(): void {
     }
   });
 
+  copyTextBtn.addEventListener('click', () => {
+    closeFloatingText(true);
+    if (draftCrop) {
+      showToast(t(lang, 'editorApplyCrop'));
+      return;
+    }
+    const active = getActiveCapture();
+    if (active) void openOcrDialog(active);
+  });
+
   sendPrintPilotBtn.addEventListener('click', () => {
     void handleSendToPrintPilot(true);
   });
@@ -1045,6 +1059,7 @@ async function init(): Promise<void> {
   lang = resolveLanguage(settings.language);
   applyTranslations();
   bindEvents();
+  setupOcrDialog(lang);
 
   emptyState.textContent = t(lang, 'viewerLoading');
 
@@ -1083,6 +1098,14 @@ async function init(): Promise<void> {
   canvasContainer.classList.remove('hidden');
 
   rebuildCommittedDisplay();
+
+  if (params.get('copyText') === '1') {
+    // Keep a reload from reading and copying again.
+    params.delete('copyText');
+    window.history.replaceState(null, '', `?${params}`);
+    void openOcrDialog(getActiveCapture()!);
+    return;
+  }
 
   if (captureRecord.partialPageHeightCss !== undefined) {
     captureNotice.textContent = t(lang, 'viewerPartialCapture', {

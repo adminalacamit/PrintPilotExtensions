@@ -40,7 +40,7 @@ Load the compiled `dist/` directory via `chrome://extensions` (or `edge://extens
 
 ### Core Principles
 
-1. **100% Local-First Privacy:** Never introduce analytics, telemetry, remote scripts, or external network requests.
+1. **100% Local-First Privacy:** Never introduce analytics, telemetry, remote scripts, or external network requests. The only download is the text recognition language data (`src/shared/ocr-languages.ts`): data, never code, pinned and checksum-verified.
 2. **Minimal Permissions:** Keep Manifest V3 permissions minimal.
 3. **Classic Content Script:** Keep `src/content/capture-content.ts` free of runtime ES imports (validated automatically by `scripts/postbuild.mjs`).
 4. **Tests:** Add or update unit tests in `tests/` for core logic changes.
