@@ -135,7 +135,9 @@ describe('capture workflow', () => {
     browser.start('visible');
     await vi.runAllTimersAsync();
 
-    expect(browser.executeScript).not.toHaveBeenCalled();
+    // The only script in the page reads its language. The capture script, which scrolls, is not loaded.
+    expect(browser.executeScript).toHaveBeenCalledOnce();
+    expect(browser.executeScript).toHaveBeenCalledWith({ target: { tabId: expect.any(Number) }, func: expect.any(Function) });
     expect(browser.sendToTab).not.toHaveBeenCalled();
     expect(browser.captureVisibleTab).toHaveBeenCalledOnce();
     expect(database.saveCaptureRecord).toHaveBeenCalledWith(expect.objectContaining({

@@ -24,6 +24,8 @@ export interface CaptureRecord {
   url: string;
   title: string;
   capturedAtIso: string;
+  /** Language the browser detected on the page. A first guess for text recognition. */
+  pageLanguage?: string;
   totalWidthCss: number;
   totalHeightCss: number;
   /** Measured page height when a capture stops before reaching the end. */
@@ -55,7 +57,7 @@ export interface CaptureProgress {
 }
 
 export type BackgroundMessage =
-  | { type: 'START_CAPTURE'; tabId: number; mode: CaptureMode; delaySeconds?: number }
+  | { type: 'START_CAPTURE'; tabId: number; mode: CaptureMode; delaySeconds?: number; copyText?: boolean }
   | { type: 'CANCEL_CAPTURE' }
   | { type: 'GET_CAPTURE_PROGRESS' }
   | { type: 'REPORT_APP_ERROR'; diagnostic: unknown }

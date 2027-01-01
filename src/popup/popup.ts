@@ -1,5 +1,6 @@
 import '../styles/theme.css';
 import { handoffMessages } from '../shared/handoff-messages';
+import { ocrMessages } from '../shared/ocr-messages';
 import { listRecentCaptures, deleteCaptureRecord } from '../shared/capture-db';
 
 const timer = document.getElementById('timer') as HTMLSelectElement;
@@ -76,6 +77,7 @@ const autoSendPill = document.getElementById('autoSendPill') as HTMLSpanElement;
 let lang: ResolvedLanguage = 'en';
 let currentTabId: number | null = null;
 let currentMode: CaptureMode = 'full';
+let currentCopyText = false;
 function updatePill(settings: ExtensionSettings): void {
   if (settings.autoDownload) {
     const fmtLabel =
@@ -223,15 +225,16 @@ function renderProgress(progress: CaptureProgress): void {
   }
 }
 
-async function startCaptureOnActiveTab(mode: CaptureMode): Promise<void> {
+async function startCaptureOnActiveTab(mode: CaptureMode, copyText = false): Promise<void> {
   uncertainPdf = false;
   currentMode = mode;
+  currentCopyText = copyText;
   renderProgress({ phase: 'preparing', current: 0, total: 1 });
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id === undefined) throw new Error('No active tab found.');
     currentTabId = tab.id;
-    if (isWindowsPlatform() && tab.url && /^(https?|file|blob):/.test(tab.url)) {
+    if (!copyText && isWindowsPlatform() && tab.url && /^(https?|file|blob):/.test(tab.url)) {
       // Selection and timer flows close the popup before worker errors arrive.
       const probe = mode !== 'full' || Number(timer.value) > 0;
       const pdf = isPdfUrl(tab.url) || (probe && await chrome.scripting.executeScript({
@@ -246,7 +249,7 @@ async function startCaptureOnActiveTab(mode: CaptureMode): Promise<void> {
         return;
       }
     }
-    await chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: tab.id, mode, delaySeconds: Number(timer.value) });
+    await chrome.runtime.sendMessage({ type: 'START_CAPTURE', tabId: tab.id, mode, delaySeconds: Number(timer.value), copyText });
     if ((mode === 'region' || mode === 'element' || Number(timer.value)) && errorView.classList.contains('hidden')) window.close();
   } catch (error) {
     reportPageError('popup.unhandled', error);
@@ -265,7 +268,7 @@ function showCaptureModes(): void {
 backBtn.addEventListener('click', showCaptureModes);
 for (const button of captureButtons) {
   button.addEventListener('click', () => {
-    void startCaptureOnActiveTab(button.dataset.captureMode as CaptureMode);
+    void startCaptureOnActiveTab(button.dataset.captureMode as CaptureMode, 'copyText' in button.dataset);
   });
 }
 
@@ -367,7 +370,7 @@ downloadOrigPdfBtn.addEventListener('click', async () => {
 });
 
 retryBtn.addEventListener('click', () => {
-  void startCaptureOnActiveTab(currentMode);
+  void startCaptureOnActiveTab(currentMode, currentCopyText);
 });
 
 async function init(): Promise<void> {
@@ -388,7 +391,9 @@ async function init(): Promise<void> {
   recent.hidden = !!activeTab?.incognito;
   const modeLabels = { element: 'popupModeElement', full: 'popupModeFull', visible: 'popupModeVisible', region: 'popupModeRegion' } as const;
   for (const button of captureButtons) {
-    button.textContent = t(lang, modeLabels[button.dataset.captureMode as CaptureMode]);
+    button.textContent = 'copyText' in button.dataset
+      ? ocrMessages(lang).area
+      : t(lang, modeLabels[button.dataset.captureMode as CaptureMode]);
   }
   sendOrigPdfBtn.textContent = t(lang, 'popupPdfTabSendPrintPilot');
   downloadOrigPdfBtn.textContent = t(lang, 'popupPdfTabDownload');
@@ -401,11 +406,12 @@ async function init(): Promise<void> {
   })) as {
     progress: CaptureProgress;
     isCapturing: boolean;
-    request?: { mode: CaptureMode; tabId: number };
+    request?: { mode: CaptureMode; tabId: number; copyText: boolean };
   };
 
   if (state?.isCapturing) {
     currentMode = state.request?.mode ?? 'full';
+    currentCopyText = state.request?.copyText ?? false;
     currentTabId = state.request?.tabId ?? null;
     renderProgress(state.progress);
     return;
@@ -414,6 +420,7 @@ async function init(): Promise<void> {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id === state.request.tabId) {
       currentMode = state.request.mode;
+      currentCopyText = state.request.copyText;
       currentTabId = tab.id;
       renderProgress(state.progress);
       return;

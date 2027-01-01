@@ -6,7 +6,7 @@ const OPERATIONS = [
   'worker.unhandled', 'popup.unhandled', 'viewer.unhandled', 'options.unhandled',
   'capture.prepare', 'capture.scroll', 'capture.screenshot', 'capture.save',
   'capture.preview', 'export.automatic', 'export.pdf', 'export.image',
-  'export.clipboard', 'export.original_pdf', 'bridge.compose', 'bridge.original_pdf',
+  'export.clipboard', 'export.text', 'export.original_pdf', 'bridge.compose', 'bridge.original_pdf',
 ] as const;
 const ERROR_TYPES = [
   'Error', 'TypeError', 'RangeError', 'ReferenceError', 'SyntaxError',

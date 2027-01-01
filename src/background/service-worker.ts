@@ -40,7 +40,7 @@ let activeCaptureCancelled = false;
 let isCapturing = false;
 let lastCaptureTime = 0;
 let regionTabId: number | undefined;
-let currentRequest: { tabId: number; mode: CaptureMode } | undefined;
+let currentRequest: { tabId: number; mode: CaptureMode; copyText: boolean } | undefined;
 let currentProgress: CaptureProgress = {
   phase: 'idle',
   current: 0,
@@ -388,11 +388,30 @@ async function viewportRecord(
   };
 }
 
-async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): Promise<void> {
+/** The language of the page's own text, else the one the page declares. Both stay in the browser. */
+async function detectPageLanguage(tabId: number): Promise<string | undefined> {
+  try {
+    const [page] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => ({
+        declared: document.documentElement?.lang ?? '',
+        sample: (document.body?.innerText ?? '').slice(0, 2000),
+      }),
+    });
+    if (!page?.result) return undefined;
+    const { declared, sample } = page.result;
+    const detected = await chrome.i18n.detectLanguage(sample);
+    return (detected.isReliable && detected.languages[0]?.language) || declared || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0, copyText = false): Promise<void> {
   if (isCapturing) return;
   isCapturing = true;
   activeCaptureCancelled = false;
-  currentRequest = { tabId, mode };
+  currentRequest = { tabId, mode, copyText };
 
   let injected = false;
   let targetFrameId = 0;
@@ -414,10 +433,11 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     broadcastProgress({ phase: 'saving', ...count });
     operation = 'capture.save';
     record.recent = !tab.incognito;
+    record.pageLanguage = await detectPageLanguage(tabId);
     await saveCaptureRecord(record);
 
     let downloadFailed = false;
-    if (settings.autoDownload && !partialPageHeightCss) {
+    if (settings.autoDownload && !partialPageHeightCss && !copyText) {
       try {
         const { filename } = await performOffscreenAutoDownload(captureId, settings);
         broadcastProgress({
@@ -431,7 +451,7 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
     }
 
     const viewerUrl = chrome.runtime.getURL(
-      `src/viewer/viewer.html?id=${encodeURIComponent(captureId)}${downloadFailed ? '&downloadFailed=1' : ''}`,
+      `src/viewer/viewer.html?id=${encodeURIComponent(captureId)}${downloadFailed ? '&downloadFailed=1' : ''}${copyText ? '&copyText=1' : ''}`,
     );
     operation = 'capture.preview';
     await chrome.tabs.create({ url: viewerUrl, windowId: tab.windowId, index: tab.index + 1 });
@@ -457,7 +477,8 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0): P
       throw new Error('RESTRICTED_URL');
     }
 
-    if (isPdfUrl(tab.url) && (mode === 'full' || isWindowsPlatform())) {
+    // Reading text needs only the picture on screen, and a scanned PDF is a main use of it.
+    if (isPdfUrl(tab.url) && !copyText && (mode === 'full' || isWindowsPlatform())) {
       if (settings.autoSendToPrintPilot && isWindowsPlatform() && tab.url) {
         const directRes = await handleSendOriginalPdfToPrintPilot(tabId, tab.url);
         if (directRes.errorCode === 'UNCONFIRMED' || directRes.errorCode === 'TOO_LARGE') {
@@ -832,7 +853,7 @@ chrome.runtime.onMessage.addListener((message: BackgroundMessage, sender, sendRe
   }
 
   if (message.type === 'START_CAPTURE') {
-    void runCapture(message.tabId, message.mode ?? 'full', message.delaySeconds);
+    void runCapture(message.tabId, message.mode ?? 'full', message.delaySeconds, message.copyText === true);
     sendResponse({ ok: true });
     return false;
   }
