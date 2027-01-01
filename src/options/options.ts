@@ -172,6 +172,7 @@ function applyTranslations(): void {
 
   $('optionsTitle').textContent = `${t(lang, 'appName')} — ${t(lang, 'optionsTitle')}`;
   $('optionsSubtitle').textContent = t(lang, 'optionsSubtitle');
+  $('versionLabel').textContent = `v${chrome.runtime.getManifest().version}`;
   savedIndicator.textContent = t(lang, 'optionsSaved');
   $('errorReportingHeading').textContent = t(lang, 'optionsErrorReportingHeading');
   $('errorReportingLabel').textContent = t(lang, 'optionsErrorReporting');
