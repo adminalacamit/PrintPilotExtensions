@@ -86,7 +86,7 @@ async function startEngine(
   onDownload: () => void,
   onProgress: (fraction: number) => void,
 ): Promise<Engine> {
-  const english = await fetch(chrome.runtime.getURL('ocr/eng.traineddata.gz'), { signal });
+  const english = await fetch(chrome.runtime.getURL('ocr/eng.traineddata'), { signal });
   const models = [{ code: 'eng', data: new Uint8Array(await english.arrayBuffer()) }];
   const language = ocrLanguage(lang);
   if (language.model !== 'eng') {

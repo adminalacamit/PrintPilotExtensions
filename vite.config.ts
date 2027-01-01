@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -24,7 +25,8 @@ function packageTesseract(): Plugin {
       emit('ocr/worker.min.js', withoutCdn(workerCode.replace(faulty, faulty.replace('t.data', 't.code')))
         .replace(/\n\/\/# sourceMappingURL=.*/, ''));
       emit('ocr/tesseract-core-simd-lstm.wasm.js', read('tesseract.js-core/tesseract-core-simd-lstm.wasm.js'));
-      emit('ocr/eng.traineddata.gz', read('@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'));
+      // Unpacked, because Edge Add-ons rejects packages that contain a compressed file.
+      emit('ocr/eng.traineddata', gunzipSync(read('@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz')));
       emit('ocr/LICENSE-tesseract.txt', read('tesseract.js/LICENSE.md'));
       emit('ocr/LICENSE-tesseract-core.txt', read('tesseract.js-core/LICENSE'));
       emit('ocr/LICENSE-worker.txt', read('tesseract.js/dist/worker.min.js.LICENSE.txt'));

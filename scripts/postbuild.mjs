@@ -19,7 +19,7 @@ const requiredFiles = [
   'src/offscreen/offscreen.html',
   'ocr/worker.min.js',
   'ocr/tesseract-core-simd-lstm.wasm.js',
-  'ocr/eng.traineddata.gz',
+  'ocr/eng.traineddata',
   ...Object.values(manifest.icons ?? {}),
 ].filter(Boolean);
 
@@ -35,6 +35,13 @@ if (/^\s*import\s+/m.test(contentScript) || /^\s*export\s+/m.test(contentScript)
   throw new Error(
     'content/capture-content.js must be a self-contained classic script with no ES import/export statements.',
   );
+}
+
+// Edge Add-ons rejects packages that contain a gzip or ZIP file.
+for (const entry of readdirSync(distDir, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile()) continue;
+  const start = readFileSync(resolve(entry.parentPath, entry.name)).subarray(0, 2).toString('latin1');
+  if (start === '\x1f\x8b' || start === 'PK') throw new Error(`Compressed file in the package: ${entry.name}`);
 }
 
 // The stores reject packages that can load code from elsewhere. Only the address of the language data may stay.

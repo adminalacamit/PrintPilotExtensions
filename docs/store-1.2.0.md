@@ -5,6 +5,7 @@ Bülent onaylamadan mağazaya gönderilmez.
 ## Mağaza güncellemesi
 
 - Yalnızca 1.2.0 ZIP dosyasını yükleyin. Yeni izin yok.
+- Edge, içinde gzip veya ZIP dosyası olan paketleri reddeder. Bu yüzden İngilizce dil dosyası açık haliyle paketlenir; derleme bunu denetler.
 - Paket yaklaşık 4,9 MB. Metin tanıma motoru (Tesseract, WebAssembly) ve İngilizce dil dosyası paketin içindedir.
 - "Uzaktan kod" sorusuna yanıt: Hayır. Diğer dillerin dosyaları ilk kullanımda indirilir. Bunlar kod değil veridir ve SHA-256 ile denetlenir.
 - Gizlilik: Görüntü ve okunan metin bilgisayardan çıkmaz. Dil dosyası indirilirken `cdn.jsdelivr.net` bağlantının IP adresini ve istenen dili görür. Gizlilik politikasına bu bilgi yayından önce eklenmelidir.
