@@ -388,6 +388,25 @@ async function viewportRecord(
   };
 }
 
+/** The language of the page's own text, else the one the page declares. Both stay in the browser. */
+async function detectPageLanguage(tabId: number): Promise<string | undefined> {
+  try {
+    const [page] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => ({
+        declared: document.documentElement?.lang ?? '',
+        sample: (document.body?.innerText ?? '').slice(0, 2000),
+      }),
+    });
+    if (!page?.result) return undefined;
+    const { declared, sample } = page.result;
+    const detected = await chrome.i18n.detectLanguage(sample);
+    return (detected.isReliable && detected.languages[0]?.language) || declared || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0, copyText = false): Promise<void> {
   if (isCapturing) return;
   isCapturing = true;
@@ -414,6 +433,7 @@ async function runCapture(tabId: number, mode: CaptureMode, delaySeconds = 0, co
     broadcastProgress({ phase: 'saving', ...count });
     operation = 'capture.save';
     record.recent = !tab.incognito;
+    record.pageLanguage = await detectPageLanguage(tabId);
     await saveCaptureRecord(record);
 
     let downloadFailed = false;

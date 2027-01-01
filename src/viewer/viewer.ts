@@ -1009,7 +1009,7 @@ function bindEvents(): void {
       return;
     }
     const active = getActiveCapture();
-    if (active) void openOcrDialog(active);
+    if (active) void openOcrDialog(active, captureRecord?.pageLanguage);
   });
 
   sendPrintPilotBtn.addEventListener('click', () => {
@@ -1103,7 +1103,7 @@ async function init(): Promise<void> {
     // Keep a reload from reading and copying again.
     params.delete('copyText');
     window.history.replaceState(null, '', `?${params}`);
-    void openOcrDialog(getActiveCapture()!);
+    void openOcrDialog(getActiveCapture()!, captureRecord.pageLanguage);
     return;
   }
 

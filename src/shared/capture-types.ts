@@ -24,6 +24,8 @@ export interface CaptureRecord {
   url: string;
   title: string;
   capturedAtIso: string;
+  /** Language the browser detected on the page. A first guess for text recognition. */
+  pageLanguage?: string;
   totalWidthCss: number;
   totalHeightCss: number;
   /** Measured page height when a capture stops before reaching the end. */

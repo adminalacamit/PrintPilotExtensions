@@ -1,5 +1,5 @@
 import type { ResolvedLanguage } from './i18n';
-import { ocrLanguage, ocrModelUrl, type OcrLanguage } from './ocr-languages';
+import { ocrLanguage, ocrModelUrl, toOcrLanguage, type OcrLanguage } from './ocr-languages';
 import { computePageSlices } from './smart-split';
 import type { StitchedCapture } from './stitcher';
 
@@ -9,7 +9,7 @@ const SLICE_HEIGHT_PX = 2400;
 
 export class OcrDownloadError extends Error {}
 
-export type OcrProgress = { stage: 'download' } | { stage: 'read'; percent: number };
+export type OcrProgress = { stage: 'download'; language: ResolvedLanguage } | { stage: 'read'; percent: number };
 
 async function matches(bytes: ArrayBuffer, sha256: string): Promise<boolean> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
@@ -62,29 +62,38 @@ export function joinRecognizedText(parts: string[]): string {
     .replace(/\n{3,}/g, '\n\n');
 }
 
-/** Reads the text of the capture as it is shown, so redacted and cropped content is never read. */
-export async function recognizeCapture(
-  capture: StitchedCapture,
+const AUTOMATIC_LAYOUT = '3';
+const SINGLE_BLOCK = '6';
+/** Fewer letters than this are too little to tell a language from. */
+const MIN_LETTERS_TO_DETECT = 20;
+
+async function detectTextLanguage(text: string): Promise<ResolvedLanguage | null> {
+  if ((text.match(/\p{L}/gu)?.length ?? 0) < MIN_LETTERS_TO_DETECT) return null;
+  const result = await chrome.i18n.detectLanguage(text).catch(() => null);
+  const detected = toOcrLanguage(result?.languages[0]?.language);
+  // Misread letters make a right guess look unreliable. A wrong one is harmless: it is dropped when it reads worse.
+  return result?.isReliable || detected !== 'en' ? detected : null;
+}
+
+interface Engine {
+  read(image: Blob): Promise<{ text: string; confidence: number }>;
+  stop(): void;
+}
+
+async function startEngine(
   lang: ResolvedLanguage,
   signal: AbortSignal,
-  onProgress: (progress: OcrProgress) => void,
-): Promise<string> {
+  onDownload: () => void,
+  onProgress: (fraction: number) => void,
+): Promise<Engine> {
   const english = await fetch(chrome.runtime.getURL('ocr/eng.traineddata.gz'), { signal });
   const models = [{ code: 'eng', data: new Uint8Array(await english.arrayBuffer()) }];
   const language = ocrLanguage(lang);
   if (language.model !== 'eng') {
-    const data = await loadDownloadedModel(language, signal, () => onProgress({ stage: 'download' }));
-    models.unshift({ code: language.model, data });
+    models.unshift({ code: language.model, data: await loadDownloadedModel(language, signal, onDownload) });
   }
-  signal.throwIfAborted();
-  onProgress({ stage: 'read', percent: 0 });
-
-  const slices = computePageSlices(capture.createRowProvider(), {
-    maxSliceHeight: SLICE_HEIGHT_PX,
-    smartSplitting: true,
-  });
-  let done = 0;
   const { default: Tesseract } = await import('tesseract.js/dist/tesseract.esm.min.js');
+
   // Terminating the worker leaves its pending call unanswered, and a failed start is only reported to errorHandler,
   // so both have to reject by themselves.
   let fail!: (reason: unknown) => void;
@@ -99,24 +108,100 @@ export async function recognizeCapture(
     cacheMethod: 'none',
     errorHandler: (error) => fail(new Error(String(error))),
     logger: (m) => {
-      if (m.status === 'recognizing text' && !signal.aborted) {
-        onProgress({ stage: 'read', percent: Math.floor(((done + m.progress) / slices.length) * 100) });
-      }
+      if (m.status === 'recognizing text' && !signal.aborted) onProgress(m.progress);
     },
   });
+  const stop = () => void starting.then((worker) => worker.terminate()).catch(() => {});
   try {
     const worker = await Promise.race([starting, failed]);
+    const readAs = async (image: Blob, layout: string) => {
+      await Promise.race([worker.setParameters({ tessedit_pageseg_mode: layout }), failed]);
+      return (await Promise.race([worker.recognize(image), failed])).data;
+    };
+    return {
+      async read(image) {
+        // Automatic layout copes with large headings and columns, but can miss a single short line.
+        const result = await readAs(image, AUTOMATIC_LAYOUT);
+        return result.text.trim() ? result : readAs(image, SINGLE_BLOCK);
+      },
+      stop,
+    };
+  } catch (error) {
+    stop();
+    throw error;
+  }
+}
+
+/**
+ * Reads the text of the capture as it is shown, so redacted and cropped content is never read.
+ * With `detect` the given language is only a first guess. As soon as there is enough text to tell its language, that
+ * part is read again with the detected language, which is kept only when it reads better.
+ */
+export async function recognizeCapture(
+  capture: StitchedCapture,
+  guess: ResolvedLanguage,
+  detect: boolean,
+  signal: AbortSignal,
+  onProgress: (progress: OcrProgress) => void,
+): Promise<{ text: string; language: ResolvedLanguage; confidence: number }> {
+  const slices = computePageSlices(capture.createRowProvider(), {
+    maxSliceHeight: SLICE_HEIGHT_PX,
+    smartSplitting: true,
+  });
+  let done = 0;
+  const start = (lang: ResolvedLanguage) => startEngine(
+    lang,
+    signal,
+    () => onProgress({ stage: 'download', language: lang }),
+    (fraction) => onProgress({ stage: 'read', percent: Math.floor(((done + fraction) / slices.length) * 100) }),
+  );
+
+  let language = guess;
+  let engine = await start(language);
+  try {
     const parts: string[] = [];
+    let letters = 0;
+    let weighted = 0;
     for (const slice of slices) {
       signal.throwIfAborted();
-      const image = await capture.encodeSlice(slice, 'png');
-      const blob = new Blob([image.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' });
-      const result = await Promise.race([worker.recognize(blob), failed]);
-      parts.push(result.data.text);
+      const encoded = await capture.encodeSlice(slice, 'png');
+      const image = new Blob([encoded.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' });
+      let result = await engine.read(image);
+      const detected = detect ? await detectTextLanguage(result.text) : null;
+      if (detected) {
+        detect = false;
+        if (detected === 'en') {
+          // English is part of every engine, so there is nothing to read again.
+          language = 'en';
+        } else if (detected !== language) {
+          const other = await start(detected).catch((error: unknown) => {
+            // Without internet the first guess is still better than no text.
+            if (error instanceof OcrDownloadError) return null;
+            throw error;
+          });
+          if (other) {
+            const better = await other.read(image).catch((error: unknown) => {
+              other.stop();
+              throw error;
+            });
+            if (better.confidence > result.confidence) {
+              engine.stop();
+              engine = other;
+              result = better;
+              language = detected;
+            } else {
+              other.stop();
+            }
+          }
+        }
+      }
+      parts.push(result.text);
+      letters += result.text.length;
+      weighted += result.text.length * result.confidence;
       done++;
     }
-    return joinRecognizedText(parts);
+    return { text: joinRecognizedText(parts), language, confidence: letters ? weighted / letters : 0 };
   } finally {
-    void starting.then((worker) => worker.terminate()).catch(() => {});
+    engine.stop();
   }
 }

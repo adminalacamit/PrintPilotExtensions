@@ -31,6 +31,12 @@ export function ocrLanguage(code: ResolvedLanguage): OcrLanguage {
   return OCR_LANGUAGES.find((l) => l.code === code) ?? OCR_LANGUAGES[0];
 }
 
+/** Maps a browser language code such as "pt-PT" or "tr" to a supported one. Unknown codes ("und") give null. */
+export function toOcrLanguage(code: string | undefined): ResolvedLanguage | null {
+  const base = (code ?? '').toLowerCase().split(/[-_]/)[0];
+  return OCR_LANGUAGES.find((l) => l.code.toLowerCase().split('_')[0] === base)?.code ?? null;
+}
+
 /** Pinned version of plain model data. It contains no code. */
 export function ocrModelUrl(model: string): string {
   return `https://cdn.jsdelivr.net/npm/@tesseract.js-data/${model}@1.0.0/4.0.0_best_int/${model}.traineddata.gz`;

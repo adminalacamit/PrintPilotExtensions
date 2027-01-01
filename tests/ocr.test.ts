@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../src/shared/i18n';
 import { joinRecognizedText, loadDownloadedModel, OcrDownloadError } from '../src/shared/ocr';
-import { OCR_LANGUAGES, ocrModelUrl } from '../src/shared/ocr-languages';
+import { OCR_LANGUAGES, ocrModelUrl, toOcrLanguage } from '../src/shared/ocr-languages';
 import { ocrMessages } from '../src/shared/ocr-messages';
 
 const good = new TextEncoder().encode('model data');
@@ -37,6 +37,11 @@ describe('text recognition', () => {
       expect(m.reading).toContain('{percent}');
       expect(m.downloading).toContain('{mb}');
     }
+  });
+
+  it('maps browser language codes to the supported languages', () => {
+    expect(['en-US', 'pt', 'pt-PT', 'tr', 'JA'].map(toOcrLanguage)).toEqual(['en', 'pt_BR', 'pt_BR', 'tr', 'ja']);
+    expect(['und', '', undefined, 'zh-CN', 'fil'].map(toOcrLanguage)).toEqual([null, null, null, null, null]);
   });
 
   it('downloads a model once and then uses the stored copy', async () => {

@@ -1,6 +1,7 @@
 declare module 'tesseract.js/dist/tesseract.esm.min.js' {
   interface OcrWorker {
-    recognize(image: Blob): Promise<{ data: { text: string } }>;
+    recognize(image: Blob): Promise<{ data: { text: string; confidence: number } }>;
+    setParameters(parameters: { tessedit_pageseg_mode: string }): Promise<unknown>;
     terminate(): Promise<unknown>;
   }
   const Tesseract: {
